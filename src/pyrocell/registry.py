@@ -1,4 +1,6 @@
 """Load the parameter registry and sample its distributions."""
+import copy
+from functools import lru_cache
 from pathlib import Path
 import numpy as np
 import yaml
@@ -6,12 +8,17 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 
 
-def load(path=ROOT / "params/registry.yaml"):
+@lru_cache(maxsize=4)
+def _load_text(path):
     return yaml.safe_load(Path(path).read_text())
 
 
+def load(path=ROOT / "params/registry.yaml"):
+    return copy.deepcopy(_load_text(str(path)))
+
+
 def params():
-    return {p["name"]: p for p in load()["params"]}
+    return {p["name"]: p for p in _load_text(str(ROOT / "params/registry.yaml"))["params"]}  # read-only view
 
 
 def central(p):
@@ -38,3 +45,15 @@ def sample(p, u):
         from scipy.stats import norm
         return d["median"] * d["gsd"] ** norm.ppf(u)
     raise ValueError(d["type"])
+
+
+def values(u=None, names=None):
+    """Dict name -> value. u: dict name -> uniform draw in (0,1) for sampled names; others central."""
+    ps = params()
+    u = u or {}
+    return {n: (sample(p, u[n]) if n in u else central(p)) for n, p in ps.items() if names is None or n in names}
+
+
+def uncertain_names():
+    """Names of tag S or P parameters that carry a scalar distribution (epistemic Monte Carlo set)."""
+    return [n for n, p in params().items() if p["tag"] in ("S", "P") and "dist" in p]

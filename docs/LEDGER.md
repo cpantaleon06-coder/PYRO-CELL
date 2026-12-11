@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 45, E 0, S 23, P 14 (total 82).
+Counts: V 51, E 0, S 38, P 29 (total 118).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -22,6 +22,21 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | dH_pyrolysis | {'type': 'uniform', 'low': -0.5, 'high': 1.5} | MJ/kg | P | none |  |
 | as_volatilized_fraction_600C | {'type': 'uniform', 'low': 0.1, 'high': 0.9} | - | P | HE2018 | HE2018 (mangrove) shows metals retained in char at 623-723 K and released at 823 K; not sargassum |
 | bmp_lowT_liquors | {'type': 'uniform', 'low': 20, 'high': 250} | L CH4/kg VS | P | none | TNO did not digest low temperature liquors |
+| salt_nacl_db | {'type': 'uniform', 'low': 0.02, 'high': 0.12} | kg/kg DM | P | none | TNO reports K, Na, Ca, Mg as main ash cations; NaCl share of DM not reported |
+| wash_sand_removal | {'type': 'uniform', 'low': 0.5, 'high': 0.95} | - | P | none |  |
+| press_salt_to_liquor | {'type': 'uniform', 'low': 0.2, 'high': 0.6} | - | P | none | dissolved salt follows water removed in press; this is the share beyond water-proportional removal set to 0 in base |
+| press_as_to_liquor | {'type': 'uniform', 'low': 0.0, 'high': 0.2} | - | P | none |  |
+| press_dm_loss | {'type': 'uniform', 'low': 0.0, 'high': 0.05} | kg/kg DM | P | none | VINCENT: liquor 0 to 0.5 Brix |
+| press_throughput_t_h | {'type': 'uniform', 'low': 0.5, 'high': 5} | t fresh/h per press | P | none |  |
+| extraction_k_per_h | {'type': 'uniform', 'low': 0.5, 'high': 3} | 1/h | P | none | no time series found; Y_inf reached within the stated hold |
+| na2co3_kg_per_kgDM | {'type': 'uniform', 'low': 0.1, 'high': 0.6} | kg/kg DM | P | none |  |
+| ethanol_loss_kg_per_kg_alg | {'type': 'uniform', 'low': 0.5, 'high': 5} | kg/kg alginate | P | none |  |
+| as_to_alginate | {'type': 'uniform', 'low': 0.0, 'high': 0.3} | share of As in | P | none |  |
+| as_to_fucoidan | {'type': 'uniform', 'low': 0.0, 'high': 0.2} | share of As in | P | none |  |
+| as_to_residue | {'type': 'uniform', 'low': 0.2, 'high': 0.8} | share of As in | P | none |  |
+| residue_moisture_wb | {'type': 'uniform', 'low': 0.7, 'high': 0.85} | kg/kg wet | P | none | wet residue after filtration |
+| gate_as_limit_food_mgkg | 3.0 | mg/kg | P | none | limit for total As in food additives NOT FOUND in sources opened; placeholder only, do not cite |
+| elec_kwh_per_t_fresh | {'type': 'uniform', 'low': 30, 'high': 150} | kWh/t fresh | P | none | all nodes together |
 | site_lat | 20.85 | deg | S | user | user stated, Puerto Morelos area, NOT VERIFIED against a map |
 | site_lon | -86.88 | deg | S | user | user stated; 20.85N 86.88W is near Puerto Morelos coast, NOT VERIFIED |
 | operating_days | {'type': 'triangular', 'low': 300, 'mode': 330, 'high': 350} | d/yr | S | user |  |
@@ -45,6 +60,21 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | supply_monthly_shape | [0.3, 0.4, 0.6, 0.8, 1.0, 1.3, 1.4, 1.3, 1.1, 0.7, 0.4, 0.3] | relative | S | URIBE2022; CHAVEZ2020 | shape chosen to follow peak Jun-Sep (URIBE2022 summary), decline from October; no monthly numbers in any source |
 | supply_monthly_autocorr_lag1 | {'type': 'uniform', 'low': 0.2, 'high': 0.8} | - | S | URIBE2022 | significant autocorrelation lags 1-4 months, coefficient > 0.2 |
 | supply_zero_year_prob | {'type': 'uniform', 'low': 0.1, 'high': 0.3} | - | S | URIBE2022 | low years 2016-2017 in 2014-2020 series |
+| sand_db | {'type': 'uniform', 'low': 0.0, 'high': 0.15} | kg/kg DM | S | none | beach collection contamination; no data |
+| extraction_alkali_T_C | {'type': 'uniform', 'low': 25, 'high': 60} | C | S | none | TNO alkaline step temperature read as room temperature, NOT VERIFIED |
+| extraction_heat_recovery | {'type': 'uniform', 'low': 0.0, 'high': 0.7} | - | S | none |  |
+| residue_ash_frac | {'type': 'uniform', 'low': 0.1, 'high': 0.4} | kg/kg product | S | TNO2026 | high-T residue 10.0 %, 15.5 % at scale; low-T residue not read |
+| bale_moisture_wb | 0.15 | kg/kg wet | S | user |  |
+| pyro_T_C | 500 | C | S | none | design choice |
+| pyro_tau_min | {'type': 'uniform', 'low': 30, 'high': 90} | min | S | none | design variable; time constant 54 min at 500 C (E from FAROBIE2022) |
+| pyro_Ea_shift | {'type': 'triangular', 'low': -5, 'mode': 0, 'high': 20} | kJ/mol | S | FAROBIE2022; LOPEZSOSA2020; MONG2020 | TGA Ea 19 to 186 kJ/mol conflict; shift on batch-fit Ea for sensitivity only |
+| digestion_hrt_d | {'type': 'uniform', 'low': 15, 'high': 30} | d | S | none |  |
+| dryer_heat_eff | {'type': 'uniform', 'low': 0.3, 'high': 0.7} | - | S | none | share of supplied heat that evaporates water in heated-air dryer |
+| elec_price | {'type': 'uniform', 'low': 0.08, 'high': 0.2} | USD/kWh | S | none |  |
+| external_fuel_price | {'type': 'uniform', 'low': 10, 'high': 25} | USD/GJ | S | none | LPG or diesel heat, NOT VERIFIED |
+| eur_usd | 1.08 | USD/EUR | S | none | conversion for TNO prices, NOT VERIFIED for 2026 |
+| carbon_credit_price | {'type': 'uniform', 'low': 0, 'high': 150} | USD/t CO2e | S | none | optional scenario only |
+| pyro_T_onset_C | {'type': 'uniform', 'low': 150, 'high': 250} | C | S | none | rates set to zero below onset; FAROBIE2022 kinetics alone convert 4.5 % in 10 h at 25 C (fails limiting case) |
 | power_hourly_start_year | 2001 | yr | V | POWERDOCS |  |
 | hhv_feed | {'type': 'triangular', 'low': 13.5, 'mode': 14.4, 'high': 14.8} | MJ/kg | V | RICA2026; FAROBIE2022; LOPEZSOSA2020 | RICA 14.8/14.2, FAROBIE 14.46, LOPEZSOSA 13.5-13.8; basis not stated in any of them |
 | ult_C_daf | 42.4 | wt% daf | V | FAROBIE2022 | Table 1 |
@@ -90,6 +120,12 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | qroo_expected_2026 | 119000 | t | V | NMAS2026 |  |
 | removal_2015_cancun_pmorelos | 2360 | m3/km | V | URIBE2022 | cited Rodriguez-Martinez 2016 |
 | beach_collection_2018_peak | 4500 | m3/km/month | V | CHAVEZ2020 | Mar-Aug 2018 mean, range 700-31500 |
+| extraction_acid_T_C | 50 | C | V | TNO2026 | fucoidan step 50 C, 3 h, pH 4.5 |
+| extraction_acid_time_h | 3 | h | V | TNO2026 |  |
+| extraction_LS_acid | 10 | g/g DM | V | TNO2026 |  |
+| extraction_LS_alkali | 20 | g/g DM | V | TNO2026 |  |
+| alginate_ash_frac | 0.243 | kg/kg product | V | TNO2026 | high-T alginate ash 24.31 % DW; low-T alginate ash not read, used as proxy (S use) |
+| fucoidan_ash_frac | 0.238 | kg/kg product | V | TNO2026 | crude fucoidan high-T 23.8 % DW, proxy |
 
 ## Sources not opened
 

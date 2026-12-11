@@ -1,0 +1,6 @@
+name: pilot_1p2
+F_t_d: 1.2
+dryer: heated
+dryer_dT: 15
+bed_loading_kgDM_m2: 4.0
+seed: 0

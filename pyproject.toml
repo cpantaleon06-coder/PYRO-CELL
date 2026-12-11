@@ -2,7 +2,7 @@
 name = "pyrocell"
 version = "0.1.0"
 requires-python = ">=3.11"
-dependencies = ["numpy", "scipy", "pandas", "pyyaml", "pydantic", "pvlib", "matplotlib", "SALib", "simpy", "psychrolib"]
+dependencies = ["numpy", "scipy", "pandas", "pyyaml", "pydantic", "pvlib", "matplotlib", "SALib", "simpy", "psychrolib", "biosteam", "qsdsan", "markdown", "tabulate"]
 [project.scripts]
 pyrocell = "pyrocell.cli:main"
 [build-system]

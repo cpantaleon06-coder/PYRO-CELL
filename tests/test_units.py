@@ -1,0 +1,66 @@
+import numpy as np
+import pytest
+from scipy.stats import qmc
+
+from pyrocell import balances as B
+from pyrocell.registry import uncertain_names, values
+from pyrocell.steady import flowsheet as fs, tea
+from pyrocell.units import digestion as dg, pyrolysis as py
+
+
+@pytest.mark.parametrize("i", range(25))
+def test_whole_plant_closure_random_draws(i):
+    names = uncertain_names()
+    u = qmc.LatinHypercube(d=len(names), seed=i).random(1)[0]
+    fs.run(1.2 + 10 * i, values(dict(zip(names, u))))   # raises on any element or mass error > 1e-6
+
+
+def test_zero_supply_zero_output():
+    r = fs.run(1e-9, values())
+    assert r["products_kg"]["alginate"] < 1e-6
+
+
+def test_pyrolysis_no_conversion_at_25C():
+    s, l, g = py.batch(25.0, 600, values(), ramp=1e-6)
+    assert s > 0.999
+
+
+def test_first_order_analytic():
+    v = values()
+    k1, k2, _ = py.rates(500, v)
+    s, _, _ = py.batch(500, 60, v, ramp=1e9)       # instant heat-up
+    assert s == pytest.approx(np.exp(-(k1 + k2) * 3600), rel=1e-4)
+
+
+def test_user_time_constant_500C():
+    k1, k2, _ = py.rates(500, values())
+    assert k1 + k2 == pytest.approx(3.06e-4, rel=0.01)
+    assert 1 / (k1 + k2) / 60 == pytest.approx(54, rel=0.02)
+
+
+def test_A_unit_seconds_reproduces_paper():
+    chk = py.kinetics_check(values())
+    assert chk["s"]["rmse_pct_points"] < 2.0 < chk["min"]["rmse_pct_points"]
+
+
+def test_buswell_glucose():
+    s = B.zero()
+    s["C"], s["H"], s["O"] = 6 * 12.011, 12 * 1.008, 6 * 15.999     # 1 kmol glucose -> 3 CH4 + 3 CO2
+    b = dg.buswell(s)
+    assert b["CH4"] == pytest.approx(3, rel=1e-3) and b["CO2"] == pytest.approx(3, rel=1e-3)
+
+
+def test_heat_of_water_heating_and_evaporation():
+    feed = B.zero(); feed["H2O"] = 1.0
+    _, h = py.pyrolyse(feed | {"C": 1e-9}, values() | {"cp_dry_solid": 0.0, "dH_pyrolysis": 0.0}, T=100.0)
+    assert h["duty_MJ"] / 1.15 == pytest.approx(4.186e-3 * 75 + 2.257, rel=1e-3)
+
+
+@pytest.mark.parametrize("p,k,ref", tea.REGRESSION)
+def test_breakeven_regression(p, k, ref):
+    b = tea.old_breakeven(p, tea.fit_c(), k, k)
+    if ref is None:
+        assert b is None
+    else:
+        # within 1 %, or within half a unit of the last reported digit (refs are given to 0.1 t/d)
+        assert abs(b - ref) <= max(0.01 * ref, 0.05)

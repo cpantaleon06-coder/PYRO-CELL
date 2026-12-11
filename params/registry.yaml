@@ -136,3 +136,41 @@ params:
      how: "shape chosen to follow peak Jun-Sep (URIBE2022 summary), decline from October; no monthly numbers in any source"}
   - {name: supply_monthly_autocorr_lag1, dist: {type: uniform, low: 0.2, high: 0.8}, unit: "-", tag: S, source: URIBE2022, how: "significant autocorrelation lags 1-4 months, coefficient > 0.2"}
   - {name: supply_zero_year_prob, dist: {type: uniform, low: 0.1, high: 0.3}, unit: "-", tag: S, source: URIBE2022, how: "low years 2016-2017 in 2014-2020 series"}
+  # ---------------- added in Phase 2 ----------------
+  - {name: salt_nacl_db, dist: {type: uniform, low: 0.02, high: 0.12}, unit: kg/kg DM, tag: P, source: none, how: "TNO reports K, Na, Ca, Mg as main ash cations; NaCl share of DM not reported"}
+  - {name: sand_db, dist: {type: uniform, low: 0.0, high: 0.15}, unit: kg/kg DM, tag: S, source: none, how: "beach collection contamination; no data"}
+  - {name: wash_sand_removal, dist: {type: uniform, low: 0.5, high: 0.95}, unit: "-", tag: P, source: none}
+  - {name: press_salt_to_liquor, dist: {type: uniform, low: 0.2, high: 0.6}, unit: "-", tag: P, source: none, how: "dissolved salt follows water removed in press; this is the share beyond water-proportional removal set to 0 in base"}
+  - {name: press_as_to_liquor, dist: {type: uniform, low: 0.0, high: 0.2}, unit: "-", tag: P, source: none}
+  - {name: press_dm_loss, dist: {type: uniform, low: 0.0, high: 0.05}, unit: kg/kg DM, tag: P, source: none, how: "VINCENT: liquor 0 to 0.5 Brix"}
+  - {name: press_throughput_t_h, dist: {type: uniform, low: 0.5, high: 5}, unit: t fresh/h per press, tag: P, source: none}
+  - {name: extraction_acid_T_C, value: 50, unit: C, tag: V, source: TNO2026, how: "fucoidan step 50 C, 3 h, pH 4.5"}
+  - {name: extraction_acid_time_h, value: 3, unit: h, tag: V, source: TNO2026}
+  - {name: extraction_LS_acid, value: 10, unit: g/g DM, tag: V, source: TNO2026}
+  - {name: extraction_LS_alkali, value: 20, unit: g/g DM, tag: V, source: TNO2026}
+  - {name: extraction_alkali_T_C, dist: {type: uniform, low: 25, high: 60}, unit: C, tag: S, source: none, how: "TNO alkaline step temperature read as room temperature, NOT VERIFIED"}
+  - {name: extraction_k_per_h, dist: {type: uniform, low: 0.5, high: 3}, unit: 1/h, tag: P, source: none, how: "no time series found; Y_inf reached within the stated hold"}
+  - {name: extraction_heat_recovery, dist: {type: uniform, low: 0.0, high: 0.7}, unit: "-", tag: S, source: none}
+  - {name: na2co3_kg_per_kgDM, dist: {type: uniform, low: 0.1, high: 0.6}, unit: kg/kg DM, tag: P, source: none}
+  - {name: ethanol_loss_kg_per_kg_alg, dist: {type: uniform, low: 0.5, high: 5}, unit: kg/kg alginate, tag: P, source: none}
+  - {name: alginate_ash_frac, value: 0.243, unit: kg/kg product, tag: V, source: TNO2026, how: "high-T alginate ash 24.31 % DW; low-T alginate ash not read, used as proxy (S use)"}
+  - {name: fucoidan_ash_frac, value: 0.238, unit: kg/kg product, tag: V, source: TNO2026, how: "crude fucoidan high-T 23.8 % DW, proxy"}
+  - {name: residue_ash_frac, dist: {type: uniform, low: 0.10, high: 0.40}, unit: kg/kg product, tag: S, source: TNO2026, how: "high-T residue 10.0 %, 15.5 % at scale; low-T residue not read"}
+  - {name: as_to_alginate, dist: {type: uniform, low: 0.0, high: 0.3}, unit: share of As in, tag: P, source: none}
+  - {name: as_to_fucoidan, dist: {type: uniform, low: 0.0, high: 0.2}, unit: share of As in, tag: P, source: none}
+  - {name: as_to_residue, dist: {type: uniform, low: 0.2, high: 0.8}, unit: share of As in, tag: P, source: none}
+  - {name: residue_moisture_wb, dist: {type: uniform, low: 0.70, high: 0.85}, unit: kg/kg wet, tag: P, source: none, how: "wet residue after filtration"}
+  - {name: bale_moisture_wb, value: 0.15, unit: kg/kg wet, tag: S, source: user}
+  - {name: gate_as_limit_food_mgkg, value: 3.0, unit: mg/kg, tag: P, source: none, how: "limit for total As in food additives NOT FOUND in sources opened; placeholder only, do not cite"}
+  # ---------------- added in Phases 3 to 5 ----------------
+  - {name: pyro_T_C, value: 500, unit: C, tag: S, source: none, how: "design choice"}
+  - {name: pyro_tau_min, dist: {type: uniform, low: 30, high: 90}, unit: min, tag: S, source: none, how: "design variable; time constant 54 min at 500 C (E from FAROBIE2022)"}
+  - {name: pyro_Ea_shift, dist: {type: triangular, low: -5, mode: 0, high: 20}, unit: kJ/mol, tag: S, source: "FAROBIE2022; LOPEZSOSA2020; MONG2020", how: "TGA Ea 19 to 186 kJ/mol conflict; shift on batch-fit Ea for sensitivity only"}
+  - {name: digestion_hrt_d, dist: {type: uniform, low: 15, high: 30}, unit: d, tag: S, source: none}
+  - {name: dryer_heat_eff, dist: {type: uniform, low: 0.3, high: 0.7}, unit: "-", tag: S, source: none, how: "share of supplied heat that evaporates water in heated-air dryer"}
+  - {name: elec_kwh_per_t_fresh, dist: {type: uniform, low: 30, high: 150}, unit: kWh/t fresh, tag: P, source: none, how: "all nodes together"}
+  - {name: elec_price, dist: {type: uniform, low: 0.08, high: 0.20}, unit: USD/kWh, tag: S, source: none}
+  - {name: external_fuel_price, dist: {type: uniform, low: 10, high: 25}, unit: USD/GJ, tag: S, source: none, how: "LPG or diesel heat, NOT VERIFIED"}
+  - {name: eur_usd, value: 1.08, unit: USD/EUR, tag: S, source: none, how: "conversion for TNO prices, NOT VERIFIED for 2026"}
+  - {name: carbon_credit_price, dist: {type: uniform, low: 0, high: 150}, unit: USD/t CO2e, tag: S, source: none, how: "optional scenario only"}
+  - {name: pyro_T_onset_C, dist: {type: uniform, low: 150, high: 250}, unit: C, tag: S, source: none, how: "rates set to zero below onset; FAROBIE2022 kinetics alone convert 4.5 % in 10 h at 25 C (fails limiting case)"}
