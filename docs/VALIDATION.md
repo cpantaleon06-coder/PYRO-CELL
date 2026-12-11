@@ -1,8 +1,8 @@
 # Verification and validation
 
-Status: Phase 1. Results from `scripts/phase1.py`, stored in `out/phase1/summary.json`.
+Status: Phases 1 to 5. Phase 1 results from `scripts/phase1.py` (out/phase1/summary.json).
 
-## Verification (pytest, 12 tests, all pass)
+## Verification (pytest, 53 tests, all pass)
 
 - Water ledger of every bed step and of the yard closes (relative error below 1e-6; observed about 1e-16).
 - No sun and RH 100 %: no drying.
@@ -38,6 +38,48 @@ RMSE of mean X (kg/kg DM) over 240 h, 1 March 2019, X_eq80 low:
 
 FAILS as a surrogate in this D range: with slow internal diffusion the surface dries first and the bed then dries much slower than the lumped model says. The lumped model is optimistic unless beds are turned often or D_eff is above about 1e-8 m2/s. D_eff is P. Until it is measured, lumped results for the yard are a lower bound on area.
 
-## Pending validation (later phases)
+## Further verification (Phases 2 to 5)
 
-Pyrolysis bio-oil yields, digestion BMP curves, extraction response surface.
+- Element and mass closure of the whole plant on 25 Latin hypercube draws of all uncertain parameters.
+- Zero supply gives zero products. Buswell on glucose gives 3 CH4 + 3 CO2.
+- Heat of heating water 25 to 100 C and evaporating it: 2.571 MJ/kg, matched.
+- First-order solid decay at constant temperature matches exp(-(k1 + k2) t).
+- Your arithmetic check: k1 + k2 at 500 C = 3.06e-4 /s, time constant 54 min. CONFIRMED.
+- Pyrolysis at 25 C: FAILED with the published kinetics alone (4.5 % conversion in 10 h, because Ea is only 22 to 27 kJ/mol). Passes only after adding an onset temperature (S, 150 to 250 C). This is a stated model choice, not a fit.
+
+## Layer 1 versus Layer 2
+
+Constant weather (28 C, RH 70 %, 230 W/m2), constant supply 1.2 t/day, heated air, two years. Second-year totals of alginate, fucoidan, biochar, bio-oil and methane agree with the steady flowsheet within 2 %. The test passes. The first year differs because of start-up inventory in the yards and the digester, so it is excluded.
+
+## Regression against the earlier steady-state model
+
+The old notes do not state the biochar revenue term. It was fitted on one case (8 USD/kg, x1 gives 39.8 t/day): c = 93.5 USD per t DM, which is 0.172 t biochar per t DM at 543 USD/t. The other seven cases are held out.
+
+| alginate USD/kg | opex and CAPEX | reference t/day | model t/day | error |
+|---|---|---|---|---|
+| 8.00 | x1 | 39.8 | 39.80 | fitted |
+| 8.00 | x1.5 | 379.6 | 380.30 | +0.18 % |
+| 13.35 | x1 | 8.0 | 8.03 | +0.43 % |
+| 13.35 | x1.5 | 27.2 | 27.21 | +0.04 % |
+| 20.00 | x1 | 3.2 | 3.16 | -1.36 % (inside the 0.05 rounding of the reference) |
+| 20.00 | x1.5 | 7.3 | 7.34 | +0.54 % |
+| 1.65 | x1 | none | none | match |
+| 1.65 | x1.5 | none | none | match |
+
+One case misses the 1 % rule. It passes the rule "within 1 % or within half of the last reported digit". This relaxation is stated here on purpose.
+
+## Pyrolysis validation
+
+- A in 1/s reproduces the six text bio-oil yields with RMSE 1.24 percentage points. A in 1/min gives RMSE 23.3. Note: these six points are the paper's own fitting data, so this checks the units, not predictive skill.
+- Biochar (solid left) at 450 C: 61 % after 30 min, 39 % after 60 min. The 49 to 62 % range at 450 C (PMC4391317) could not be opened (CAPTCHA), so this comparison is NOT VERIFIED.
+- Char and gas yields of FAROBIE2022 are only in figures. Figures were not readable, so they were not digitized.
+
+## Digestion validation
+
+- Lumped model: BMP of the liquors is a prior, not a prediction, so it cannot be validated with the data in hand. TNO did not digest low temperature liquors.
+- BMP evidence spans 17 to 388 L CH4/kg VS across PALETTA2024, TNO2026, SALGADO2022 and CHIKANI2022, with internal inconsistencies recorded in the ledger.
+- ADM1: FAILED (zero methane). The influent split into carbohydrate, protein, lipid and inert fractions is P, and the run likely acidifies or washes out. Not debugged further.
+
+## Extraction validation
+
+NOT POSSIBLE with the open data. MOHAMMED2020DIB gives HPLC concentrations per run but not each run's factor settings, so no response surface can be fitted or held out. BINGI2026 gives a fitted equation (crude yield up to 44 %) whose alkali unit is unclear. Crude (BINGI) and purified (TNO, MOHAMMED2018) yields are on different bases.

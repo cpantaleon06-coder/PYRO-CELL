@@ -22,3 +22,15 @@ def test_layer1_matches_layer2():
     ch4_steady = info["factors"]["steady"]["energy"]["biogas_MJ"] * F * 365
     assert abs(y2["CH4_MJ"] - ch4_steady) / ch4_steady < 0.02
     assert info["ledger_S"]["rel_closure"] < 1e-6 and info["ledger_R"]["rel_closure"] < 1e-6
+
+
+def test_biosteam_streams_match_flowsheet():
+    import biosteam as bst
+    from pyrocell.steady import biosteam_model as bm, flowsheet as fs
+    v = values()
+    r = fs.run(20, v)
+    bm.build(20, v, dict(alginate=8, fucoidan=0, biochar=0.5, opex_per_kg_fresh=0.1))
+    fl = bst.main_flowsheet.stream
+    from pyrocell import balances as B
+    for k in ("fresh", "cake", "bale", "alginate", "fucoidan", "residue", "biochar", "digestate"):
+        assert abs(fl[k].F_mass * 24 - B.mass(r["streams"][k])) <= 1e-6 * B.mass(r["streams"]["fresh"]), k

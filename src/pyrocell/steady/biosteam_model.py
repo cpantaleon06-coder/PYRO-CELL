@@ -38,7 +38,11 @@ def _set(s, d):
 class _Node(bst.Unit):
     _N_ins = 1
     _N_outs = 1
+    _link_streams = False   # BioSTEAM default shares inlet and first outlet data; these units transform streams
     v = None
+
+    def _load_stream_links(self):
+        pass
 
     def _design(self):
         pass
