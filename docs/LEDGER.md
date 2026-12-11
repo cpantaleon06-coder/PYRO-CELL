@@ -1,0 +1,102 @@
+# Parameter ledger
+
+Generated from params/registry.yaml. Do not edit by hand.
+
+Counts: V 45, E 0, S 23, P 14 (total 82).
+
+Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
+
+| name | value or distribution | unit | tag | source | notes |
+|---|---|---|---|---|---|
+| arsenic_inorganic_fraction | {'type': 'uniform', 'low': 0.1, 'high': 0.9} | - | P | none |  |
+| press_kwh_per_t | {'type': 'uniform', 'low': 2, 'high': 20} | kWh/t fresh | P | none |  |
+| wash_water_m3_per_t | {'type': 'uniform', 'low': 0.5, 'high': 5} | m3/t fresh | P | none |  |
+| albedo_wet_sargassum | {'type': 'uniform', 'low': 0.05, 'high': 0.25} | - | P | none |  |
+| X_critical_db | {'type': 'uniform', 'low': 1.0, 'high': 3.0} | kg/kg DM | P | none |  |
+| page_n | {'type': 'uniform', 'low': 0.8, 'high': 1.4} | - | P | none |  |
+| X_eq_humid_db | {'type': 'uniform', 'low': 0.15, 'high': 0.6} | kg/kg DM | P | none | no seaweed isotherm found for this biomass; salts make high values plausible. GAB/Henderson coefficients pending lab. |
+| D_eff_ref | {'type': 'lognormal', 'median': 1e-10, 'gsd': 5} | m2/s | P | none | Le Loeuff diffusivities not accessible |
+| chem_acid_kg_per_tDM | {'type': 'uniform', 'low': 5, 'high': 100} | kg/t DM | P | none |  |
+| as_partition_alginate | {'type': 'uniform', 'low': 0.0, 'high': 0.3} | - | P | none |  |
+| cp_dry_solid | {'type': 'uniform', 'low': 1.2, 'high': 2.0} | kJ/kg/K | P | none |  |
+| dH_pyrolysis | {'type': 'uniform', 'low': -0.5, 'high': 1.5} | MJ/kg | P | none |  |
+| as_volatilized_fraction_600C | {'type': 'uniform', 'low': 0.1, 'high': 0.9} | - | P | HE2018 | HE2018 (mangrove) shows metals retained in char at 623-723 K and released at 823 K; not sargassum |
+| bmp_lowT_liquors | {'type': 'uniform', 'low': 20, 'high': 250} | L CH4/kg VS | P | none | TNO did not digest low temperature liquors |
+| site_lat | 20.85 | deg | S | user | user stated, Puerto Morelos area, NOT VERIFIED against a map |
+| site_lon | -86.88 | deg | S | user | user stated; 20.85N 86.88W is near Puerto Morelos coast, NOT VERIFIED |
+| operating_days | {'type': 'triangular', 'low': 300, 'mode': 330, 'high': 350} | d/yr | S | user |  |
+| fresh_moisture_wb | {'type': 'triangular', 'low': 0.78, 'mode': 0.8, 'high': 0.84} | kg/kg wet | S | VINCENT | CONFLICT. vendor range 78-84 %, basis not stated; lab confirmation not found RICA2026 cites ~70 % (Davis 2021) and measured 57.9 % after shade rest; morphotype tissue 56.6-72.9 % (RICA2026) |
+| ash_db | {'type': 'uniform', 'low': 0.18, 'high': 0.375} | kg/kg DM | S | RICA2026; TNO2026; CHIKANI2022 | CONFLICT. RICA 17.9 % (control) and 21.9 % (wash-dry); CHIKANI 22.22 %; TNO 36.4 % / 37.5 % DW TNO reports 36-37.5 % ash with no sand; RICA ~18-22 %. Factor 2 spread kept as uniform prior. |
+| arsenic_total_db | {'type': 'triangular', 'low': 40, 'mode': 61.2, 'high': 90} | mg/kg DM | S | BINGI2026 | CONFLICT. BINGI cites 61.2 mg/kg total As (literature, Table 1). User value 74.2 mg/kg NOT VERIFIED. Cisneros-Ramos 89 mg/kg NOT VERIFIED. 74.2 (user) vs 61.2 (BINGI literature); inorganic fraction unknown, P |
+| press_fail_cake_moisture_wb | 0.87 | kg/kg wet | S | user | user recalls old vendor page with 13 % solids; NOT VERIFIED |
+| falling_rate_model | page | - | S | none | Le Loeuff and Lopez Callejas not opened; no thin-layer data in hand to choose by held-out error |
+| Ea_drying | {'type': 'triangular', 'low': 20, 'mode': 35.8, 'high': 50} | kJ/mol | S | user | user quotes Lopez Callejas 2024 = 35.8, source blocked (403), NOT VERIFIED |
+| bed_loading_kgDM_m2 | {'type': 'uniform', 'low': 1, 'high': 8} | kg DM/m2 | S | none |  |
+| old_drying_rate | 3 | kg water/m2/d | S | user | old model, NOT VERIFIED, replaced |
+| biochar_yield_450_pmc4391317 | {'type': 'uniform', 'low': 0.49, 'high': 0.62} | kg/kg | S | user | PMC4391317 blocked, NOT VERIFIED |
+| gas_energy_per_kg_residue | {'type': 'uniform', 'low': 0.5, 'high': 3.0} | MJ/kg | S | user | old model 1.02, NOT VERIFIED |
+| alginate_price_usd | {'type': 'triangular', 'low': 1.65, 'mode': 8.15, 'high': 13.35} | USD/kg | S | user | earlier work, NOT VERIFIED |
+| biochar_price | {'type': 'uniform', 'low': 200, 'high': 800} | USD/t | S | user | 543 earlier, NOT VERIFIED |
+| capex_ref | 30.772 | MUSD at 20000 t DM/yr | S | FLORES2025 | NOT VERIFIED this session |
+| opex_ref | 11.662 | MUSD/yr | S | FLORES2025 | NOT VERIFIED this session |
+| capex_scale_exponent | {'type': 'uniform', 'low': 0.5, 'high': 0.8} | - | S | TNO2026 | TNO uses 0.6 |
+| crf | 0.177 | 1/yr | S | user |  |
+| fixed_overhead | 150000 | USD/yr | S | user |  |
+| supply_monthly_shape | [0.3, 0.4, 0.6, 0.8, 1.0, 1.3, 1.4, 1.3, 1.1, 0.7, 0.4, 0.3] | relative | S | URIBE2022; CHAVEZ2020 | shape chosen to follow peak Jun-Sep (URIBE2022 summary), decline from October; no monthly numbers in any source |
+| supply_monthly_autocorr_lag1 | {'type': 'uniform', 'low': 0.2, 'high': 0.8} | - | S | URIBE2022 | significant autocorrelation lags 1-4 months, coefficient > 0.2 |
+| supply_zero_year_prob | {'type': 'uniform', 'low': 0.1, 'high': 0.3} | - | S | URIBE2022 | low years 2016-2017 in 2014-2020 series |
+| power_hourly_start_year | 2001 | yr | V | POWERDOCS |  |
+| hhv_feed | {'type': 'triangular', 'low': 13.5, 'mode': 14.4, 'high': 14.8} | MJ/kg | V | RICA2026; FAROBIE2022; LOPEZSOSA2020 | RICA 14.8/14.2, FAROBIE 14.46, LOPEZSOSA 13.5-13.8; basis not stated in any of them |
+| ult_C_daf | 42.4 | wt% daf | V | FAROBIE2022 | Table 1 |
+| ult_H_daf | 5.86 | wt% daf | V | FAROBIE2022 |  |
+| ult_N_daf | 2.72 | wt% daf | V | FAROBIE2022 |  |
+| ult_S_daf | 2.78 | wt% daf | V | FAROBIE2022 |  |
+| ult_O_daf | 46.24 | wt% daf | V | FAROBIE2022 |  |
+| bulk_density_dry | 136 | kg/m3 | V | LOPEZSOSA2020 | after sun drying to 20 % moisture |
+| cake_moisture_wb | {'type': 'triangular', 'low': 0.71, 'mode': 0.725, 'high': 0.74} | kg/kg wet | V | VINCENT | vendor trial, weak |
+| drying_validation_case | {'X0_pct': 57.9, 'X1_pct': 18.1, 'hours': 36, 'days': 3, 'T_C': [26, 38], 'RH_pct': [74, 82]} | mixed | V | RICA2026 | Table I and Table III Table III titled % dry weight but MS+ASH+VM+FC sums to 100 so values are as-received (wet basis). Loading, thickness and irradiance not reported. |
+| Y_alginate_lowT | 0.145 | kg/kg DM | V | TNO2026 | Table 3, 145 +/- 3 g/kg |
+| Y_crude_fucoidan_lowT | 0.043 | kg/kg DM | V | TNO2026 |  |
+| Y_actual_fucoidan_lowT | 0.018 | kg/kg DM | V | TNO2026 | text: actual yield 18 g/kg |
+| Y_residue_lowT | 0.407 | kg/kg DM | V | TNO2026 |  |
+| Y_crude_fucoidan_highT | 0.027 | kg/kg DM | V | TNO2026 |  |
+| Y_alginate_highT | 0.024 | kg/kg DM | V | TNO2026 | high temperature route alginate yield 24 g/kg |
+| LS_extraction | [10, 20] | g/g DM | V | TNO2026 | LS 10 and LS 20 used in different steps |
+| crude_alginate_rsm_max | 0.454 | kg/kg DM | V | BINGI2026 | CONFLICT. RSM predicted 45.4 %, confirmed 44.2 %, CRUDE before purification crude 44 % (BINGI) vs 14.5 % (TNO) vs 12-19 % (MOHAMMED2018): crude vs purified basis differs |
+| alginate_purity_3stage | {'type': 'uniform', 'low': 0.71, 'high': 0.74} | - | V | MOHAMMED2018 |  |
+| alginate_yield_3stage | {'type': 'uniform', 'low': 0.12, 'high': 0.16} | kg/kg DM | V | MOHAMMED2018 |  |
+| pyro_Ea1 | 21.83 | kJ/mol | V | FAROBIE2022 |  |
+| pyro_Ea2 | 26.77 | kJ/mol | V | FAROBIE2022 |  |
+| pyro_Ea3 | 26.31 | kJ/mol | V | FAROBIE2022 |  |
+| pyro_A1 | 0.00822 | 1/s (disputed) | V | FAROBIE2022 | CONFLICT. Table 2 says s-1, Eq 7 text says min-1 |
+| pyro_A2 | 0.00197 | 1/s (disputed) | V | FAROBIE2022 |  |
+| pyro_A3 | 0.023 | 1/s (disputed) | V | FAROBIE2022 |  |
+| biooil_yield_data | {'400_10': 11.05, '400_30': 20.57, '400_50': 28.28, '500_10': 18.46, '500_30': 29.86, '500_50': 30.42} | wt% | V | FAROBIE2022 |  |
+| Ea_tga_lopezsosa | 186.03 | kJ/mol | V | LOPEZSOSA2020 | Horowitz-Metzger, Z = 5.76e5 min-1 at 1173 K while Ea at 550 K (inconsistent) |
+| Ea_tga_mong | 19.09 | kJ/mol | V | MONG2020 | A = 0.537 s-1 |
+| char_C_daf_500 | 52.58 | wt% daf | V | FAROBIE2022 |  |
+| char_hhv | {'type': 'uniform', 'low': 23.12, 'high': 25.89} | MJ/kg | V | FAROBIE2022 |  |
+| char_BET | {'type': 'uniform', 'low': 4.28, 'high': 5.68} | m2/g | V | FAROBIE2022 |  |
+| bmp_raw_TNO | 23.5 | m3 CH4/t VS | V | TNO2026 |  |
+| bmp_hydrolysate_highT_TNO | 153.3 | m3 CH4/t VS | V | TNO2026 |  |
+| bmp_residue_TNO | 79.7 | m3 CH4/t VS | V | TNO2026 |  |
+| bmp_raw_salgado | 83.45 | L CH4/kg VS | V | SALGADO2022 | CONFLICT. Table 7 swaps RB and SF values |
+| bmp_liquid_salgado | 159.7 | L CH4/kg VS | V | SALGADO2022 |  |
+| k_hydrolysis_salgado | 0.115 | 1/d | V | SALGADO2022 | raw biomass |
+| bmp_control_chikani | 224.19 | L CH4/kg VS | V | CHIKANI2022 | CONFLICT. 3 to 10 times TNO raw (23.5) |
+| alginate_price_TNO | 8 | EUR/kg | V | TNO2026 |  |
+| fucoidan_price_TNO | 30 | EUR/kg | V | TNO2026 |  |
+| qroo_collected_2025 | 96000 | t | V | NMAS2026 | news, weak |
+| qroo_expected_2026 | 119000 | t | V | NMAS2026 |  |
+| removal_2015_cancun_pmorelos | 2360 | m3/km | V | URIBE2022 | cited Rodriguez-Martinez 2016 |
+| beach_collection_2018_peak | 4500 | m3/km/month | V | CHAVEZ2020 | Mar-Aug 2018 mean, range 700-31500 |
+
+## Sources not opened
+
+- LELOEUFF2023: https://hal.univ-brest.fr/hal-04319989v1 (Anubis bot protection)
+- LOPEZCALLEJAS2024: https://doi.org/10.34117/bjdv10n6-090 (HTTP 403)
+- CASTRO2022: https://link.springer.com/article/10.1007/s40243-022-00224-1 (redirect to login)
+- PMC4391317: https://pmc.ncbi.nlm.nih.gov/articles/PMC4391317/ (reCAPTCHA interstitial)
+- LOPEZAGUILAR2021: https://investigacion.unirioja.es/documentos/60d69c0e93a5ba1687c95fa9/f/6220b2b55fa07802f2a54ad3.pdf (not attempted yet (Phase 4))
+- MND2026: Mexico News Daily, October 2026 (no URL given)
+- INDONESIA_ULVA: unknown (no citation given)
