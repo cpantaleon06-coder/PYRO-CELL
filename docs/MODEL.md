@@ -97,7 +97,7 @@ Every stream is a dict of kg for H2O, C, H, O, N, S, Na, Cl, ASH, As. Each unit 
 - Elements close through Buswell stoichiometry on the feed's own C, H, O, N, S. Degraded share D is set to match the BMP methane.
 - All degraded S becomes H2S (upper bound). NH3 stays in the digestate.
 - Limit: carbonate carbon from Na2CO3 is counted as organic carbon in Buswell. This overstates VS.
-- ADM1 (QSDsan 1.5.5): `scripts/adm1_check.py` runs, but gives zero methane for this influent. This second fidelity is NOT working (see VALIDATION.md).
+- ADM1 (QSDsan 1.5.5): `scripts/adm1_check.py` gives 10.3 kg CH4 per tonne fresh per day, 60 % above the lumped model. It is a cross-check only: no sodium inhibition, and the influent split is P (see VALIDATION.md). The report uses the lumped model.
 
 ## Film, node F (`units/film.py`)
 

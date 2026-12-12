@@ -89,8 +89,9 @@ docs/                    MODEL.md, VALIDATION.md, LEDGER.md
 - The lumped bed drying model is optimistic when water moves slowly inside the bed.
 - Arsenic partitions in extraction and pyrolysis are P. No food or fertilizer limit was verified, so no pass or fail is given.
 - The methane yield of the extraction liquors is P and was never measured.
-- The ADM1 digestion model runs but gives zero methane. Only the lumped digestion model is used.
+- ADM1 gives 60 % more methane than the lumped model, but it has no sodium inhibition and its influent split is P. Only the lumped digestion model is used.
 - CAPEX is a scaled literature value (P). No vendor quotes exist.
+- The Monte Carlo NPV leaves out start-up, working capital and the construction period. It is about 1.9 MUSD more optimistic than the BioSTEAM NPV at 60 t/day. Use it to compare cases, not as an absolute value.
 - Carbon credits are not implemented.
 
 Full details: `docs/MODEL.md` and `docs/VALIDATION.md`.

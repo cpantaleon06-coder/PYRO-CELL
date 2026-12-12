@@ -2,7 +2,7 @@
 
 Status: Phases 1 to 5. Phase 1 results from `scripts/phase1.py` (out/phase1/summary.json).
 
-## Verification (pytest, 53 tests, all pass)
+## Verification (pytest, 54 tests, all pass)
 
 - Water ledger of every bed step and of the yard closes (relative error below 1e-6; observed about 1e-16).
 - No sun and RH 100 %: no drying.
@@ -51,6 +51,21 @@ FAILS as a surrogate in this D range: with slow internal diffusion the surface d
 
 Constant weather (28 C, RH 70 %, 230 W/m2), constant supply 1.2 t/day, heated air, two years. Second-year totals of alginate, fucoidan, biochar, bio-oil and methane agree with the steady flowsheet within 2 %. The test passes. The first year differs because of start-up inventory in the yards and the digester, so it is excluded.
 
+## BioSTEAM NPV versus Monte Carlo NPV
+
+At central values for 60 t/day, the BioSTEAM NPV is -3.83 MUSD and the simple Monte Carlo NPV is -1.97 MUSD. The cash flows per year are the same. The difference comes from financial assumptions that only the BioSTEAM TEA uses. Each row removes one more of them (script run on 2026-12-11):
+
+| BioSTEAM TEA setting | NPV (MUSD) |
+|---|---|
+| as used in the report | -3.83 |
+| no start-up period (6 months at 50 % sales, 75 % variable cost) | -3.09 |
+| and no working capital (5 % of FCI) | -2.61 |
+| and all CAPEX in one construction year (not 40/60 over two years) | -2.16 |
+| simple Monte Carlo NPV (CAPEX at year 0, straight-line 10 years) | -1.97 |
+
+The last 0.19 MUSD comes from MACRS7 against straight-line depreciation and from the timing of CAPEX. This was not split further.
+The Monte Carlo NPV is therefore optimistic by about 1.9 MUSD at this scale. Use the BioSTEAM value for a single central case. Use the Monte Carlo values to rank inputs and compare cases, not as absolute NPV. P(NPV>0) and the break-even price are also optimistic for the same reason.
+
 ## Regression against the earlier steady-state model
 
 The old notes do not state the biochar revenue term. It was fitted on one case (8 USD/kg, x1 gives 39.8 t/day): c = 93.5 USD per t DM, which is 0.172 t biochar per t DM at 543 USD/t. The other seven cases are held out.
@@ -78,7 +93,14 @@ One case misses the 1 % rule. It passes the rule "within 1 % or within half of t
 
 - Lumped model: BMP of the liquors is a prior, not a prediction, so it cannot be validated with the data in hand. TNO did not digest low temperature liquors.
 - BMP evidence spans 17 to 388 L CH4/kg VS across PALETTA2024, TNO2026, SALGADO2022 and CHIKANI2022, with internal inconsistencies recorded in the ledger.
-- ADM1: FAILED (zero methane). The influent split into carbohydrate, protein, lipid and inert fractions is P, and the run likely acidifies or washes out. Not debugged further.
+- ADM1 (QSDsan, CSTR, 35 C, HRT 20 days, 200 days simulated): now RUNS. Per tonne of fresh feed, ADM1 gives 10.3 kg CH4 per day. The lumped model gives 6.5 kg. ADM1 is 60 % higher. ADM1 turns 67 % of the influent COD (61.8 kg) into methane. pH 7.5, acetate 39 mg/L.
+- The earlier zero result had four causes, all in `scripts/adm1_check.py`:
+  1. Cations were a fixed 40 mmol/L with no inorganic carbon. The digester acidified to pH 4.8 and the methanogens washed out.
+  2. `S_cat` and `S_an` have molar mass 1 in QSDsan, so their "mg/L" is mmol/L. Na and Cl from the feed must be divided by their molar masses.
+  3. The Na not paired with Cl is carbonate from the Na2CO3 extraction. Without it as `S_IC` the pH went to 12.2. It is now `S_IC` (as HCO3-). The CO2 lost at neutralisation is not known (S).
+  4. QSDsan replaces the outlet stream object, so the script read an empty gas stream. It now reads `AD.outs[0]`. The COD formula also counted carbonate as organic; it is now removed first.
+- This is NOT a validation. Both models rest on P priors: the influent split (60 % carbohydrate, 15 % protein, 5 % lipid, 20 % inert) for ADM1 and the BMP for the lumped model. They agree only in order of magnitude.
+- ADM1 has no sodium inhibition term. The liquor has about 6 g Na per litre, which is in the range reported as inhibitory to methanogens (NOT VERIFIED). ADM1 is therefore likely optimistic. The report keeps the lumped model.
 
 ## Extraction validation
 
