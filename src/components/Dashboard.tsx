@@ -3,6 +3,7 @@ import { useI18n } from "../i18n/context";
 import { LangSwitch } from "./LangSwitch";
 import { EconomicPanel } from "./EconomicPanel";
 import { EnergyPanel } from "./EnergyPanel";
+import { SteamPanel } from "./SteamPanel";
 import { MonitoringPanel } from "./MonitoringPanel";
 import { OperatingNarrative } from "./OperatingNarrative";
 import { SeasonalityBar } from "./SeasonalityBar";
@@ -11,6 +12,7 @@ import {
   computeOperatingPoint,
   ENERGY_CONSTANTS,
   SEASONALITY_CONSTANTS,
+  type PyrolysisBasis,
   type YearType,
 } from "../lib/constants";
 
@@ -25,6 +27,7 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
   const [month, setMonth] = useState("Sep");
   const [bufferLevelKg, setBufferLevelKg] = useState<number>(SEASONALITY_CONSTANTS.bufferTargetKg);
   const [reactorTempC, setReactorTempC] = useState<number>(ENERGY_CONSTANTS.reactorDesignTempC);
+  const [basis, setBasis] = useState<PyrolysisBasis>("milledge");
 
   // Punto de operación del mes: traduce el ritmo del reactor a caudal real de planta.
   const op = useMemo(
@@ -73,9 +76,17 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
       <OperatingNarrative month={month} bufferLevelKg={bufferLevelKg} reactorTempC={reactorTempC} op={op} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <EnergyPanel reactorTempC={reactorTempC} onReactorTempChange={setReactorTempC} op={op} />
+        <EnergyPanel
+          reactorTempC={reactorTempC}
+          onReactorTempChange={setReactorTempC}
+          op={op}
+          basis={basis}
+          onBasisChange={setBasis}
+        />
         <EconomicPanel reactorTempC={reactorTempC} op={op} />
       </div>
+
+      <SteamPanel reactorTempC={reactorTempC} basis={basis} op={op} />
 
       <MonitoringPanel month={month} />
 
