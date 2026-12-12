@@ -7,6 +7,7 @@ import {
   computeMassBalance,
   ENERGY_CONSTANTS,
   PLANT_REFERENCE,
+  pctDigits,
   type OperatingPoint,
 } from "../lib/constants";
 
@@ -23,7 +24,7 @@ export function EnergyPanel({ reactorTempC, onReactorTempChange, op }: EnergyPan
   const e = t.dash.energy;
   const [dryingMode, setDryingMode] = useState<"passive_only" | "passive_plus_thermal">("passive_plus_thermal");
 
-  // El balance se calcula sobre el caudal REAL del mes, no sobre los 1,500 kg nominales.
+  // El balance se calcula sobre el caudal REAL del mes, no sobre el caudal nominal.
   const mass = useMemo(
     () =>
       computeMassBalance(
@@ -37,7 +38,7 @@ export function EnergyPanel({ reactorTempC, onReactorTempChange, op }: EnergyPan
   const energy = useMemo(() => computeEnergyBalance(mass, reactorTempC), [mass, reactorTempC]);
 
   const chartData = [
-    { etapa: e.chart.centrifuge, MJ: Math.round(energy.stage1EnergyRequiredMJ) },
+    { etapa: e.chart.press, MJ: Math.round(energy.stage1EnergyRequiredMJ) },
     { etapa: e.chart.greenhouse, MJ: Math.round(energy.stage2EnergyRequiredMJ) },
     { etapa: e.chart.pyroHeat, MJ: Math.round(energy.pyrolysisHeatRequiredMJPerKg * mass.materiaSecaKg) },
     { etapa: e.chart.syngas, MJ: Math.round(ENERGY_CONSTANTS.syngasBiocrudeYield * mass.materiaSecaKg) },
@@ -49,9 +50,11 @@ export function EnergyPanel({ reactorTempC, onReactorTempChange, op }: EnergyPan
   // A caudal reducido el invernadero (35 m², fijos) puede cubrir de sobra la carga del
   // día: en ese caso no hay déficit que cerrar y los colectores no hacen falta.
   const selfSufficient = coverage >= 1;
-  // Si falta energía y no hay colectores, solo se seca a 20% la fracción que la energía
+  // Si falta energía y no hay colectores, solo se seca hasta la humedad de paca la fracción que la energía
   // disponible alcanza. Interpretación del déficit, no una medición.
   const driedBatchKg = mass.salidaEtapa2Kg * Math.min(1, coverage);
+  const h2 = PLANT_REFERENCE.targetMoisturePctStage2 * 100;
+  const baleMoist = p(h2, pctDigits(h2));
   const signed = (v: number, d: number) => `${v >= 0 ? "+" : ""}${n(v, d)}`;
 
   return (
@@ -102,10 +105,10 @@ export function EnergyPanel({ reactorTempC, onReactorTempChange, op }: EnergyPan
         }`}
       >
         {selfSufficient
-          ? f(e.selfSufficient, p(coverage * 100), n(mass.salidaEtapa2Kg, 1))
+          ? f(e.selfSufficient, p(coverage * 100), n(mass.salidaEtapa2Kg, 1), baleMoist)
           : passiveOnly
-            ? f(e.passiveShort, p(coverage * 100), n(driedBatchKg, 1), n(mass.salidaEtapa2Kg, 1))
-            : f(e.collectorsClose, n(energy.thermalCollectorAreaM2, 1), n(mass.salidaEtapa2Kg, 1))}
+            ? f(e.passiveShort, p(coverage * 100), n(driedBatchKg, 1), n(mass.salidaEtapa2Kg, 1), baleMoist)
+            : f(e.collectorsClose, n(energy.thermalCollectorAreaM2, 1), n(mass.salidaEtapa2Kg, 1), baleMoist)}
       </p>
 
       <div className="h-44 -mx-2 mb-4">
@@ -136,7 +139,7 @@ export function EnergyPanel({ reactorTempC, onReactorTempChange, op }: EnergyPan
         {selfSufficient ? (
           <Row label={e.rows.collectorArea} value={e.rows.notRequired} accent="surplus" />
         ) : passiveOnly ? (
-          <Row label={e.rows.driedBatch} value={`${n(driedBatchKg, 1)} kg`} accent="deficit" />
+          <Row label={f(e.rows.driedBatch, baleMoist)} value={`${n(driedBatchKg, 1)} kg`} accent="deficit" />
         ) : (
           <Row label={e.rows.collectorArea} value={`${n(energy.thermalCollectorAreaM2, 1)} m²`} />
         )}

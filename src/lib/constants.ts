@@ -5,6 +5,7 @@
 // diseño del proyecto y deben presentarse como tales.
 
 import type { Lang } from "./lang";
+import REGISTRY from "../data/params.generated.json";
 import {
   MONTHLY_REFERENCE_DETECTION,
   WET_TONNES_PER_KM2_DETECTED,
@@ -17,8 +18,8 @@ export const ENERGY_CONSTANTS = {
   syngasBiocrudeYield: 2.9, // MJ/kg, energía de syngas+biocrudo (medida a 400°C)
   evaporationEnergyPerKgWater: 2.6, // MJ/kg, teórico, antes de aplicar eficiencia
 
-  // Patentes USPTO de deshidratación de biomasa/lodos
-  centrifugeEnergyPerKgWater: 0.2, // MJ/kg
+  // Registro del modelo (press_kwh_per_t, etiqueta P: pendiente de cotización), por t de alga fresca
+  pressKWhPerTonneFresh: REGISTRY.params.press_kwh_per_t.base,
 
   // Wikipedia "Human power", ergonomía laboral
   humanSustainedPowerW: [75, 150] as const,
@@ -59,27 +60,53 @@ export const ECONOMIC_CONSTANTS = {
   baselineBiocharPriceUSDPerTon: 100,
 } as const;
 
+// ---------- Planta de referencia ----------
+// Punto de operación único que comparten los módulos energético y económico. Las cifras
+// salen del registro del modelo Python (pyrocell/params/registry.yaml) vía
+// src/data/params.generated.json, que genera pyrocell/scripts/export_app_params.py.
+// No se editan aquí: se cambian en el registro y se vuelve a exportar.
+export type SourceTag = "V" | "E" | "S" | "P";
+export const BASE_SCENARIO = REGISTRY.scenarios.find((s) => s.name === "pilot_1p2")!;
+
+export const PLANT_REFERENCE = {
+  freshSargassumKgPerDay: BASE_SCENARIO.F_t_d * 1000, // escenario pilot_1p2 (1.2 t/día)
+  initialMoisturePct: REGISTRY.params.fresh_moisture_wb.base, // fresh_moisture_wb (S)
+  targetMoisturePctStage1: REGISTRY.params.cake_moisture_wb.base, // torta de la prensa de tornillo (V, débil)
+  targetMoisturePctStage2: REGISTRY.params.bale_moisture_wb.base, // paca tras el secado (S)
+} as const;
+
+/** Etiqueta V/E/S/P de cada cifra de PLANT_REFERENCE (el caudal es una elección de escenario: S). */
+export const PLANT_REFERENCE_TAGS: Record<keyof typeof PLANT_REFERENCE, SourceTag> = {
+  freshSargassumKgPerDay: "S",
+  initialMoisturePct: REGISTRY.params.fresh_moisture_wb.tag as SourceTag,
+  targetMoisturePctStage1: REGISTRY.params.cake_moisture_wb.tag as SourceTag,
+  targetMoisturePctStage2: REGISTRY.params.bale_moisture_wb.tag as SourceTag,
+};
+
+// Densidad aparente del material acondicionado en el colchón, implícita en la cifra
+// anterior (16,537.5 kg en 82.7 m³ = 200 kg/m³). Supuesto heredado, no citado.
+const BUFFER_BULK_DENSITY_KG_M3 = 200;
+const BUFFER_TARGET_DAYS = 49;
+// Colchón = días de escasez × salida diaria de la etapa 2 a caudal nominal:
+//   kg/día acondicionado = fresco × (1 − H_fresca) / (1 − H_paca)
+//   pilot_1p2: 1200 × 0.20 / 0.85 = 282.35 kg/día → × 49 = 13,835.3 kg → / 200 = 69.2 m³
+const BUFFER_TARGET_KG =
+  (BUFFER_TARGET_DAYS * PLANT_REFERENCE.freshSargassumKgPerDay * (1 - PLANT_REFERENCE.initialMoisturePct)) /
+  (1 - PLANT_REFERENCE.targetMoisturePctStage2);
+
 export const SEASONALITY_CONSTANTS = {
   highSeasonMonths: ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"] as const,
   transitionMonths: ["Nov", "Dec", "Mar"] as const,
   coreScarcityMonths: ["Jan", "Feb"] as const,
-  // Resolución oficial de estacionalidad (sección 14 del research doc), recalculada
-  // con la base corregida de 337.5 kg/día de sargazo acondicionado (82% humedad)
-  bufferTargetDays: 49,
-  bufferTargetKg: 16_537.5,
-  bufferStorageM3: 82.7,
+  // Resolución oficial de estacionalidad (sección 14 del research doc)
+  bufferTargetDays: BUFFER_TARGET_DAYS,
+  bufferTargetKg: BUFFER_TARGET_KG,
+  bufferStorageM3: BUFFER_TARGET_KG / BUFFER_BULK_DENSITY_KG_M3,
   bufferMoistureTargetPct: 10, // base seca, umbral de estabilidad (isotermas de sorción)
 } as const;
 
-// ---------- Planta de referencia ----------
-// Punto de operación único que comparten los módulos energético y económico, para que
-// no puedan derivar entre sí (antes 1500 y 0.82 estaban como literales en EnergyPanel).
-export const PLANT_REFERENCE = {
-  freshSargassumKgPerDay: 1500, // PYRO_CELL.md, balance de materia
-  initialMoisturePct: 0.82, // Cheatham et al. 2026 (NO 80%, ver corrección del balance)
-  targetMoisturePctStage1: 0.6, // salida de centrifugado
-  targetMoisturePctStage2: 0.2, // salida de invernadero
-} as const;
+/** Decimales para mostrar un porcentaje (0-100): 0 si es entero (15 %), 1 si no (72.5 %). */
+export const pctDigits = (pct: number) => (Math.round(pct * 10) % 10 === 0 ? 0 : 1);
 
 // ---------- Balance de masa ----------
 
@@ -94,9 +121,9 @@ export interface MassBalance {
 /** mwater = mdry × (Hi/(1-Hi) - Hf/(1-Hf)), forma general del balance de materia */
 export function computeMassBalance(
   freshSargassumKg: number,
-  initialMoisturePct: number, // 0-1, default oficial 0.82 (Cheatham et al. 2026)
-  targetMoisturePctStage1: number, // default 0.60
-  targetMoisturePctStage2: number // default 0.20
+  initialMoisturePct: number, // 0-1, PLANT_REFERENCE.initialMoisturePct
+  targetMoisturePctStage1: number, // salida de la prensa
+  targetMoisturePctStage2: number // paca
 ): MassBalance {
   const materiaSecaKg = freshSargassumKg * (1 - initialMoisturePct);
   const salidaEtapa1Kg = materiaSecaKg / (1 - targetMoisturePctStage1);
@@ -144,7 +171,9 @@ const SOLAR_IRRADIANCE_KWH_M2_DAY = 5.5; // Quintana Roo, franja costera
 const THERMAL_COLLECTOR_UTILIZATION = 0.6;
 
 export function computeEnergyBalance(mass: MassBalance, reactorTempC: number): EnergyBalance {
-  const stage1EnergyRequiredMJ = mass.stage1WaterRemovedKg * ENERGY_CONSTANTS.centrifugeEnergyPerKgWater;
+  // Prensa: energía por tonelada de alga fresca que entra (fresca = torta + agua exprimida), kWh → MJ
+  const freshTonnes = (mass.salidaEtapa1Kg + mass.stage1WaterRemovedKg) / 1000;
+  const stage1EnergyRequiredMJ = freshTonnes * ENERGY_CONSTANTS.pressKWhPerTonneFresh * 3.6;
 
   const stage2EnergyTheoreticalMJ = mass.stage2WaterRemovedKg * ENERGY_CONSTANTS.evaporationEnergyPerKgWater;
   const stage2EnergyRequiredMJ = stage2EnergyTheoreticalMJ / ENERGY_CONSTANTS.greenhouseEfficiency;
@@ -231,14 +260,14 @@ export function getReactorStatus(
 
 // ---------- Punto de operación estacional ----------
 // Aplica la heurística de estacionalidad al caudal nominal de la planta: si el reactor
-// opera al X% de su ritmo, la línea procesa el X% de los 1,500 kg/día nominales. Es la
+// opera al X% de su ritmo, la línea procesa el X% del caudal nominal (PLANT_REFERENCE). Es la
 // aplicación directa del Componente 3 de la resolución de estacionalidad (reactor a
 // ritmo reducido durante la escasez, NO en pausa total), no un modelo nuevo.
 
 export interface OperatingPoint {
   supplyStatus: SupplyStatus;
   reactorRatePct: number;
-  nominalKgPerDay: number; // caudal de diseño, 1,500 kg/día
+  nominalKgPerDay: number; // caudal de diseño, PLANT_REFERENCE.freshSargassumKgPerDay
   freshKgPerDay: number; // caudal real de este mes
   deltaVsNominalPct: number; // 0 en temporada alta, negativo al operar reducido
 }

@@ -6,6 +6,8 @@ import {
   computeMassBalance,
   ENERGY_CONSTANTS,
   PLANT_REFERENCE,
+  PLANT_REFERENCE_TAGS,
+  pctDigits,
   pyrolysisHeatAtDesignTemp,
   RIVER_PLASTIC_KG_PER_DAY,
   RIVER_PYRO_OIL_KG_PER_DAY,
@@ -310,6 +312,25 @@ function Mission() {
 
 const seq = (i: number) => String(i + 1).padStart(2, "0");
 
+/** Humedad con su etiqueta del registro (V/E/S/P) en superíndice. */
+function Moist({ k }: { k: "initialMoisturePct" | "targetMoisturePctStage1" | "targetMoisturePctStage2" }) {
+  const { t, p } = useI18n();
+  const pct = PLANT_REFERENCE[k] * 100;
+  return (
+    <>
+      {p(pct, pctDigits(pct))}
+      <sup className="ml-0.5 font-data text-[0.65em] text-accent" title={t.landing.pipeline.tagTitle}>
+        {PLANT_REFERENCE_TAGS[k]}
+      </sup>
+    </>
+  );
+}
+
+const STAGE_FIGURES: ReactNode[][] = [
+  [<Moist key="h0" k="initialMoisturePct" />, <Moist key="h1" k="targetMoisturePctStage1" />],
+  [<Moist key="h2" k="targetMoisturePctStage2" />],
+];
+
 function Pipeline() {
   const { t } = useI18n();
   const pl = t.landing.pipeline;
@@ -329,7 +350,7 @@ function Pipeline() {
               <div className="h-3 w-3 bg-accent" aria-hidden />
               <p className="text-sm text-accent mt-6">{seq(i)}</p>
               <h3 className="font-display font-semibold text-lg mt-1">{s.title}</h3>
-              <p className="text-sm text-carbon/65 mt-4">{s.text}</p>
+              <p className="text-sm text-carbon/65 mt-4">{fill(s.text, ...(STAGE_FIGURES[i] ?? []))}</p>
             </div>
           ))}
         </div>
@@ -355,8 +376,9 @@ function Pipeline() {
 type FigureKind = "verified" | "realSpec" | "supported" | "assumption";
 const STREAM_FIGURES: { value: number; kind: FigureKind }[][] = [
   [
-    { value: FRESH_KG, kind: "verified" },
-    { value: BIOCHAR_KG, kind: "verified" },
+    // Caudal = elección de escenario (pilot_1p2) y biochar = interpolación propia: ninguno es verificado
+    { value: FRESH_KG, kind: "assumption" },
+    { value: BIOCHAR_KG, kind: "assumption" },
   ],
   [
     { value: RIVER_STREAM.interceptorKgPerDay, kind: "realSpec" },
