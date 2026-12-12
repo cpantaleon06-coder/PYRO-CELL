@@ -72,7 +72,7 @@ Anaerobic digestion and composting for the organic fraction that currently ends 
 
 Frontend is React + Vite + TypeScript + Tailwind v4 + Recharts, deployed to Vercel. All physical and economic constants live in one typed module (`src/lib/constants.ts`), each with a source comment, so the UI can never silently drift from the research behind it.
 
-Independent of the web app, we modeled the physical process and plant layout in MATLAB: a mass and energy balance script (`sargazo.m`, `constantes.mlx`) and a 3D plant layout (`plano.m`) covering intake and centrifuging, the solar drying stage, the pyrolysis reactor with a CSP/syngas hybrid heating architecture, and a biochar filter bank for water treatment, including a thermal regeneration loop back into the reactor for spent filter media.
+Independent of the web app, we modeled the plant in MATLAB. `plano.m` is a 3D plant layout covering intake and centrifuging, the solar drying stage, the pyrolysis reactor with a CSP/syngas hybrid heating architecture, and a biochar filter bank for water treatment, including a thermal regeneration loop back into the reactor for spent filter media. `rio-limpieza.m` models stream 2: a river interceptor feeding an on-shore processing plant. The earlier mass and energy balance scripts (`sargazo.m`, `constantes.mlx`) are not in this repository.
 
 ## Challenges we ran into
 
