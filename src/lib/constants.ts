@@ -170,7 +170,11 @@ const GREENHOUSE_AREA_M2 = 35;
 const SOLAR_IRRADIANCE_KWH_M2_DAY = 5.5; // Quintana Roo, franja costera
 const THERMAL_COLLECTOR_UTILIZATION = 0.6;
 
-export function computeEnergyBalance(mass: MassBalance, reactorTempC: number): EnergyBalance {
+export function computeEnergyBalance(
+  mass: MassBalance,
+  reactorTempC: number,
+  basis: PyrolysisBasis = "milledge"
+): EnergyBalance {
   // Prensa: energía por tonelada de alga fresca que entra (fresca = torta + agua exprimida), kWh → MJ
   const freshTonnes = (mass.salidaEtapa1Kg + mass.stage1WaterRemovedKg) / 1000;
   const stage1EnergyRequiredMJ = freshTonnes * ENERGY_CONSTANTS.pressKWhPerTonneFresh * 3.6;
@@ -183,8 +187,8 @@ export function computeEnergyBalance(mass: MassBalance, reactorTempC: number): E
   const stage2DeficitKWh = Math.max(0, stage2RequiredKWh - greenhousePassiveKWh);
   const thermalCollectorAreaM2 = stage2DeficitKWh / (SOLAR_IRRADIANCE_KWH_M2_DAY * THERMAL_COLLECTOR_UTILIZATION);
 
-  const pyrolysisHeatRequiredMJPerKg = pyrolysisHeatAtDesignTemp(reactorTempC);
-  const pyrolysisEnergySurplusMJPerKg = ENERGY_CONSTANTS.syngasBiocrudeYield - pyrolysisHeatRequiredMJPerKg;
+  const pyrolysisHeatRequiredMJPerKg = pyrolysisHeatForBasis(basis, reactorTempC);
+  const pyrolysisEnergySurplusMJPerKg = pyrolysisGasForBasis(basis) - pyrolysisHeatRequiredMJPerKg;
   const pyrolysisEnergySurplusTotalMJ = pyrolysisEnergySurplusMJPerKg * mass.materiaSecaKg;
 
   return {
@@ -199,6 +203,150 @@ export function computeEnergyBalance(mass: MassBalance, reactorTempC: number): E
     pyrolysisEnergySurplusTotalMJ,
     netBalanceStatus: pyrolysisEnergySurplusMJPerKg >= 0 ? "surplus" : "deficit",
   };
+}
+
+// ---------- Bases de cálculo de pirólisis (Plan Maestro v1.0 §4.2) ----------
+// El simulador y el ADR-001 rev. 2 usan cifras distintas para el calor de pirólisis y la
+// energía del gas. El Plan Maestro pide no elegir una en silencio: se conservan las dos
+// como escenarios con nombre, y la UI muestra cuál está activa.
+
+export type Tag = "V" | "E" | "S" | "P";
+export type PyrolysisBasis = "milledge" | "adr";
+
+export const PYROLYSIS_BASES = {
+  milledge: {
+    // Calor sensible del sólido (pyrolysisHeatAtDesignTemp) y syngas+biocrudo medidos
+    // a 400 °C por Milledge et al. 2015. Es la base histórica del simulador.
+    gasMJPerKgDry: ENERGY_CONSTANTS.syngasBiocrudeYield,
+    gasTag: "V" as Tag,
+    heatTag: "E" as Tag,
+  },
+  adr: {
+    // ADR-001 rev. 2 / hallazgos dic-2026: 1.44 MJ/kg MS de residuo (S) y gas de
+    // pirólisis 1.02 MJ/kg (S, LEDGER: "old model 1.02, NOT VERIFIED"). Aquí se aplican a
+    // la materia seca total, porque este simulador no tiene etapa de extracción (S).
+    heatMJPerKgDry: 1.44,
+    gasMJPerKgDry: 1.02,
+    gasTag: "S" as Tag,
+    heatTag: "S" as Tag,
+  },
+} as const;
+
+/** Calor que pide la pirólisis por kg de materia seca, según la base elegida. */
+export function pyrolysisHeatForBasis(basis: PyrolysisBasis, reactorTempC: number): number {
+  return basis === "adr" ? PYROLYSIS_BASES.adr.heatMJPerKgDry : pyrolysisHeatAtDesignTemp(reactorTempC);
+}
+
+/** Energía que entrega el gas (y bio-aceite, en Milledge) por kg de materia seca. */
+export function pyrolysisGasForBasis(basis: PyrolysisBasis): number {
+  return PYROLYSIS_BASES[basis].gasMJPerKgDry;
+}
+
+// ---------- Vapor: caldera + turbina de contrapresión (cogeneración) ----------
+// La planta quema combustibles que salen del mismo sargazo (excedente de gas de
+// pirólisis y, si se elige, una parte del sargazo seco), produce vapor y lo pasa por una
+// turbina de contrapresión. El vapor de escape (~148 °C) sigue útil y calienta el secado
+// de la Etapa 2. Ninguna cifra de esta sección está medida en sargazo.
+
+export const STEAM_CONSTANTS = {
+  // EPA, Catalog of CHP Technologies, Sección 4 (Steam Turbines), tabla 4-2, Sistema 1:
+  // turbina de contrapresión de 500 kW, 500 psig / 550 °F a 50 psig / 298 °F.
+  boilerEfficiencyHHV: 0.8, // V (supuesto fijo de la tabla; rango general 70-85 %)
+  electricEfficiencyHHV: 0.0627, // V, electricidad neta / combustible
+  usefulHeatPerFuel: 0.733, // V, calor útil al proceso / combustible
+  exhaustSteamTempC: 148, // V, 298 °F
+  // DOE, CHP Technology Fact Sheet: Steam Turbines: "less than 100 kW" es el extremo
+  // inferior del mercado. Por debajo, la cifra de eficiencia deja de ser representativa.
+  smallestCommercialTurbineKW: 100,
+  // LEDGER.md hhv_feed: triangular 13.5 / 14.4 / 14.8 MJ/kg (RICA 2026, Farobie 2022,
+  // López-Sosa 2020). Ninguna fuente dice si es base seca: se toma por kg seco (S).
+  sargassumHHVMJPerKgDry: 14.4,
+  // Calor latente del agua a 25 °C: el agua que trae la paca se evapora en el hogar.
+  waterLatentHeat25CMJPerKg: 2.442,
+} as const;
+
+export interface SteamOptions {
+  basis: PyrolysisBasis;
+  reactorTempC: number;
+  /** Fracción (0-1) del sargazo seco de la Etapa 2 que va a la caldera en vez de al reactor. */
+  burnFraction: number;
+  /** Humedad de la paca que se quema (base húmeda, 0-1). */
+  fuelMoisturePct: number;
+  /** Calor que pide el secado de la Etapa 2 en el día (MJ). */
+  dryingHeatDemandMJ: number;
+}
+
+export interface SteamResult {
+  pyroFeedDryKg: number; // materia seca que sí va a pirólisis
+  burnedDryKg: number; // materia seca quemada en la caldera
+  pyroHeatDemandMJ: number;
+  pyroGasMJ: number;
+  pyroGasSurplusMJ: number; // gas que sobra después de calentar el reactor
+  directFuelMJ: number; // energía neta del sargazo quemado (descontada su agua)
+  boilerFuelMJ: number; // todo lo que entra a la caldera, ya cubierto el déficit del reactor
+  uncoveredPyroDeficitMJ: number; // calor del reactor que ni el gas ni la caldera cubren
+  steamMJ: number;
+  electricityKWh: number; // por día
+  averageElectricKW: number;
+  usefulHeatMJ: number; // vapor de escape disponible para el secado
+  dryingHeatCoverage: number; // 0-1+, calor de escape / demanda del secado
+  biocharLostKg: number; // biochar que deja de salir por quemar sargazo
+  belowCommercialScale: boolean;
+}
+
+/** Balance de cogeneración por día. Todo en MJ/día salvo que diga otra cosa. */
+export function computeSteamPower(mass: MassBalance, opts: SteamOptions): SteamResult {
+  const f = Math.max(0, Math.min(1, opts.burnFraction));
+  const burnedDryKg = mass.materiaSecaKg * f;
+  const pyroFeedDryKg = mass.materiaSecaKg - burnedDryKg;
+
+  const pyroHeatDemandMJ = pyroFeedDryKg * pyrolysisHeatForBasis(opts.basis, opts.reactorTempC);
+  const pyroGasMJ = pyroFeedDryKg * pyrolysisGasForBasis(opts.basis);
+  const pyroGasSurplusMJ = Math.max(0, pyroGasMJ - pyroHeatDemandMJ);
+  const pyroGasDeficitMJ = Math.max(0, pyroHeatDemandMJ - pyroGasMJ);
+
+  const h = Math.max(0, Math.min(0.99, opts.fuelMoisturePct));
+  const waterPerKgDry = h / (1 - h);
+  const directFuelMJ =
+    burnedDryKg * (STEAM_CONSTANTS.sargassumHHVMJPerKgDry - waterPerKgDry * STEAM_CONSTANTS.waterLatentHeat25CMJPerKg);
+
+  // El reactor tiene prioridad: si el gas no le alcanza, el sargazo quemado lo cubre primero.
+  const available = pyroGasSurplusMJ + Math.max(0, directFuelMJ);
+  const boilerFuelMJ = Math.max(0, available - pyroGasDeficitMJ);
+  const uncoveredPyroDeficitMJ = Math.max(0, pyroGasDeficitMJ - available);
+
+  const steamMJ = boilerFuelMJ * STEAM_CONSTANTS.boilerEfficiencyHHV;
+  const electricityKWh = (boilerFuelMJ * STEAM_CONSTANTS.electricEfficiencyHHV) / 3.6;
+  const averageElectricKW = electricityKWh / 24;
+  const usefulHeatMJ = boilerFuelMJ * STEAM_CONSTANTS.usefulHeatPerFuel;
+  const dryingHeatCoverage =
+    opts.dryingHeatDemandMJ > 0 ? usefulHeatMJ / opts.dryingHeatDemandMJ : 1;
+
+  return {
+    pyroFeedDryKg,
+    burnedDryKg,
+    pyroHeatDemandMJ,
+    pyroGasMJ,
+    pyroGasSurplusMJ,
+    directFuelMJ,
+    boilerFuelMJ,
+    uncoveredPyroDeficitMJ,
+    steamMJ,
+    electricityKWh,
+    averageElectricKW,
+    usefulHeatMJ,
+    dryingHeatCoverage,
+    biocharLostKg: burnedDryKg * biocharYieldInterpolated(opts.reactorTempC),
+    belowCommercialScale: averageElectricKW < STEAM_CONSTANTS.smallestCommercialTurbineKW,
+  };
+}
+
+/** Identificador del escenario que se muestra en la UI (Plan Maestro §4.4: "el dashboard
+ *  siempre muestra qué escenario/modelo está consultando"). */
+export const SIMULATOR_MODEL_VERSION = "sim-v1.1";
+export function scenarioId(basis: PyrolysisBasis, burnFraction: number, reactorTempC: number): string {
+  const b = basis === "adr" ? "ADR" : "MIL";
+  return `${SIMULATOR_MODEL_VERSION}/${b}/T${Math.round(reactorTempC)}/Q${Math.round(burnFraction * 100)}`;
 }
 
 // ---------- Módulo económico ----------

@@ -9,6 +9,7 @@ import {
   PLANT_REFERENCE,
   pctDigits,
   type OperatingPoint,
+  type PyrolysisBasis,
 } from "../lib/constants";
 
 interface EnergyPanelProps {
@@ -17,9 +18,12 @@ interface EnergyPanelProps {
   onReactorTempChange: (tempC: number) => void;
   /** Punto de operación del mes: el caudal real, no el nominal. */
   op: OperatingPoint;
+  /** Base de cálculo de pirólisis (escenario), compartida con el panel de vapor. */
+  basis: PyrolysisBasis;
+  onBasisChange: (basis: PyrolysisBasis) => void;
 }
 
-export function EnergyPanel({ reactorTempC, onReactorTempChange, op }: EnergyPanelProps) {
+export function EnergyPanel({ reactorTempC, onReactorTempChange, op, basis, onBasisChange }: EnergyPanelProps) {
   const { t, n, p } = useI18n();
   const e = t.dash.energy;
   const [dryingMode, setDryingMode] = useState<"passive_only" | "passive_plus_thermal">("passive_plus_thermal");
@@ -35,13 +39,16 @@ export function EnergyPanel({ reactorTempC, onReactorTempChange, op }: EnergyPan
       ),
     [op.freshKgPerDay]
   );
-  const energy = useMemo(() => computeEnergyBalance(mass, reactorTempC), [mass, reactorTempC]);
+  const energy = useMemo(() => computeEnergyBalance(mass, reactorTempC, basis), [mass, reactorTempC, basis]);
 
   const chartData = [
     { etapa: e.chart.press, MJ: Math.round(energy.stage1EnergyRequiredMJ) },
     { etapa: e.chart.greenhouse, MJ: Math.round(energy.stage2EnergyRequiredMJ) },
     { etapa: e.chart.pyroHeat, MJ: Math.round(energy.pyrolysisHeatRequiredMJPerKg * mass.materiaSecaKg) },
-    { etapa: e.chart.syngas, MJ: Math.round(ENERGY_CONSTANTS.syngasBiocrudeYield * mass.materiaSecaKg) },
+    {
+      etapa: e.chart.syngas,
+      MJ: Math.round((energy.pyrolysisHeatRequiredMJPerKg + energy.pyrolysisEnergySurplusMJPerKg) * mass.materiaSecaKg),
+    },
   ];
 
   const stage2RequiredKWh = energy.stage2EnergyRequiredMJ / 3.6;
@@ -86,6 +93,20 @@ export function EnergyPanel({ reactorTempC, onReactorTempChange, op }: EnergyPan
         className="w-full mb-4 accent-accent"
       />
       <p className="text-xs text-text-muted -mt-3 mb-4">{e.shared}</p>
+
+      <label htmlFor="pyro-basis" className="text-xs text-text-secondary block mb-1.5">
+        {e.basis}
+      </label>
+      <select
+        id="pyro-basis"
+        value={basis}
+        onChange={(ev) => onBasisChange(ev.target.value as PyrolysisBasis)}
+        className="w-full mb-1 bg-bg-raised border border-border rounded px-2 py-1.5 text-sm"
+      >
+        <option value="milledge">{e.basisMil}</option>
+        <option value="adr">{e.basisAdr}</option>
+      </select>
+      <p className="text-xs text-text-muted mb-4">{e.basisNote}</p>
 
       <label htmlFor="drying-mode" className="text-xs text-text-secondary block mb-1.5">
         {e.dryingMode}
