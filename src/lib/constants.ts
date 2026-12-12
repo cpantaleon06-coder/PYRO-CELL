@@ -176,18 +176,25 @@ export function computeEnergyBalance(mass: MassBalance, reactorTempC: number): E
 
 /** Ajuste cuadrático propio a los 3 escenarios de Cheatham et al. 2026:
  *  (-25, 17.20), (2, 99.82), (25, 343.68). No es la fórmula real del paper.
- *  Válido solo dentro de x ∈ [-25, 25]; fuera de ese rango se recorta (clamp)
- *  y debe marcarse como extrapolación en la UI (ver isBreakevenExtrapolated). */
+ *  Es una parábola con vértice en x = −b/(2a) ≈ −21.64: por debajo de ese punto el
+ *  precio volvería a subir al bajar el coste, lo que no tiene sentido económico. Por
+ *  eso el recorte inferior es el vértice, no −25: así el precio es no decreciente en
+ *  el coste. Fuera de x ∈ [vértice, 25] se recorta (clamp) y se marca como
+ *  extrapolación en la UI (ver isBreakevenExtrapolated). */
+const BREAKEVEN_QUADRATIC = { a: 0.150853, b: 6.5296, c: 86.1574 } as const;
+
+/** Coste de adquisición en el vértice de la parábola; extremo inferior del dominio
+ *  donde breakevenPrice es no decreciente. -b/(2a) ≈ -21.64 USD/t. */
+export const BREAKEVEN_VERTEX_X = -BREAKEVEN_QUADRATIC.b / (2 * BREAKEVEN_QUADRATIC.a);
+
 export function breakevenPrice(acquisitionCostPerTon: number): number {
-  const a = 0.150853;
-  const b = 6.5296;
-  const c = 86.1574;
-  const x = Math.max(-25, Math.min(25, acquisitionCostPerTon));
+  const { a, b, c } = BREAKEVEN_QUADRATIC;
+  const x = Math.max(BREAKEVEN_VERTEX_X, Math.min(25, acquisitionCostPerTon));
   return a * x * x + b * x + c;
 }
 
 export function isBreakevenExtrapolated(acquisitionCostPerTon: number): boolean {
-  return acquisitionCostPerTon < -25 || acquisitionCostPerTon > 25;
+  return acquisitionCostPerTon < BREAKEVEN_VERTEX_X || acquisitionCostPerTon > 25;
 }
 
 // ---------- Módulo de estacionalidad ----------

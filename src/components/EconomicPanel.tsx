@@ -4,6 +4,7 @@ import { useI18n } from "../i18n/context";
 import { f, fill } from "../i18n/format";
 import {
   biocharYieldInterpolated,
+  BREAKEVEN_VERTEX_X,
   breakevenPrice,
   computeMassBalance,
   ECONOMIC_CONSTANTS,
@@ -11,8 +12,12 @@ import {
   type OperatingPoint,
 } from "../lib/constants";
 
-const CURVE_DATA = Array.from({ length: 51 }, (_, i) => {
-  const x = -25 + i;
+// El precio solo es no decreciente a partir del vértice de la parábola (≈ −21.64).
+// El slider (paso 1) y la curva arrancan en el entero inmediatamente superior.
+const MIN_ACQUISITION_COST = Math.ceil(BREAKEVEN_VERTEX_X);
+
+const CURVE_DATA = Array.from({ length: 25 - MIN_ACQUISITION_COST + 1 }, (_, i) => {
+  const x = MIN_ACQUISITION_COST + i;
   return { x, price: Number(breakevenPrice(x).toFixed(2)) };
 });
 
@@ -62,7 +67,7 @@ export function EconomicPanel({ reactorTempC, op }: EconomicPanelProps) {
       <input
         id="acq-cost"
         type="range"
-        min={-25}
+        min={MIN_ACQUISITION_COST}
         max={25}
         step={1}
         value={acquisitionCost}
