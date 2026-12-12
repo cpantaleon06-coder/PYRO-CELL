@@ -185,39 +185,44 @@ describe("balance de energía (computeEnergyBalance) a 500 °C", () => {
 });
 
 describe("modelo económico", () => {
-  it("el ajuste cuadrático pasa por los 3 escenarios de Cheatham et al. 2026", () => {
-    expect(breakevenPrice(-25)).toBeCloseTo(17.2, 1);
+  it("el ajuste cuadrático pasa por los escenarios de Cheatham et al. 2026 dentro del dominio", () => {
+    // (-25, 17.20) queda por debajo del vértice y por tanto se recorta; los otros dos
+    // escenarios sí caen dentro del dominio no decreciente.
     expect(breakevenPrice(2)).toBeCloseTo(99.82, 1);
     expect(breakevenPrice(25)).toBeCloseTo(343.68, 1);
   });
 
-  // Hallazgo: la parábola tiene su mínimo en x = −b/(2a) = −6.5296 / 0.301706 ≈ −21.64,
-  // dentro del rango válido. Entre −25 y −21.64 el precio de equilibrio BAJA al subir el
-  // costo (17.20 → ≈15.50), lo cual no tiene sentido económico. Este test fija ese
-  // comportamiento para que sea visible; si se corrige el ajuste, hay que actualizarlo.
-  it("hallazgo: el ajuste no es monótono entre −25 y ≈−21.64 $/t", () => {
+  // La parábola tiene su mínimo en x = −b/(2a) = −6.5296 / 0.301706 ≈ −21.64. Por debajo
+  // de ese punto el precio volvería a subir al bajar el coste (sin sentido económico), así
+  // que breakevenPrice recorta x al vértice.
+  it("el valor en el vértice es el mínimo del rango", () => {
     const vertex = -6.5296 / (2 * 0.150853);
     expect(vertex).toBeCloseTo(-21.64, 2);
     expect(breakevenPrice(vertex)).toBeCloseTo(15.5, 1);
-    expect(breakevenPrice(vertex)).toBeLessThan(breakevenPrice(-25));
+    // Cualquier coste menor que el vértice se recorta a su valor.
+    expect(breakevenPrice(-25)).toBeCloseTo(breakevenPrice(vertex), 10);
+    expect(breakevenPrice(-100)).toBeCloseTo(breakevenPrice(vertex), 10);
   });
 
-  it("el precio de equilibrio crece con el costo de adquisición desde ≈−21.64 hasta 25", () => {
-    let prev = breakevenPrice(-21);
-    for (let x = -20; x <= 25; x++) {
+  it("el precio de equilibrio es no decreciente en todo [-25, 25]", () => {
+    let prev = breakevenPrice(-25);
+    for (let x = -24; x <= 25; x++) {
       const cur = breakevenPrice(x);
-      expect(cur).toBeGreaterThan(prev);
+      expect(cur).toBeGreaterThanOrEqual(prev);
       prev = cur;
     }
   });
 
-  it("fuera de [-25, 25] recorta el valor y lo marca como extrapolado", () => {
+  it("fuera de [vértice, 25] recorta el valor y lo marca como extrapolado", () => {
+    const vertex = -6.5296 / (2 * 0.150853);
     expect(breakevenPrice(100)).toBe(breakevenPrice(25));
-    expect(breakevenPrice(-100)).toBe(breakevenPrice(-25));
+    expect(breakevenPrice(-100)).toBe(breakevenPrice(vertex));
     expect(isBreakevenExtrapolated(25)).toBe(false);
-    expect(isBreakevenExtrapolated(-25)).toBe(false);
+    expect(isBreakevenExtrapolated(vertex)).toBe(false);
+    expect(isBreakevenExtrapolated(-21)).toBe(false);
     expect(isBreakevenExtrapolated(25.1)).toBe(true);
-    expect(isBreakevenExtrapolated(-25.1)).toBe(true);
+    expect(isBreakevenExtrapolated(vertex - 0.01)).toBe(true);
+    expect(isBreakevenExtrapolated(-25)).toBe(true);
   });
 
   it("ingreso indicativo por biochar a 500 °C y $100/t: 161.3 kg → $16.13/día", () => {
