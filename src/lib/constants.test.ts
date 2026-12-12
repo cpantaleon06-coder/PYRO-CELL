@@ -3,6 +3,7 @@
 // los comentarios para que cada número se pueda verificar sin correr nada.
 
 import { describe, expect, it } from "vitest";
+import REGISTRY from "../data/params.generated.json";
 import {
   ECONOMIC_CONSTANTS,
   ENERGY_CONSTANTS,
@@ -34,17 +35,23 @@ const MILLEDGE_400C = {
 };
 
 describe("constantes", () => {
-  it("la planta de referencia usa 82 % de humedad inicial (no 80 %)", () => {
-    expect(PLANT_REFERENCE.initialMoisturePct).toBe(0.82);
-    expect(PLANT_REFERENCE.freshSargassumKgPerDay).toBe(1500);
-    expect(PLANT_REFERENCE.targetMoisturePctStage1).toBe(0.6);
-    expect(PLANT_REFERENCE.targetMoisturePctStage2).toBe(0.2);
+  // Regresión: la app no vuelve a tener cifras propias (antes 1,500 kg/d, 82 %, 60 %, 20 %).
+  it("la planta de referencia sale del registro: pilot_1p2, humedad fresca, torta de prensa y paca", () => {
+    expect(PLANT_REFERENCE.freshSargassumKgPerDay).toBe(1200);
+    expect(PLANT_REFERENCE.initialMoisturePct).toBe(REGISTRY.params.fresh_moisture_wb.base);
+    expect(PLANT_REFERENCE.targetMoisturePctStage1).toBe(REGISTRY.params.cake_moisture_wb.base);
+    expect(PLANT_REFERENCE.targetMoisturePctStage2).toBe(REGISTRY.params.bale_moisture_wb.base);
+    expect([0.8, 0.725, 0.15]).toEqual([
+      PLANT_REFERENCE.initialMoisturePct,
+      PLANT_REFERENCE.targetMoisturePctStage1,
+      PLANT_REFERENCE.targetMoisturePctStage2,
+    ]);
   });
 
-  it("el colchón estacional usa la base corregida de 337.5 kg/día × 49 días", () => {
-    // 337.5 × 49 = 16,537.5 kg. Con la base vieja de 80 % daba 18,375 kg.
-    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(337.5 * SEASONALITY_CONSTANTS.bufferTargetDays, 6);
-    expect(SEASONALITY_CONSTANTS.bufferTargetKg).not.toBe(18_375);
+  it("el colchón estacional se calcula del caudal: 1200 × 0.20 / 0.85 × 49 = 13,835.3 kg", () => {
+    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(nominalMass().salidaEtapa2Kg * 49, 6);
+    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(13_835.29, 1);
+    expect(SEASONALITY_CONSTANTS.bufferStorageM3).toBeCloseTo(69.18, 2); // a 200 kg/m³
   });
 
   it("los HHV derivados reproducen las cifras de Milledge a 400 °C (rendimiento × HHV)", () => {
@@ -62,34 +69,26 @@ describe("constantes", () => {
 });
 
 describe("balance de masa (computeMassBalance)", () => {
-  it("reproduce las cifras del README a 1,500 kg/día y 82 % de humedad", () => {
+  it("pilot_1p2: 1,200 kg/día, 80 % → 72.5 % (prensa) → 15 % (paca)", () => {
     const m = nominalMass();
-    expect(m.materiaSecaKg).toBeCloseTo(270, 6); // 1500 × 0.18
-    expect(m.salidaEtapa1Kg).toBeCloseTo(675, 6); // 270 / 0.40
-    expect(m.stage1WaterRemovedKg).toBeCloseTo(825, 6); // 1500 − 675
-    expect(m.salidaEtapa2Kg).toBeCloseTo(337.5, 6); // 270 / 0.80
-    expect(m.stage2WaterRemovedKg).toBeCloseTo(337.5, 6); // 675 − 337.5
+    expect(m.materiaSecaKg).toBeCloseTo(240, 6); // 1200 × 0.20
+    expect(m.salidaEtapa1Kg).toBeCloseTo(872.727, 3); // 240 / 0.275
+    expect(m.stage1WaterRemovedKg).toBeCloseTo(327.273, 3); // 1200 − 872.727
+    expect(m.salidaEtapa2Kg).toBeCloseTo(282.353, 3); // 240 / 0.85
+    expect(m.stage2WaterRemovedKg).toBeCloseTo(590.374, 3); // 872.727 − 282.353
   });
 
   it("conserva la masa: entrada = agua retirada + salida", () => {
     const m = nominalMass();
-    expect(m.stage1WaterRemovedKg + m.stage2WaterRemovedKg + m.salidaEtapa2Kg).toBeCloseTo(1500, 6);
+    expect(m.stage1WaterRemovedKg + m.stage2WaterRemovedKg + m.salidaEtapa2Kg).toBeCloseTo(1200, 6);
   });
 
   it("escala linealmente con el caudal", () => {
     const full = nominalMass();
-    const half = computeMassBalance(750, 0.82, 0.6, 0.2);
+    const half = computeMassBalance(600, 0.8, 0.725, 0.15);
     expect(half.salidaEtapa2Kg).toBeCloseTo(full.salidaEtapa2Kg / 2, 6);
   });
 
-  // Bug histórico 2: humedad 80 % en vez de 82 %.
-  it("regresión: con 80 % de humedad las cifras cambian (detecta la base equivocada)", () => {
-    const wrong = computeMassBalance(1500, 0.8, 0.6, 0.2);
-    expect(wrong.materiaSecaKg).toBeCloseTo(300, 6);
-    expect(wrong.salidaEtapa2Kg).toBeCloseTo(375, 6); // 375 × 49 = 18,375 kg (colchón viejo)
-    expect(wrong.salidaEtapa2Kg * SEASONALITY_CONSTANTS.bufferTargetDays).toBeCloseTo(18_375, 6);
-    expect(nominalMass().salidaEtapa2Kg).not.toBeCloseTo(wrong.salidaEtapa2Kg, 1);
-  });
 });
 
 describe("pirólisis y temperatura", () => {
@@ -129,9 +128,9 @@ describe("pirólisis y temperatura", () => {
     expect(biocharYieldInterpolated(500)).toBeCloseTo(0.59755, 9); // punto medio
   });
 
-  it("biochar a 500 °C = 161.3 kg/día (README)", () => {
-    // 0.59755 × 270 = 161.34
-    expect(biocharYieldInterpolated(500) * nominalMass().materiaSecaKg).toBeCloseTo(161.3, 1);
+  it("biochar a 500 °C = 143.4 kg/día", () => {
+    // 0.59755 × 240 = 143.41
+    expect(biocharYieldInterpolated(500) * nominalMass().materiaSecaKg).toBeCloseTo(143.4, 1);
   });
 });
 
@@ -139,29 +138,29 @@ describe("balance de energía (computeEnergyBalance) a 500 °C", () => {
   const m = nominalMass();
   const e = computeEnergyBalance(m, ENERGY_CONSTANTS.reactorDesignTempC);
 
-  it("etapa 1 (centrífuga): 825 kg × 0.2 MJ/kg = 165 MJ", () => {
-    expect(e.stage1EnergyRequiredMJ).toBeCloseTo(165, 6);
+  it("etapa 1 (prensa de tornillo): 1.2 t × 11 kWh/t × 3.6 = 47.52 MJ", () => {
+    expect(e.stage1EnergyRequiredMJ).toBeCloseTo(47.52, 6);
   });
 
-  it("etapa 2 (invernadero): 337.5 × 2.6 = 877.5 MJ teórico, 1,755 MJ con 50 % de eficiencia", () => {
-    expect(e.stage2EnergyTheoreticalMJ).toBeCloseTo(877.5, 6);
-    expect(e.stage2EnergyRequiredMJ).toBeCloseTo(1755, 6);
+  it("etapa 2 (invernadero): 590.37 × 2.6 = 1,534.97 MJ teórico, 3,069.94 MJ con 50 % de eficiencia", () => {
+    expect(e.stage2EnergyTheoreticalMJ).toBeCloseTo(1534.973, 2);
+    expect(e.stage2EnergyRequiredMJ).toBeCloseTo(3069.947, 2);
   });
 
-  it("invernadero pasivo 35 m² × 5.5 = 192.5 kWh; déficit 487.5 − 192.5 = 295 kWh", () => {
+  it("invernadero pasivo 35 m² × 5.5 = 192.5 kWh; déficit 852.76 − 192.5 = 660.26 kWh", () => {
     expect(e.greenhousePassiveKWh).toBeCloseTo(192.5, 6);
-    expect(e.stage2DeficitKWh).toBeCloseTo(295, 6); // 1755 / 3.6 = 487.5
-    expect(e.thermalCollectorAreaM2).toBeCloseTo(295 / (5.5 * 0.6), 6); // ≈ 89.4 m²
+    expect(e.stage2DeficitKWh).toBeCloseTo(660.263, 2); // 3069.947 / 3.6 = 852.763
+    expect(e.thermalCollectorAreaM2).toBeCloseTo(660.263 / (5.5 * 0.6), 2); // ≈ 200.1 m²
   });
 
-  it("superávit de pirólisis +2.30 MJ/kg (README) y total sobre 270 kg secos", () => {
+  it("superávit de pirólisis +2.30 MJ/kg (README) y total sobre 240 kg secos", () => {
     expect(e.pyrolysisEnergySurplusMJPerKg).toBeCloseTo(2.302, 6); // 2.9 − 0.598
-    expect(e.pyrolysisEnergySurplusTotalMJ).toBeCloseTo(2.302 * 270, 6);
+    expect(e.pyrolysisEnergySurplusTotalMJ).toBeCloseTo(2.302 * 240, 6);
     expect(e.netBalanceStatus).toBe("surplus");
   });
 
   it("sin déficit ni colectores cuando el caudal es bajo", () => {
-    const small = computeEnergyBalance(computeMassBalance(150, 0.82, 0.6, 0.2), 500);
+    const small = computeEnergyBalance(computeMassBalance(150, 0.8, 0.725, 0.15), 500);
     expect(small.stage2DeficitKWh).toBe(0);
     expect(small.thermalCollectorAreaM2).toBe(0);
   });
@@ -225,10 +224,10 @@ describe("modelo económico", () => {
     expect(isBreakevenExtrapolated(-25)).toBe(true);
   });
 
-  it("ingreso indicativo por biochar a 500 °C y $100/t: 161.3 kg → $16.13/día", () => {
+  it("ingreso indicativo por biochar a 500 °C y $100/t: 143.4 kg → $14.34/día", () => {
     const biocharKg = biocharYieldInterpolated(500) * nominalMass().materiaSecaKg;
     const revenue = (biocharKg / 1000) * ECONOMIC_CONSTANTS.baselineBiocharPriceUSDPerTon;
-    expect(revenue).toBeCloseTo(16.13, 2);
+    expect(revenue).toBeCloseTo(14.34, 2);
   });
 });
 
@@ -236,7 +235,7 @@ describe("punto de operación estacional", () => {
   it("temporada alta: 100 % del caudal nominal", () => {
     const op = computeOperatingPoint("Jul", 0, "normal");
     expect(op.reactorRatePct).toBe(100);
-    expect(op.freshKgPerDay).toBe(1500);
+    expect(op.freshKgPerDay).toBe(1200);
     expect(op.deltaVsNominalPct).toBe(0);
   });
 
@@ -244,7 +243,7 @@ describe("punto de operación estacional", () => {
     expect(computeOperatingPoint("Jan", SEASONALITY_CONSTANTS.bufferTargetKg, "normal").reactorRatePct).toBe(100);
     const empty = computeOperatingPoint("Feb", 0, "normal");
     expect(empty.reactorRatePct).toBe(20);
-    expect(empty.freshKgPerDay).toBe(300);
+    expect(empty.freshKgPerDay).toBe(240);
     expect(empty.deltaVsNominalPct).toBe(-80);
   });
 

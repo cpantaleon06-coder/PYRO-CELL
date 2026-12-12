@@ -55,11 +55,12 @@ export const es = {
       title: "Cuatro etapas, un solo balance",
       intro: "Cada constante está anclada a una fuente citada o marcada como estimación propia.",
       stages: [
-        { title: "Extracción mecánica", text: "Una centrífuga exprime el agua libre sin gastar calor: del 82% al 60% de humedad." },
-        { title: "Secado solar", text: "Invernadero pasivo y colectores de tubos evacuados llevan el alga al 20% de humedad." },
+        { title: "Extracción mecánica", text: "Una prensa de tornillo exprime el agua libre sin gastar calor: del {0} al {1} de humedad." },
+        { title: "Secado solar", text: "Invernadero pasivo y colectores de tubos evacuados llevan el alga al {0} de humedad." },
         { title: "Pirólisis", text: "Reactor híbrido a 500 °C que produce biochar, syngas y bio-aceite." },
         { title: "Filtro de agua", text: "El biochar se reutiliza como medio adsorbente, con regeneración en el mismo reactor." },
       ],
+      tagTitle: "Etiqueta del registro del modelo: V verificado, E estimado, S supuesto, P pendiente",
       cta: "Ver estas etapas en el plano 3D",
     },
     platform: {
@@ -152,9 +153,9 @@ export const es = {
       highNote: "El colchón no limita nada en este mes: la materia prima entra fresca.",
       chips: { month: "Mes", season: "Temporada", rate: "Ritmo", flow: "Caudal", biochar: "Biochar" },
       reduced:
-        "Frente a un día de temporada alta, la planta procesa {0} de agua en la centrífuga en vez de {1}, y produce {2} de biochar en vez de {3}: {4} en toda la línea. Todos los paneles de abajo ya reflejan este caudal reducido.",
+        "Frente a un día de temporada alta, la planta procesa {0} de agua en la prensa de tornillo en vez de {1}, y produce {2} de biochar en vez de {3}: {4} en toda la línea. Todos los paneles de abajo ya reflejan este caudal reducido.",
       full:
-        "La línea procesa los {0} completos: {1} de agua removida en la centrífuga, {2} de sargazo acondicionado al reactor y {3} de biochar. Baja el mes a enero o vacía el colchón para ver caer toda la cadena.",
+        "La línea procesa los {0} completos: {1} de agua removida en la prensa de tornillo, {2} de sargazo acondicionado al reactor y {3} de biochar. Baja el mes a enero o vacía el colchón para ver caer toda la cadena.",
     },
     energy: {
       title: "Balance energético",
@@ -167,12 +168,12 @@ export const es = {
       optBoth: "Invernadero + colectores térmicos",
       optPassive: "Solo invernadero pasivo (déficit sin cerrar)",
       selfSufficient:
-        "A este caudal el invernadero pasivo se basta solo: sus 35 m² cubren el {0} de la energía necesaria, así que el lote de {1} kg llega al 20% sin encender los colectores.",
+        "A este caudal el invernadero pasivo se basta solo: sus 35 m² cubren el {0} de la energía necesaria, así que el lote de {1} kg llega al {2} sin encender los colectores.",
       passiveShort:
-        "Sin colectores, los 35 m² de invernadero solo cubren el {0} de la energía necesaria: únicamente {1} kg de los {2} kg alcanzan el 20% de humedad.",
-      collectorsClose: "Los {0} m² de colectores cierran el déficit: el lote completo de {1} kg llega al 20%.",
+        "Sin colectores, los 35 m² de invernadero solo cubren el {0} de la energía necesaria: únicamente {1} kg de los {2} kg alcanzan el {3} de humedad.",
+      collectorsClose: "Los {0} m² de colectores cierran el déficit: el lote completo de {1} kg llega al {2}.",
       chart: {
-        centrifuge: "Centrífuga",
+        press: "Prensa de tornillo",
         greenhouse: "Invernadero (50% ef.)",
         pyroHeat: "Calor pirólisis",
         syngas: "Syngas + bio-aceite",
@@ -183,7 +184,7 @@ export const es = {
         coverage: "Cobertura pasiva del invernadero",
         collectorArea: "Área de colectores térmicos",
         notRequired: "no requeridos",
-        driedBatch: "Lote que alcanza 20% humedad",
+        driedBatch: "Lote que alcanza {0} de humedad",
         pyroSurplus: "Superávit de pirólisis",
         netEnergy: "Energía neta del día",
       },
@@ -313,11 +314,12 @@ export const en: Dict = {
       title: "Four stages, one balance",
       intro: "Every constant is anchored to a cited source or flagged as our own estimate.",
       stages: [
-        { title: "Mechanical extraction", text: "A centrifuge squeezes out free water without using heat: from 82% to 60% moisture." },
-        { title: "Solar drying", text: "A passive greenhouse and evacuated-tube collectors bring the seaweed down to 20% moisture." },
+        { title: "Mechanical extraction", text: "A screw press squeezes out free water without using heat: from {0} to {1} moisture." },
+        { title: "Solar drying", text: "A passive greenhouse and evacuated-tube collectors bring the seaweed down to {0} moisture." },
         { title: "Pyrolysis", text: "A hybrid reactor at 500 °C produces biochar, syngas and bio-oil." },
         { title: "Water filter", text: "The biochar is reused as an adsorbent, regenerated in the same reactor." },
       ],
+      tagTitle: "Model registry tag: V verified, E estimated, S assumed, P pending",
       cta: "See these stages in the 3D plan",
     },
     platform: {
@@ -410,9 +412,9 @@ export const en: Dict = {
       highNote: "The buffer limits nothing this month: the feedstock arrives fresh.",
       chips: { month: "Month", season: "Season", rate: "Rate", flow: "Throughput", biochar: "Biochar" },
       reduced:
-        "Compared with a high-season day, the plant removes {0} of water in the centrifuge instead of {1}, and produces {2} of biochar instead of {3}: {4} across the whole line. Every panel below already reflects this reduced throughput.",
+        "Compared with a high-season day, the plant removes {0} of water in the screw press instead of {1}, and produces {2} of biochar instead of {3}: {4} across the whole line. Every panel below already reflects this reduced throughput.",
       full:
-        "The line processes the full {0}: {1} of water removed in the centrifuge, {2} of conditioned sargassum to the reactor and {3} of biochar. Drop the month to January or empty the buffer to watch the whole chain fall.",
+        "The line processes the full {0}: {1} of water removed in the screw press, {2} of conditioned sargassum to the reactor and {3} of biochar. Drop the month to January or empty the buffer to watch the whole chain fall.",
     },
     energy: {
       title: "Energy balance",
@@ -425,12 +427,12 @@ export const en: Dict = {
       optBoth: "Greenhouse + thermal collectors",
       optPassive: "Passive greenhouse only (deficit not closed)",
       selfSufficient:
-        "At this throughput the passive greenhouse is enough on its own: its 35 m² cover {0} of the energy needed, so the {1} kg batch reaches 20% without the collectors.",
+        "At this throughput the passive greenhouse is enough on its own: its 35 m² cover {0} of the energy needed, so the {1} kg batch reaches {2} without the collectors.",
       passiveShort:
-        "Without collectors, the 35 m² greenhouse covers only {0} of the energy needed: just {1} kg of the {2} kg reach 20% moisture.",
-      collectorsClose: "The {0} m² of collectors close the deficit: the full {1} kg batch reaches 20%.",
+        "Without collectors, the 35 m² greenhouse covers only {0} of the energy needed: just {1} kg of the {2} kg reach {3} moisture.",
+      collectorsClose: "The {0} m² of collectors close the deficit: the full {1} kg batch reaches {2}.",
       chart: {
-        centrifuge: "Centrifuge",
+        press: "Screw press",
         greenhouse: "Greenhouse (50% eff.)",
         pyroHeat: "Pyrolysis heat",
         syngas: "Syngas + bio-oil",
@@ -441,7 +443,7 @@ export const en: Dict = {
         coverage: "Passive greenhouse coverage",
         collectorArea: "Thermal collector area",
         notRequired: "not required",
-        driedBatch: "Batch reaching 20% moisture",
+        driedBatch: "Batch reaching {0} moisture",
         pyroSurplus: "Pyrolysis surplus",
         netEnergy: "Net energy per day",
       },
@@ -569,11 +571,12 @@ export const fr: Dict = {
       title: "Quatre étapes, un seul bilan",
       intro: "Chaque constante s'appuie sur une source citée ou est signalée comme estimation propre.",
       stages: [
-        { title: "Extraction mécanique", text: "Une centrifugeuse extrait l'eau libre sans consommer de chaleur : de 82 % à 60 % d'humidité." },
-        { title: "Séchage solaire", text: "Une serre passive et des capteurs à tubes sous vide ramènent l'algue à 20 % d'humidité." },
+        { title: "Extraction mécanique", text: "Une presse à vis extrait l'eau libre sans consommer de chaleur : de {0} à {1} d'humidité." },
+        { title: "Séchage solaire", text: "Une serre passive et des capteurs à tubes sous vide ramènent l'algue à {0} d'humidité." },
         { title: "Pyrolyse", text: "Un réacteur hybride à 500 °C produit du biochar, du gaz de synthèse et de la bio-huile." },
         { title: "Filtre à eau", text: "Le biochar est réutilisé comme adsorbant, avec régénération dans le même réacteur." },
       ],
+      tagTitle: "Étiquette du registre du modèle : V vérifié, E estimé, S supposé, P en attente",
       cta: "Voir ces étapes sur le plan 3D",
     },
     platform: {
@@ -666,9 +669,9 @@ export const fr: Dict = {
       highNote: "Le stock ne limite rien ce mois-ci : la matière première arrive fraîche.",
       chips: { month: "Mois", season: "Saison", rate: "Cadence", flow: "Débit", biochar: "Biochar" },
       reduced:
-        "Par rapport à une journée de haute saison, l'usine retire {0} d'eau dans la centrifugeuse au lieu de {1}, et produit {2} de biochar au lieu de {3} : {4} sur toute la ligne. Tous les panneaux ci-dessous reflètent déjà ce débit réduit.",
+        "Par rapport à une journée de haute saison, l'usine retire {0} d'eau dans la presse à vis au lieu de {1}, et produit {2} de biochar au lieu de {3} : {4} sur toute la ligne. Tous les panneaux ci-dessous reflètent déjà ce débit réduit.",
       full:
-        "La ligne traite les {0} complets : {1} d'eau retirée dans la centrifugeuse, {2} de sargasses conditionnées vers le réacteur et {3} de biochar. Passez au mois de janvier ou videz le stock pour voir toute la chaîne baisser.",
+        "La ligne traite les {0} complets : {1} d'eau retirée dans la presse à vis, {2} de sargasses conditionnées vers le réacteur et {3} de biochar. Passez au mois de janvier ou videz le stock pour voir toute la chaîne baisser.",
     },
     energy: {
       title: "Bilan énergétique",
@@ -681,12 +684,12 @@ export const fr: Dict = {
       optBoth: "Serre + capteurs thermiques",
       optPassive: "Serre passive seule (déficit non comblé)",
       selfSufficient:
-        "À ce débit, la serre passive suffit à elle seule : ses 35 m² couvrent {0} de l'énergie nécessaire, donc le lot de {1} kg atteint 20 % sans les capteurs.",
+        "À ce débit, la serre passive suffit à elle seule : ses 35 m² couvrent {0} de l'énergie nécessaire, donc le lot de {1} kg atteint {2} sans les capteurs.",
       passiveShort:
-        "Sans capteurs, la serre de 35 m² ne couvre que {0} de l'énergie nécessaire : seuls {1} kg sur {2} kg atteignent 20 % d'humidité.",
-      collectorsClose: "Les {0} m² de capteurs comblent le déficit : le lot complet de {1} kg atteint 20 %.",
+        "Sans capteurs, la serre de 35 m² ne couvre que {0} de l'énergie nécessaire : seuls {1} kg sur {2} kg atteignent {3} d'humidité.",
+      collectorsClose: "Les {0} m² de capteurs comblent le déficit : le lot complet de {1} kg atteint {2}.",
       chart: {
-        centrifuge: "Centrifugeuse",
+        press: "Presse à vis",
         greenhouse: "Serre (rend. 50 %)",
         pyroHeat: "Chaleur de pyrolyse",
         syngas: "Gaz de synthèse + bio-huile",
@@ -697,7 +700,7 @@ export const fr: Dict = {
         coverage: "Couverture passive de la serre",
         collectorArea: "Surface de capteurs thermiques",
         notRequired: "non requis",
-        driedBatch: "Lot atteignant 20 % d'humidité",
+        driedBatch: "Lot atteignant {0} d'humidité",
         pyroSurplus: "Excédent de pyrolyse",
         netEnergy: "Énergie nette par jour",
       },
@@ -825,11 +828,12 @@ export const pt: Dict = {
       title: "Quatro etapas, um só balanço",
       intro: "Cada constante está ancorada em uma fonte citada ou marcada como estimativa própria.",
       stages: [
-        { title: "Extração mecânica", text: "Uma centrífuga retira a água livre sem gastar calor: de 82% a 60% de umidade." },
-        { title: "Secagem solar", text: "Uma estufa passiva e coletores de tubos evacuados levam a alga a 20% de umidade." },
+        { title: "Extração mecânica", text: "Uma prensa de parafuso retira a água livre sem gastar calor: de {0} a {1} de umidade." },
+        { title: "Secagem solar", text: "Uma estufa passiva e coletores de tubos evacuados levam a alga a {0} de umidade." },
         { title: "Pirólise", text: "Um reator híbrido a 500 °C produz biochar, gás de síntese e bio-óleo." },
         { title: "Filtro de água", text: "O biochar é reutilizado como adsorvente, com regeneração no mesmo reator." },
       ],
+      tagTitle: "Etiqueta do registro do modelo: V verificado, E estimado, S suposto, P pendente",
       cta: "Ver estas etapas no modelo 3D",
     },
     platform: {
@@ -922,9 +926,9 @@ export const pt: Dict = {
       highNote: "O estoque não limita nada neste mês: a matéria-prima chega fresca.",
       chips: { month: "Mês", season: "Temporada", rate: "Ritmo", flow: "Vazão", biochar: "Biochar" },
       reduced:
-        "Em comparação com um dia de alta temporada, a usina retira {0} de água na centrífuga em vez de {1}, e produz {2} de biochar em vez de {3}: {4} em toda a linha. Todos os painéis abaixo já refletem esta vazão reduzida.",
+        "Em comparação com um dia de alta temporada, a usina retira {0} de água na prensa de parafuso em vez de {1}, e produz {2} de biochar em vez de {3}: {4} em toda a linha. Todos os painéis abaixo já refletem esta vazão reduzida.",
       full:
-        "A linha processa os {0} completos: {1} de água retirada na centrífuga, {2} de sargaço condicionado para o reator e {3} de biochar. Mude o mês para janeiro ou esvazie o estoque para ver toda a cadeia cair.",
+        "A linha processa os {0} completos: {1} de água retirada na prensa de parafuso, {2} de sargaço condicionado para o reator e {3} de biochar. Mude o mês para janeiro ou esvazie o estoque para ver toda a cadeia cair.",
     },
     energy: {
       title: "Balanço energético",
@@ -937,12 +941,12 @@ export const pt: Dict = {
       optBoth: "Estufa + coletores térmicos",
       optPassive: "Apenas estufa passiva (déficit não coberto)",
       selfSufficient:
-        "Com esta vazão a estufa passiva basta sozinha: seus 35 m² cobrem {0} da energia necessária, então o lote de {1} kg chega a 20% sem ligar os coletores.",
+        "Com esta vazão a estufa passiva basta sozinha: seus 35 m² cobrem {0} da energia necessária, então o lote de {1} kg chega a {2} sem ligar os coletores.",
       passiveShort:
-        "Sem coletores, a estufa de 35 m² cobre apenas {0} da energia necessária: só {1} kg dos {2} kg chegam a 20% de umidade.",
-      collectorsClose: "Os {0} m² de coletores fecham o déficit: o lote completo de {1} kg chega a 20%.",
+        "Sem coletores, a estufa de 35 m² cobre apenas {0} da energia necessária: só {1} kg dos {2} kg chegam a {3} de umidade.",
+      collectorsClose: "Os {0} m² de coletores fecham o déficit: o lote completo de {1} kg chega a {2}.",
       chart: {
-        centrifuge: "Centrífuga",
+        press: "Prensa de parafuso",
         greenhouse: "Estufa (ef. 50%)",
         pyroHeat: "Calor de pirólise",
         syngas: "Gás de síntese + bio-óleo",
@@ -953,7 +957,7 @@ export const pt: Dict = {
         coverage: "Cobertura passiva da estufa",
         collectorArea: "Área de coletores térmicos",
         notRequired: "não necessários",
-        driedBatch: "Lote que chega a 20% de umidade",
+        driedBatch: "Lote que chega a {0} de umidade",
         pyroSurplus: "Excedente de pirólise",
         netEnergy: "Energia líquida por dia",
       },
