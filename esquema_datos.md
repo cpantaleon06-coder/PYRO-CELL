@@ -51,7 +51,7 @@ function biocharYieldInterpolated(reactorTempC: number): number {
 
 interface EnergyInput {
   freshSargassumKg: number;          // entrada, kg húmedos
-  initialMoisturePct: number;        // 82 (Cheatham et al. 2026, cifra oficial del proyecto, confirmada por constantes.mlx). 79.9 (Milledge et al. 2015) es de un estudio distinto, no usar como default
+  initialMoisturePct: number;        // 82 (Cheatham et al. 2026, cifra oficial del proyecto, confirmada por constantes.mlx, que no está en el repo). 79.9 (Milledge et al. 2015) es de un estudio distinto, no usar como default
   targetMoisturePctStage1: number;   // default 60, salida de centrifugado
   targetMoisturePctStage2: number;   // default 20, salida de invernadero
   dryingMode: "solar_passive" | "solar_passive_plus_thermal" | "manual_pedal";
