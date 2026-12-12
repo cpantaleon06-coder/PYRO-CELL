@@ -1,7 +1,6 @@
 """Run a scenario end to end and write markdown, figures and one self-contained HTML dashboard."""
 import base64
 import json
-import subprocess
 from pathlib import Path
 
 import matplotlib
@@ -12,7 +11,7 @@ import pandas as pd
 import yaml
 from scipy.optimize import brentq
 
-from pyrocell.registry import ROOT, params, values
+from pyrocell.registry import ROOT, git_hash, params, values
 from pyrocell.steady import flowsheet as fs, tea
 from pyrocell.uncertainty import montecarlo as mc
 
@@ -56,7 +55,7 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
     F, name = sc["F_t_d"], sc["name"]
     out = ROOT / "out" / name
     out.mkdir(parents=True, exist_ok=True)
-    git = subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    git = git_hash()
     v0 = values()
     det = fs.run(F, v0, dryer=sc["dryer"])
     base = mc.evaluate(v0, F, mc.prices_from(v0), 1.0, sc["dryer"])
@@ -84,7 +83,7 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
 
     # Monte Carlo: combined, epistemic only (util fixed at its mean), aleatory only (central parameters)
     df, names = mc.run_mc(F, n=n_mc, seed=sc["seed"], dryer=sc["dryer"])
-    df.to_csv(out / "mc.csv", index=False)
+    df.assign(git=git).to_csv(out / "mc.csv", index=False)
     ale = []
     rng = np.random.default_rng(99)
     from pyrocell.site import supply as sp
@@ -100,7 +99,7 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
 
     S, _ = mc.sobol(F, N=sobol_N, dryer=sc["dryer"])
     st = pd.DataFrame({k: pd.Series(S[k]["ST"], index=names) for k in S}).fillna(0)
-    st.to_csv(out / "sobol_ST.csv")
+    st.assign(git=git).to_csv(out / "sobol_ST.csv")
 
     # dynamic layer over resampled weather years
     from pyrocell.plant import run_year

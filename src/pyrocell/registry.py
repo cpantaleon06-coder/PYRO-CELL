@@ -57,3 +57,10 @@ def values(u=None, names=None):
 def uncertain_names():
     """Names of tag S or P parameters that carry a scalar distribution (epistemic Monte Carlo set)."""
     return [n for n, p in params().items() if p["tag"] in ("S", "P") and "dist" in p]
+
+
+def git_hash():
+    """Short commit hash, with '-dirty' when tracked files have uncommitted changes."""
+    import subprocess
+    run = lambda *a: subprocess.run(["git", *a], capture_output=True, text=True, cwd=ROOT).stdout.strip()
+    return run("rev-parse", "--short", "HEAD") + ("-dirty" if run("status", "--porcelain", "--untracked-files=no") else "")

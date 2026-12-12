@@ -1,6 +1,5 @@
 """Phase 1 study: weather, supply, drying validation, lumped vs detailed, yard area vs reliability."""
 import json
-import subprocess
 from dataclasses import replace
 
 import matplotlib
@@ -9,7 +8,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
 
-from pyrocell.registry import ROOT
+from pyrocell.registry import ROOT, git_hash
 from pyrocell.site import supply as sp, weather as wm
 from pyrocell.units import dryer as d
 
@@ -17,7 +16,7 @@ OUT = ROOT / "out/phase1"
 OUT.mkdir(parents=True, exist_ok=True)
 YEARS = range(2014, 2024)
 df = wm.load(YEARS)
-res = {"git": subprocess.run(["git", "rev-parse", "--short", "HEAD"], capture_output=True, text=True, cwd=ROOT).stdout.strip()}
+res = {"git": git_hash()}
 XEQ = {"low": 0.15, "central": 0.35, "high": 0.60}   # X_eq80 prior range from registry (P)
 
 # 1. weather summary and FAO-56 cross-check
@@ -85,7 +84,7 @@ for y in YEARS:
                                  baled_frac=float(r.baled_kg.sum() / max(dm.sum(), 1)),
                                  offspec_frac=float(r.offspec_kg.sum() / max(dm.sum(), 1))))
 Y = pd.DataFrame(rows)
-Y.to_csv(OUT / "yard_area_reliability.csv", index=False)
+Y.assign(git=res["git"]).to_csv(OUT / "yard_area_reliability.csv", index=False)
 g = Y.groupby(["mode", "xeq", "area"])[["reliability", "baled_frac", "offspec_frac"]].mean().reset_index()
 need = {}
 for (mname, tag), h in g.groupby(["mode", "xeq"]):
