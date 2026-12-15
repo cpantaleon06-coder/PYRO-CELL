@@ -66,10 +66,37 @@ export const ECONOMIC_CONSTANTS = {
 // src/data/params.generated.json, que genera pyrocell/scripts/export_app_params.py.
 // No se editan aquí: se cambian en el registro y se vuelve a exportar.
 export type SourceTag = "V" | "E" | "S" | "P";
-export const BASE_SCENARIO = REGISTRY.scenarios.find((s) => s.name === "pilot_1p2")!;
+
+// ---------- Línea PyroCell modular (dos opciones de una misma línea) ----------
+// Mismo proceso y misma maquinaria (2.0 t/d, S); cambia el edificio: 200 m² = módulo 1,
+// 400 m² = módulo 1 + módulo 2 de secado. El caudal nominal de cada opción lo calcula
+// pyrocell/src/pyrocell/line.py con el área de secado del CAD y la tasa del registro.
+export type LineOptionId = keyof typeof REGISTRY.line.options;
+export interface LineOption {
+  id: LineOptionId;
+  buildingM2: number;
+  modules: number;
+  nominalKgPerDay: number;
+  tag: SourceTag; // 400 m²: S (decisión 2.0 t/d); 200 m²: E (capacidad calculada)
+  dryingCapTd: { base: number; sens: number }; // a 3 y 5 kg/m²/día
+}
+export const LINE_NAME = REGISTRY.line.name;
+export const LINE_OPTIONS: LineOption[] = (Object.keys(REGISTRY.line.options) as LineOptionId[]).map((id) => {
+  const o = REGISTRY.line.options[id];
+  return {
+    id,
+    buildingM2: o.building_m2,
+    modules: o.modules,
+    nominalKgPerDay: o.nominal_t_d * 1000,
+    tag: o.nominal_tag as SourceTag,
+    dryingCapTd: { base: o.drying_cap_t_d["3"], sens: o.drying_cap_t_d["5"] },
+  };
+});
+export const DEFAULT_LINE_OPTION = REGISTRY.line.default_option as LineOptionId;
+export const lineOption = (id: LineOptionId): LineOption => LINE_OPTIONS.find((o) => o.id === id)!;
 
 export const PLANT_REFERENCE = {
-  freshSargassumKgPerDay: BASE_SCENARIO.F_t_d * 1000, // escenario pilot_1p2 (1.2 t/día)
+  freshSargassumKgPerDay: lineOption(DEFAULT_LINE_OPTION).nominalKgPerDay, // opción por defecto de la línea (400 m², 2.0 t/día)
   initialMoisturePct: REGISTRY.params.fresh_moisture_wb.base, // fresh_moisture_wb (S)
   targetMoisturePctStage1: REGISTRY.params.cake_moisture_wb.base, // torta de la prensa de tornillo (V, débil)
   targetMoisturePctStage2: REGISTRY.params.bale_moisture_wb.base, // paca tras el secado (S)
@@ -77,7 +104,7 @@ export const PLANT_REFERENCE = {
 
 /** Etiqueta V/E/S/P de cada cifra de PLANT_REFERENCE (el caudal es una elección de escenario: S). */
 export const PLANT_REFERENCE_TAGS: Record<keyof typeof PLANT_REFERENCE, SourceTag> = {
-  freshSargassumKgPerDay: "S",
+  freshSargassumKgPerDay: lineOption(DEFAULT_LINE_OPTION).tag,
   initialMoisturePct: REGISTRY.params.fresh_moisture_wb.tag as SourceTag,
   targetMoisturePctStage1: REGISTRY.params.cake_moisture_wb.tag as SourceTag,
   targetMoisturePctStage2: REGISTRY.params.bale_moisture_wb.tag as SourceTag,
@@ -89,10 +116,11 @@ const BUFFER_BULK_DENSITY_KG_M3 = 200;
 const BUFFER_TARGET_DAYS = 49;
 // Colchón = días de escasez × salida diaria de la etapa 2 a caudal nominal:
 //   kg/día acondicionado = fresco × (1 − H_fresca) / (1 − H_paca)
-//   pilot_1p2: 1200 × 0.20 / 0.85 = 282.35 kg/día → × 49 = 13,835.3 kg → / 200 = 69.2 m³
-const BUFFER_TARGET_KG =
-  (BUFFER_TARGET_DAYS * PLANT_REFERENCE.freshSargassumKgPerDay * (1 - PLANT_REFERENCE.initialMoisturePct)) /
+//   400 m² (2,000 kg/día): 2000 × 0.20 / 0.85 = 470.59 kg/día → × 49 = 23,058.8 kg → / 200 = 115.3 m³
+export const bufferTargetKgFor = (freshKgPerDay: number) =>
+  (BUFFER_TARGET_DAYS * freshKgPerDay * (1 - PLANT_REFERENCE.initialMoisturePct)) /
   (1 - PLANT_REFERENCE.targetMoisturePctStage2);
+const BUFFER_TARGET_KG = bufferTargetKgFor(PLANT_REFERENCE.freshSargassumKgPerDay);
 
 export const SEASONALITY_CONSTANTS = {
   highSeasonMonths: ["Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct"] as const,
@@ -426,7 +454,8 @@ export function getReactorStatus(
 export interface OperatingPoint {
   supplyStatus: SupplyStatus;
   reactorRatePct: number;
-  nominalKgPerDay: number; // caudal de diseño, PLANT_REFERENCE.freshSargassumKgPerDay
+  nominalKgPerDay: number; // caudal de diseño de la opción de la línea elegida
+  bufferTargetKg: number; // colchón objetivo de esa opción
   freshKgPerDay: number; // caudal real de este mes
   deltaVsNominalPct: number; // 0 en temporada alta, negativo al operar reducido
 }
@@ -434,20 +463,17 @@ export interface OperatingPoint {
 export function computeOperatingPoint(
   month: string,
   bufferLevelKg: number,
-  yearType: YearType
+  yearType: YearType,
+  nominalKgPerDay: number = PLANT_REFERENCE.freshSargassumKgPerDay
 ): OperatingPoint {
-  const { supplyStatus, reactorRatePct } = getReactorStatus(
-    month,
-    bufferLevelKg,
-    SEASONALITY_CONSTANTS.bufferTargetKg,
-    yearType
-  );
-  const nominalKgPerDay = PLANT_REFERENCE.freshSargassumKgPerDay;
+  const bufferTargetKg = bufferTargetKgFor(nominalKgPerDay);
+  const { supplyStatus, reactorRatePct } = getReactorStatus(month, bufferLevelKg, bufferTargetKg, yearType);
   const freshKgPerDay = (nominalKgPerDay * reactorRatePct) / 100;
   return {
     supplyStatus,
     reactorRatePct,
     nominalKgPerDay,
+    bufferTargetKg,
     freshKgPerDay,
     deltaVsNominalPct: ((freshKgPerDay - nominalKgPerDay) / nominalKgPerDay) * 100,
   };

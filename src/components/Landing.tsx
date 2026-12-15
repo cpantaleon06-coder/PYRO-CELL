@@ -376,7 +376,7 @@ function Pipeline() {
 type FigureKind = "verified" | "realSpec" | "supported" | "assumption";
 const STREAM_FIGURES: { value: number; kind: FigureKind }[][] = [
   [
-    // Caudal = elección de escenario (pilot_1p2) y biochar = interpolación propia: ninguno es verificado
+    // Caudal = opción de la línea (400 m² por defecto) y biochar = interpolación propia: ninguno es verificado
     { value: FRESH_KG, kind: "assumption" },
     { value: BIOCHAR_KG, kind: "assumption" },
   ],

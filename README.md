@@ -34,12 +34,13 @@ Pelagic Sargassum is intercepted on the Quintana Roo shoreline and converted int
 
 | Figure | Value | Basis |
 | --- | --- | --- |
-| Fresh Sargassum processed | 1,500 kg/day at 82 % moisture | Cheatham et al. (2026) |
-| Water removed, stage 1 | 825 kg/day | Mass balance |
-| Conditioned feedstock to reactor | 337.5 kg/day at 20 % moisture | Mass balance |
-| Biochar produced | 179.3 kg/day (recalculated 2026-12-15) | **Own interpolation** at 500 °C (66.42 %, on 270 kg DM/day) over Cheatham et al. (2026): 68.39 % at 400 °C, 64.45 % at 600 °C, 51.91 % at 800 °C |
+| Plant line (updated 2026-12-15) | **PyroCell modular**: one process and one machine set (2.0 t/day), two building options. **400 m²** (default): 2,000 kg/day fresh [S, design decision]. **200 m²**: 693 kg/day fresh [E], the drying capacity of its carts | `pyrocell/params/line_pyrocell.yaml`, computed by `pyrocell.line` from the CAD drying area and the registry drying rate (3 kg/m²/day base, 5 sensitivity) |
+| Fresh Sargassum processed (400 m²) | 2,000 kg/day at 80 % moisture (77–83 %) | Parameter Register (`fresh_moisture_wb`) |
+| Water removed, stage 1 (screw press) | 571.4 kg/day (to 72 % cake) | Mass balance |
+| Conditioned feedstock to reactor | 470.6 kg/day at 15 % moisture (bale) | Mass balance |
+| Biochar produced | 265.7 kg/day (400 m²), 92.0 kg/day (200 m²) | **Own interpolation** at 500 °C (66.42 %, on 400 / 138.6 kg DM/day) over Cheatham et al. (2026): 68.39 % at 400 °C, 64.45 % at 600 °C, 51.91 % at 800 °C |
 | Pyrolysis energy surplus | +2.30 MJ/kg | Milledge et al. (2015), extrapolated from 400 °C |
-| Seasonal buffer | 16.5 t / 82.7 m³ / 49 days | **Own design decision** |
+| Seasonal buffer | 23.1 t / 115.3 m³ / 49 days (400 m²); 8.0 t / 39.9 m³ (200 m²) | **Own design decision** (49 days of bale output) |
 
 Plant layout: [`plano.m`](./plano.m), rendered interactively at `/planta-3d.html`.
 

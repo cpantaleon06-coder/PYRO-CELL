@@ -5,8 +5,13 @@
 import { describe, expect, it } from "vitest";
 import REGISTRY from "../data/params.generated.json";
 import {
+  DEFAULT_LINE_OPTION,
   ECONOMIC_CONSTANTS,
   ENERGY_CONSTANTS,
+  LINE_OPTIONS,
+  bufferTargetKgFor,
+  computeSteamPower,
+  lineOption,
   HHV_DERIVED,
   PLANT_REFERENCE,
   SEASONALITY_CONSTANTS,
@@ -19,13 +24,10 @@ import {
   pyrolysisHeatAtDesignTemp,
 } from "./constants";
 
-const nominalMass = () =>
-  computeMassBalance(
-    PLANT_REFERENCE.freshSargassumKgPerDay,
-    PLANT_REFERENCE.initialMoisturePct,
-    PLANT_REFERENCE.targetMoisturePctStage1,
-    PLANT_REFERENCE.targetMoisturePctStage2
-  );
+// Caso de verificación a mano (el antiguo pilot_1p2: 1,200 kg/día, 80 % → 72.5 % → 15 %).
+// Fijo a propósito: prueba las fórmulas con cifras calculadas en los comentarios, sin depender
+// del registro ni de la opción de la línea elegida.
+const nominalMass = () => computeMassBalance(1200, 0.8, 0.725, 0.15);
 
 // Rendimientos másicos de Milledge et al. 2015 a 400 °C, de los que se despejan los HHV.
 const MILLEDGE_400C = {
@@ -36,22 +38,24 @@ const MILLEDGE_400C = {
 
 describe("constantes", () => {
   // Regresión: la app no vuelve a tener cifras propias (antes 1,500 kg/d, 82 %, 60 %, 20 %).
-  it("la planta de referencia sale del registro: pilot_1p2, humedad fresca, torta de prensa y paca", () => {
-    expect(PLANT_REFERENCE.freshSargassumKgPerDay).toBe(1200);
+  it("la planta de referencia sale del registro: opción 400 m² de la línea, humedad fresca, torta y paca", () => {
+    expect(DEFAULT_LINE_OPTION).toBe("M400");
+    expect(PLANT_REFERENCE.freshSargassumKgPerDay).toBe(2000);
     expect(PLANT_REFERENCE.initialMoisturePct).toBe(REGISTRY.params.fresh_moisture_wb.base);
     expect(PLANT_REFERENCE.targetMoisturePctStage1).toBe(REGISTRY.params.cake_moisture_wb.base);
     expect(PLANT_REFERENCE.targetMoisturePctStage2).toBe(REGISTRY.params.bale_moisture_wb.base);
-    expect([0.8, 0.725, 0.15]).toEqual([
+    expect([0.8, 0.72, 0.15]).toEqual([
       PLANT_REFERENCE.initialMoisturePct,
       PLANT_REFERENCE.targetMoisturePctStage1,
       PLANT_REFERENCE.targetMoisturePctStage2,
     ]);
   });
 
-  it("el colchón estacional se calcula del caudal: 1200 × 0.20 / 0.85 × 49 = 13,835.3 kg", () => {
-    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(nominalMass().salidaEtapa2Kg * 49, 6);
-    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(13_835.29, 1);
-    expect(SEASONALITY_CONSTANTS.bufferStorageM3).toBeCloseTo(69.18, 2); // a 200 kg/m³
+  it("el colchón estacional se calcula del caudal: 2000 × 0.20 / 0.85 × 49 = 23,058.8 kg", () => {
+    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(bufferTargetKgFor(2000), 6);
+    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(23_058.82, 1);
+    expect(SEASONALITY_CONSTANTS.bufferStorageM3).toBeCloseTo(115.29, 2); // a 200 kg/m³
+    expect(bufferTargetKgFor(1200)).toBeCloseTo(nominalMass().salidaEtapa2Kg * 49, 6); // 13,835.3 kg
   });
 
   it("los HHV derivados reproducen las cifras de Milledge a 400 °C (rendimiento × HHV)", () => {
@@ -245,7 +249,7 @@ describe("punto de operación estacional", () => {
   it("temporada alta: 100 % del caudal nominal", () => {
     const op = computeOperatingPoint("Jul", 0, "normal");
     expect(op.reactorRatePct).toBe(100);
-    expect(op.freshKgPerDay).toBe(1200);
+    expect(op.freshKgPerDay).toBe(2000);
     expect(op.deltaVsNominalPct).toBe(0);
   });
 
@@ -253,7 +257,7 @@ describe("punto de operación estacional", () => {
     expect(computeOperatingPoint("Jan", SEASONALITY_CONSTANTS.bufferTargetKg, "normal").reactorRatePct).toBe(100);
     const empty = computeOperatingPoint("Feb", 0, "normal");
     expect(empty.reactorRatePct).toBe(20);
-    expect(empty.freshKgPerDay).toBe(240);
+    expect(empty.freshKgPerDay).toBe(400);
     expect(empty.deltaVsNominalPct).toBe(-80);
   });
 
@@ -261,5 +265,39 @@ describe("punto de operación estacional", () => {
     expect(computeOperatingPoint("Nov", 0, "normal").reactorRatePct).toBe(70);
     expect(computeOperatingPoint("Nov", 0, "record").reactorRatePct).toBe(80);
     expect(computeOperatingPoint("Nov", 0, "low").reactorRatePct).toBe(60);
+  });
+});
+
+describe("línea PyroCell modular: 200 m² y 400 m²", () => {
+  it("dos opciones de una misma línea, con el caudal del registro", () => {
+    expect(LINE_OPTIONS.map((o) => o.id)).toEqual(["M200", "M400"]);
+    expect(lineOption("M400").nominalKgPerDay).toBe(REGISTRY.line.options.M400.nominal_t_d * 1000);
+    expect(lineOption("M200").nominalKgPerDay).toBe(REGISTRY.line.options.M200.nominal_t_d * 1000);
+    expect(lineOption("M400").tag).toBe("S");
+    expect(lineOption("M200").tag).toBe("E");
+    expect(lineOption("M200").buildingM2).toBe(200);
+    expect(lineOption("M400").modules).toBe(2);
+  });
+
+  it("el selector cambia el caudal nominal y el colchón del punto de operación", () => {
+    const op2 = computeOperatingPoint("Jul", 0, "normal", lineOption("M200").nominalKgPerDay);
+    const op4 = computeOperatingPoint("Jul", 0, "normal", lineOption("M400").nominalKgPerDay);
+    expect(op2.nominalKgPerDay).toBeCloseTo(692.9, 1);
+    expect(op4.nominalKgPerDay).toBe(2000);
+    expect(op4.bufferTargetKg / op2.bufferTargetKg).toBeCloseTo(2000 / 692.9, 6);
+  });
+
+  it("las dos opciones dan salidas finitas en masa, energía, vapor y economía", () => {
+    for (const o of LINE_OPTIONS) {
+      const op = computeOperatingPoint("Feb", 0, "record", o.nominalKgPerDay);
+      const m = computeMassBalance(op.freshKgPerDay, PLANT_REFERENCE.initialMoisturePct, PLANT_REFERENCE.targetMoisturePctStage1, PLANT_REFERENCE.targetMoisturePctStage2);
+      const e = computeEnergyBalance(m, 500);
+      const s = computeSteamPower(m, { basis: "milledge", reactorTempC: 500, burnFraction: 0, fuelMoisturePct: 0.15, dryingHeatDemandMJ: e.stage2EnergyRequiredMJ });
+      const biochar = biocharYieldInterpolated(500) * m.materiaSecaKg;
+      for (const x of [m.salidaEtapa2Kg, e.stage2EnergyRequiredMJ, e.pyrolysisEnergySurplusTotalMJ, s.steamMJ, s.electricityKWh, biochar]) {
+        expect(Number.isFinite(x)).toBe(true);
+      }
+      expect(biochar).toBeGreaterThan(0);
+    }
   });
 });

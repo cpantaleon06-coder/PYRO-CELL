@@ -5,7 +5,6 @@ import {
   biocharYieldInterpolated,
   computeMassBalance,
   PLANT_REFERENCE,
-  SEASONALITY_CONSTANTS,
   type OperatingPoint,
 } from "../lib/constants";
 
@@ -39,7 +38,7 @@ export function OperatingNarrative({ month, bufferLevelKg, reactorTempC, op }: P
 
   const mes = monthName(month);
   const reduced = op.reactorRatePct < 100;
-  const bufferPct = (bufferLevelKg / SEASONALITY_CONSTANTS.bufferTargetKg) * 100;
+  const bufferPct = (bufferLevelKg / op.bufferTargetKg) * 100;
 
   const headline =
     op.supplyStatus === "alta"
