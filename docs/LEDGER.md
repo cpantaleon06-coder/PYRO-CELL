@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 53, E 0, S 43, P 32 (total 128).
+Counts: V 56, E 0, S 43, P 32 (total 131).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -53,8 +53,8 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | bed_loading_kgDM_m2 | {'type': 'uniform', 'low': 1, 'high': 8} | kg DM/m2 | S | none |  |
 | old_drying_rate | 3 | kg water/m2/d | S | user | old model, NOT VERIFIED, replaced |
 | drying_rate_design | {'type': 'triangular', 'low': 3, 'mode': 3, 'high': 5} | kg water/m2/d | S | PARAMREG_20261213 | area sizing only: base 3 (conservative), 5 only as forced-air or heated sensitivity. The Penman-Monteith yard model stays the reference for hourly runs. Closes with a drying curve on real cake |
-| biochar_yield_bale | {'type': 'triangular', 'low': 0.41, 'mode': 0.52, 'high': 0.68} | kg char/kg dry feed | S | PARAMREG_20261213; CHEATHAM2026; MILLEDGE2015 | whole dried sargassum to node P (route T). Mode 52 % = Cheatham 600 C (51.91 %, not reopened); high 68 % ~ Milledge 400 C (67.6 %, not reopened); low 41 % has NO source found (0.407 in TNO is extraction residue, not char) |
-| biochar_yield_residue | {'type': 'uniform', 'low': 0.3, 'high': 0.55} | kg char/kg dry feed | S | ADR-001 | extraction residue to node P (routes B and C). 30 % = TGA of Puerto Morelos residue (not a batch yield); 55 % = assumption from 49-62 % on raw sargassum. Open: Register v1 central 52 % may apply here; not decided |
+| biochar_yield_bale | {'type': 'triangular', 'low': 0.396, 'mode': 0.52, 'high': 0.684} | kg char/kg dry feed | S | PARAMREG_20261213; CHEATHAM2026 | whole dried sargassum to node P (route T). Range 39.6-68.4 % dry basis from papers at 350-800 C (Raj 2026 S. wightii 600 C = 39.6 %; Cheatham 2026 400 C = 68.39 %). 450-600 C range 42.8-64.45 %. Mode 52 % = Parameter Register v1 working value; it equals Cheatham at 800 C, NOT 600 C (600 C = 64.45 %). Source file biochar/rendimiento-biochar-sargazo-v0.md |
+| biochar_yield_residue | {'type': 'uniform', 'low': 0.3, 'high': 0.55} | kg char/kg dry feed | S | ADR-001 | extraction residue to node P (routes B, C). No peer-reviewed batch yield for alginate-extraction residue found (biochar/rendimiento-biochar-sargazo-v0.md, 2026-12-15). 30 % = TGA to 800 C (Caldera 2025), not a batch yield. No central value approved: report runs at 0.30 and 0.55 |
 | pyro_volatiles_energy_dry | {'type': 'triangular', 'low': 2.9, 'mode': 2.9, 'high': 7.02} | MJ/kg dry feed | S | PARAMREG_20261213; MILLEDGE2015 | syngas + biocrude energy available to the burner. Base 2.9 = Milledge 400 C as cited in the app (not reopened), conservative. 7.02 = by difference in an earlier simulation, source NOT FOUND in project files |
 | biochar_yield_450_pmc4391317 | {'type': 'uniform', 'low': 0.49, 'high': 0.62} | kg/kg | S | user | PMC4391317 blocked, NOT VERIFIED |
 | gas_energy_per_kg_residue | {'type': 'uniform', 'low': 0.5, 'high': 3.0} | MJ/kg | S | user | old model 1.02, NOT VERIFIED |
@@ -117,6 +117,9 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | char_C_daf_500 | 52.58 | wt% daf | V | FAROBIE2022 |  |
 | char_hhv | {'type': 'uniform', 'low': 23.12, 'high': 25.89} | MJ/kg | V | FAROBIE2022 |  |
 | char_BET | {'type': 'uniform', 'low': 4.28, 'high': 5.68} | m2/g | V | FAROBIE2022 |  |
+| biochar_yield_cheatham_400 | 0.6839 | kg char/kg dry feed | V | CHEATHAM2026 | 30 min, dry wt% |
+| biochar_yield_cheatham_600 | 0.6445 | kg char/kg dry feed | V | CHEATHAM2026 | 30 min, dry wt% |
+| biochar_yield_cheatham_800 | 0.5191 | kg char/kg dry feed | V | CHEATHAM2026 | 30 min, dry wt% |
 | bmp_raw_TNO | 23.5 | m3 CH4/t VS | V | TNO2026 |  |
 | bmp_hydrolysate_highT_TNO | 153.3 | m3 CH4/t VS | V | TNO2026 |  |
 | bmp_residue_TNO | 79.7 | m3 CH4/t VS | V | TNO2026 |  |

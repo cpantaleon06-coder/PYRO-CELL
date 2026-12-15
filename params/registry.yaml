@@ -24,7 +24,7 @@ sources:
   POWERDOCS: {cite: "NASA POWER hourly API docs", url: "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/", opened: true}
   CISNEROS2024: {cite: "Cisneros-Ramos et al., Phycology 2024, 4(3):21, hot water and citric acid washing of Sargassum (Puerto Morelos)", doi: "10.3390/phycology4030021", opened: true, note: "read in the project arsenic report (arsenico/remocion-arsenico-sargazo-v0.md, 2026-12-13); lab scale, 20 g"}
   MILLEDGE2015: {cite: "Milledge et al. 2015, Environ. Nat. Resour. Res. 5(1):28", doi: "10.5539/enrr.v5n1p28", opened: false, note: "values carried from the web app constants.ts; NOT reopened"}
-  CHEATHAM2026: {cite: "Cheatham et al. 2026, Processes 14:2403", doi: "10.3390/pr14152403", opened: false, note: "values carried from the web app constants.ts; NOT reopened"}
+  CHEATHAM2026: {cite: "Cheatham et al. 2026, Processes 14:2403", doi: "10.3390/pr14152403", opened: true, note: "yields read on the MDPI page (abstract/text quotes), project file biochar/rendimiento-biochar-sargazo-v0.md, 2026-12-15: 400/600/800 C, 30 min = 68.39 +/- 1.96 / 64.45 +/- 1.00 / 51.91 +/- 1.06 % dry wt; fresh pelagic sargassum, Florida"}
   PARAMREG_20261213: {cite: "Parameter Register v1, decided by Carlo (COO) 2026-12-13", opened: true, note: "working values until lab data; see conciliacion/conciliacion-modelos-v0.md section 9"}
   FLORES2025: {cite: "Flores-Mendoza and Lopez-Arenas 2025, Processes 13:1916", opened: false, note: "values carried from user earlier work, NOT VERIFIED in this session"}
 
@@ -114,10 +114,13 @@ params:
   - {name: char_C_daf_500, value: 52.58, unit: wt% daf, tag: V, source: FAROBIE2022}
   - {name: char_hhv, dist: {type: uniform, low: 23.12, high: 25.89}, unit: MJ/kg, tag: V, source: FAROBIE2022}
   - {name: char_BET, dist: {type: uniform, low: 4.28, high: 5.68}, unit: m2/g, tag: V, source: FAROBIE2022}
-  - {name: biochar_yield_bale, dist: {type: triangular, low: 0.41, mode: 0.52, high: 0.68}, unit: kg char/kg dry feed, tag: S, source: "PARAMREG_20261213; CHEATHAM2026; MILLEDGE2015",
-     how: "whole dried sargassum to node P (route T). Mode 52 % = Cheatham 600 C (51.91 %, not reopened); high 68 % ~ Milledge 400 C (67.6 %, not reopened); low 41 % has NO source found (0.407 in TNO is extraction residue, not char)"}
+  - {name: biochar_yield_cheatham_400, value: 0.6839, unit: kg char/kg dry feed, tag: V, source: CHEATHAM2026, how: "30 min, dry wt%"}
+  - {name: biochar_yield_cheatham_600, value: 0.6445, unit: kg char/kg dry feed, tag: V, source: CHEATHAM2026, how: "30 min, dry wt%"}
+  - {name: biochar_yield_cheatham_800, value: 0.5191, unit: kg char/kg dry feed, tag: V, source: CHEATHAM2026, how: "30 min, dry wt%"}
+  - {name: biochar_yield_bale, dist: {type: triangular, low: 0.396, mode: 0.52, high: 0.684}, unit: kg char/kg dry feed, tag: S, source: "PARAMREG_20261213; CHEATHAM2026",
+     how: "whole dried sargassum to node P (route T). Range 39.6-68.4 % dry basis from papers at 350-800 C (Raj 2026 S. wightii 600 C = 39.6 %; Cheatham 2026 400 C = 68.39 %). 450-600 C range 42.8-64.45 %. Mode 52 % = Parameter Register v1 working value; it equals Cheatham at 800 C, NOT 600 C (600 C = 64.45 %). Source file biochar/rendimiento-biochar-sargazo-v0.md"}
   - {name: biochar_yield_residue, dist: {type: uniform, low: 0.30, high: 0.55}, unit: kg char/kg dry feed, tag: S, source: "ADR-001",
-     how: "extraction residue to node P (routes B and C). 30 % = TGA of Puerto Morelos residue (not a batch yield); 55 % = assumption from 49-62 % on raw sargassum. Open: Register v1 central 52 % may apply here; not decided"}
+     how: "extraction residue to node P (routes B, C). No peer-reviewed batch yield for alginate-extraction residue found (biochar/rendimiento-biochar-sargazo-v0.md, 2026-12-15). 30 % = TGA to 800 C (Caldera 2025), not a batch yield. No central value approved: report runs at 0.30 and 0.55"}
   - {name: pyro_volatiles_energy_dry, dist: {type: triangular, low: 2.9, mode: 2.9, high: 7.02}, unit: MJ/kg dry feed, tag: S, source: "PARAMREG_20261213; MILLEDGE2015",
      how: "syngas + biocrude energy available to the burner. Base 2.9 = Milledge 400 C as cited in the app (not reopened), conservative. 7.02 = by difference in an earlier simulation, source NOT FOUND in project files"}
   - {name: biochar_yield_450_pmc4391317, dist: {type: uniform, low: 0.49, high: 0.62}, unit: kg/kg, tag: S, source: user, how: "PMC4391317 blocked, NOT VERIFIED"}
