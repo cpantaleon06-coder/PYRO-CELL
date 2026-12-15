@@ -1,6 +1,6 @@
 import { useI18n } from "../i18n/context";
 import { f } from "../i18n/format";
-import { ALL_MONTHS, SEASONALITY_CONSTANTS, type OperatingPoint } from "../lib/constants";
+import { ALL_MONTHS, type OperatingPoint } from "../lib/constants";
 import { StatCard } from "./StatCard";
 
 interface Props {
@@ -16,7 +16,7 @@ export function SeasonalityBar({ month, onMonthChange, bufferLevelKg, onBufferCh
   const s = t.dash.season;
 
   const statusAccent = op.supplyStatus === "alta" ? "surplus" : op.supplyStatus === "baja" ? "deficit" : "energy";
-  const bufferPct = (bufferLevelKg / SEASONALITY_CONSTANTS.bufferTargetKg) * 100;
+  const bufferPct = (bufferLevelKg / op.bufferTargetKg) * 100;
   const nominal = op.reactorRatePct >= 100;
 
   return (
@@ -32,7 +32,7 @@ export function SeasonalityBar({ month, onMonthChange, bufferLevelKg, onBufferCh
           label={s.bufferLabel}
           value={`${n(bufferLevelKg / 1000, 1)} t`}
           accent={bufferPct < 25 ? "deficit" : bufferPct > 90 ? "surplus" : "energy"}
-          sublabel={f(s.bufferSub, p(bufferPct), n(SEASONALITY_CONSTANTS.bufferTargetKg / 1000, 1))}
+          sublabel={f(s.bufferSub, p(bufferPct), n(op.bufferTargetKg / 1000, 1))}
         />
         <StatCard
           label={s.rateLabel}
@@ -73,7 +73,7 @@ export function SeasonalityBar({ month, onMonthChange, bufferLevelKg, onBufferCh
           id="sim-buffer"
           type="range"
           min={0}
-          max={SEASONALITY_CONSTANTS.bufferTargetKg}
+          max={op.bufferTargetKg}
           step={500}
           value={bufferLevelKg}
           onChange={(e) => onBufferChange(Number(e.target.value))}

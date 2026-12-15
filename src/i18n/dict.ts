@@ -126,6 +126,13 @@ export const es = {
     subtitle: "Simulación digital — OneAquaHealth IEEE Global Hackathon 2026",
     view3d: "Ver planta en 3D →",
     kgDay: "kg/día",
+    line: {
+      label: "{0}",
+      groupLabel: "Opción de planta de la línea",
+      option: "{0} m²",
+      summary: "{0} m² construidos · {1} módulo(s) de 10 × 10 m · {2} t/día de sargazo fresco",
+      tagHint: "Etiqueta del caudal: S = supuesto (decisión de diseño), E = estimado (capacidad de secado calculada)",
+    },
     season: {
       status: { alta: "Alta", baja: "Baja", transicion: "Transición" },
       stateLabel: "Estado de temporada",
@@ -414,6 +421,13 @@ export const en: Dict = {
     subtitle: "Digital simulation — OneAquaHealth IEEE Global Hackathon 2026",
     view3d: "View plant in 3D →",
     kgDay: "kg/day",
+    line: {
+      label: "{0}",
+      groupLabel: "Plant option of the line",
+      option: "{0} m²",
+      summary: "{0} m² built · {1} module(s) of 10 × 10 m · {2} t/day of fresh sargassum",
+      tagHint: "Flow tag: S = assumption (design decision), E = estimate (computed drying capacity)",
+    },
     season: {
       status: { alta: "High", baja: "Low", transicion: "Transition" },
       stateLabel: "Season",
@@ -700,6 +714,13 @@ export const fr: Dict = {
     subtitle: "Simulation numérique — OneAquaHealth IEEE Global Hackathon 2026",
     view3d: "Voir l'usine en 3D →",
     kgDay: "kg/jour",
+    line: {
+      label: "{0}",
+      groupLabel: "Option d'usine de la ligne",
+      option: "{0} m²",
+      summary: "{0} m² construits · {1} module(s) de 10 × 10 m · {2} t/jour de sargasses fraîches",
+      tagHint: "Étiquette du débit : S = hypothèse (choix de conception), E = estimation (capacité de séchage calculée)",
+    },
     season: {
       status: { alta: "Haute", baja: "Basse", transicion: "Transition" },
       stateLabel: "Saison",
@@ -986,6 +1007,13 @@ export const pt: Dict = {
     subtitle: "Simulação digital — OneAquaHealth IEEE Global Hackathon 2026",
     view3d: "Ver usina em 3D →",
     kgDay: "kg/dia",
+    line: {
+      label: "{0}",
+      groupLabel: "Opção de usina da linha",
+      option: "{0} m²",
+      summary: "{0} m² construídos · {1} módulo(s) de 10 × 10 m · {2} t/dia de sargaço fresco",
+      tagHint: "Etiqueta da vazão: S = suposição (decisão de projeto), E = estimativa (capacidade de secagem calculada)",
+    },
     season: {
       status: { alta: "Alta", baja: "Baixa", transicion: "Transição" },
       stateLabel: "Temporada",

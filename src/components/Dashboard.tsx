@@ -1,6 +1,7 @@
 import { useMemo, useState } from "react";
 import { useI18n } from "../i18n/context";
 import { LangSwitch } from "./LangSwitch";
+import { LineSwitch } from "./LineSwitch";
 import { EconomicPanel } from "./EconomicPanel";
 import { EnergyPanel } from "./EnergyPanel";
 import { SteamPanel } from "./SteamPanel";
@@ -9,9 +10,12 @@ import { OperatingNarrative } from "./OperatingNarrative";
 import { SeasonalityBar } from "./SeasonalityBar";
 import { ValidationPanel } from "./ValidationPanel";
 import {
+  bufferTargetKgFor,
   computeOperatingPoint,
+  DEFAULT_LINE_OPTION,
   ENERGY_CONSTANTS,
-  SEASONALITY_CONSTANTS,
+  lineOption,
+  type LineOptionId,
   type PyrolysisBasis,
   type YearType,
 } from "../lib/constants";
@@ -25,14 +29,21 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
   // panel de monitoreo tenía un segundo selector de mes que lo contradecía).
   const { t } = useI18n();
   const [month, setMonth] = useState("Sep");
-  const [bufferLevelKg, setBufferLevelKg] = useState<number>(SEASONALITY_CONSTANTS.bufferTargetKg);
+  // Opción de la línea (200 / 400 m²): fija el caudal nominal de todos los paneles.
+  const [lineId, setLineId] = useState<LineOptionId>(DEFAULT_LINE_OPTION);
+  const nominalKgPerDay = lineOption(lineId).nominalKgPerDay;
+  const [bufferLevelKg, setBufferLevelKg] = useState<number>(bufferTargetKgFor(nominalKgPerDay));
+  const changeLine = (id: LineOptionId) => {
+    setLineId(id);
+    setBufferLevelKg(bufferTargetKgFor(lineOption(id).nominalKgPerDay)); // el colchón escala con la opción
+  };
   const [reactorTempC, setReactorTempC] = useState<number>(ENERGY_CONSTANTS.reactorDesignTempC);
   const [basis, setBasis] = useState<PyrolysisBasis>("milledge");
 
   // Punto de operación del mes: traduce el ritmo del reactor a caudal real de planta.
   const op = useMemo(
-    () => computeOperatingPoint(month, bufferLevelKg, YEAR_TYPE),
-    [month, bufferLevelKg]
+    () => computeOperatingPoint(month, bufferLevelKg, YEAR_TYPE, nominalKgPerDay),
+    [month, bufferLevelKg, nominalKgPerDay]
   );
 
   return (
@@ -64,6 +75,8 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
           </a>
         </div>
       </header>
+
+      <LineSwitch value={lineId} onChange={changeLine} />
 
       <SeasonalityBar
         month={month}
