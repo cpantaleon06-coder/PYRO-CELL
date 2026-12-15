@@ -1,7 +1,7 @@
-name: unit_2p0_T
-F_t_d: 2.0
+name: unit_200_T
+line_option: M200
+plant_route: T
 dryer: heated
 dryer_dT: 15
 bed_loading_kgDM_m2: 4.0
-plant_route: T
 seed: 0

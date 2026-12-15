@@ -89,3 +89,36 @@ def test_registry_yield_below_ash_is_clipped_and_flagged():
     r = fs.run(2.0, v, yield_mode="registry")
     assert "clipped" in r["info"]["pyro"]["flag"]
     assert r["info"]["pyro"]["yields_daf"][0] == 0.0
+
+
+from pyrocell import line
+
+
+@pytest.mark.parametrize("option", ["M200", "M400"])
+@pytest.mark.parametrize("plant_route", ["B", "T"])
+def test_line_options_close(option, plant_route):
+    v = values()
+    s = line.option_summary(option, v, plant_route)
+    r = fs.run(s["nominal_t_d"], v, plant_route=plant_route)   # whole-plant check raises on closure error
+    assert r["dm_t_d"] > 0
+
+
+def test_line_M400_capacity():
+    v = values()
+    s = line.option_summary("M400", v, "B")
+    assert s["drying_cap_t_d"]["5"] >= 2.0
+    assert s["nominal_t_d"] == 2.0 and s["nominal_ok_at_base"]   # Carlo's 2.0 t/d holds at the base rate 3 (flag if this breaks)
+
+
+def test_line_capacity_scales_with_area():
+    v = values()
+    c2, c4 = (line.drying_capacity(o, v, 3.0)[0] for o in ("M200", "M400"))
+    assert c4 > 2.5 * c2
+    assert line.drying_capacity("M400", v, 5.0)[0] == pytest.approx(5 / 3 * line.drying_capacity("M400", v, 3.0)[0])
+
+
+def test_line_options_differ_only_in_size():
+    o = line.load()["options"]
+    size = {"label", "building_m2", "modules", "carts", "nominal", "nominal_t_d"}
+    assert set(o["M200"]) | set(o["M400"]) <= size
+    assert line.load()["machinery_t_d"]["value"] == 2.0   # one machine set for the whole line

@@ -1,0 +1,23 @@
+# PyroCell product line: one process, two building sizes. Decided by Carlo 2026-12-15 (modular line).
+# The 400 m2 option is the 200 m2 module plus a second identical 10 x 10 m module (drying carts).
+# Areas come from the CAD layout: cad/planta_pyrocell.py v4, cad/v4_linea/linea_resumen.json
+# (carts that fit with real circulation, 20 m2 of tray bed per cart). Capacity is computed in
+# pyrocell.line from these areas, drying_rate_design and the flowsheet water; never written here.
+name: PyroCell modular
+plant_route: B          # base (ADR-001); T is the alternative
+alt_routes: [T]
+cart_bed_m2: {value: 20.0, tag: S, source: "cad/planta_pyrocell.py (10 trays of 2.0 x 1.0 m)"}
+machinery_t_d: {value: 2.0, tag: S, source: "PARAMREG_20261213; Carlo 2026-12-13 (2.0 t/d unit); same machines in both options"}
+options:
+  M200:
+    label: "200 m2"
+    building_m2: 200
+    modules: 1
+    carts: {S: 6, R: 3, tag: S, source: "CAD v4 layout_200, 0 clashes"}
+    nominal: capacity_at_base_rate     # E: computed
+  M400:
+    label: "400 m2"
+    building_m2: 400
+    modules: 2
+    carts: {S: 18, R: 7, tag: S, source: "CAD v4 layout_400 (module 1 + module 2), 0 clashes"}
+    nominal_t_d: {value: 2.0, tag: S, source: "Carlo 2026-12-13: 2.0 t/d in the 400 m2 building"}

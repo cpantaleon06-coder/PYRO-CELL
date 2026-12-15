@@ -51,7 +51,8 @@ def _b64(p):
 
 
 def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
-    sc = yaml.safe_load(Path(scenario_path).read_text())
+    from pyrocell import line
+    sc = line.resolve(yaml.safe_load(Path(scenario_path).read_text()))
     F, name = sc["F_t_d"], sc["name"]
     if sc.get("plant_route", "B") != "B":
         # shortcut: MC, Sobol, BioSTEAM and the dynamic layer model route B only; thread plant_route through them to report route T

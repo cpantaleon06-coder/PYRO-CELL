@@ -23,7 +23,7 @@ python3 -m venv .venv
 .venv/bin/pyrocell run params/scenarios/plant_60.yaml --years 10 --mc 2000
 ```
 
-Scenarios: `pilot_1p2.yaml` (1.2 t/day fresh), `plant_20.yaml`, `plant_60.yaml`.
+Scenarios: `unit_200.yaml` and `unit_400.yaml` (the two options of the PyroCell modular line, `params/line_pyrocell.yaml`; `_T` files are route T), `plant_20.yaml`, `plant_60.yaml`. A scenario with `line_option` gets its t/day from `pyrocell.line` (drying area from the CAD layout, drying rate from the registry).
 Output goes to `out/<scenario>/`:
 
 | file | content |
