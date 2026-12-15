@@ -46,7 +46,7 @@ plot3(ax1, [0 20], [0 20], [0.3 0.3], 'Color', [0.9 0.7 0.2], 'LineWidth', 4);
 text(ax1, 10, 12, 0.8, 'Barrera (cubre 50% del rio)', 'Color', [0.9 0.7 0.2], 'FontSize', 7, 'HorizontalAlignment', 'center');
 
 % Casco catamaran del Interceptor: 8m x 24m x 5m
-draw_box(ax1, 18, 8, 0, 24, 8, 5, [0.15 0.35 0.55], 'Interceptor Original (8x24x5 m)');
+draw_box(ax1, 18, 8, 0, 24, 8, 5, [0.15 0.35 0.55], 'Interceptor Original (8x24x5 m)', 0.6, 7);
 
 % Panel solar en cubierta (100% solar-powered, especificacion real)
 [Xpv, Ypv] = meshgrid(19:2:39, 9:1.5:14);
@@ -58,7 +58,7 @@ text(ax1, 29, 11.5, 6, '100% solar + bateria ion-litio', 'Color', [0.5 0.7 1], '
 % Banda transportadora hacia la barcaza de 6 contenedores (capacidad 50 m3, especificacion real)
 plot3(ax1, [18 12], [10 10], [1 1.5], 'Color', [0.8 0.8 0.8], 'LineWidth', 3);
 for i = 0:5
-    draw_box(ax1, 4+i*1.4, 6, 0, 1.2, 4, 1.8, [0.3 0.3 0.35], '');
+    draw_box(ax1, 4+i*1.4, 6, 0, 1.2, 4, 1.8, [0.3 0.3 0.35], '', 0.6, 7);
 end
 text(ax1, 8, 3.5, 2.5, '6 contenedores, 50 m3 total', 'Color', [0.85 0.85 0.85], 'FontSize', 7, 'HorizontalAlignment', 'center');
 
@@ -77,10 +77,10 @@ xlim(ax2, [-5 45]); ylim(ax2, [-5 25]); zlim(ax2, [0 10]);
 fill3(ax2, [0 40 40 0], [0 0 20 20], [0 0 0 0], [0.2 0.2 0.22], 'EdgeColor', [0.4 0.4 0.5]);
 
 % Etapa 1: recepcion y clasificacion (separa plastico del resto, 70/30 supuesto)
-draw_box(ax2, 1, 2, 0, 7, 8, 3, [0.15 0.4 0.5], 'Recepcion + clasificacion');
+draw_box(ax2, 1, 2, 0, 7, 8, 3, [0.15 0.4 0.5], 'Recepcion + clasificacion', 0.6, 7);
 
 % Etapa 2a: linea de reciclaje mecanico (trituracion, lavado, peletizado)
-draw_box(ax2, 12, 2, 0, 8, 7, 3, [0.2 0.5 0.25], 'Reciclaje mecanico');
+draw_box(ax2, 12, 2, 0, 8, 7, 3, [0.2 0.5 0.25], 'Reciclaje mecanico', 0.6, 7);
 text(ax2, 16, 5.5, 3.8, sprintf('%.0f kg/dia -> pellets', 17500), 'Color', [0.5 0.9 0.5], 'FontSize', 7, 'HorizontalAlignment', 'center');
 
 % Etapa 2b: linea de pirolisis de plastico (reactor separado, quimica distinta a sargazo)
@@ -91,11 +91,11 @@ text(ax2, 26, 6, 7.2, '(reactor separado, quimica distinta al de sargazo)', 'Col
 text(ax2, 26, 6, -1, sprintf('%.0f kg/dia -> %.0f kg/dia aceite', 17500, 11375), 'Color', [1 0.7 0.5], 'FontSize', 7, 'HorizontalAlignment', 'center');
 
 % Tratamiento de gases de escape (obligatorio para pirolisis de plastico, salvedad de emisiones)
-draw_box(ax2, 32, 3, 0, 4, 6, 4, [0.3 0.2 0.15], 'Tratamiento de gases');
+draw_box(ax2, 32, 3, 0, 4, 6, 4, [0.3 0.2 0.15], 'Tratamiento de gases', 0.6, 7);
 text(ax2, 34, 10, 0.5, 'requiere verificar clasificacion regulatoria en Mexico', 'Color', [0.9 0.5 0.4], 'FontSize', 6, 'HorizontalAlignment', 'center');
 
 % Fraccion no aprovechable (30% del total, ~15,000 kg/dia) a gestion de residuos externa
-draw_box(ax2, 1, 13, 0, 6, 5, 2, [0.25 0.25 0.28], 'Fraccion no plastica (30%)');
+draw_box(ax2, 1, 13, 0, 6, 5, 2, [0.25 0.25 0.28], 'Fraccion no plastica (30%)', 0.6, 7);
 text(ax2, 4, 15.5, 2.8, sprintf('%.0f kg/dia -> gestion externa', 15000), 'Color', [0.7 0.7 0.7], 'FontSize', 6, 'HorizontalAlignment', 'center');
 
 camlight(ax2, 'headlight'); lighting(ax2, 'gouraud');
@@ -109,15 +109,3 @@ fprintf('--- SUPUESTOS SIN VERIFICAR, NO CONFUNDIR CON DATOS MEDIDOS ---\n');
 fprintf('Division 50/50 mecanico/pirolisis: ilustrativa, sin caracterizacion real de composicion\n');
 fprintf('Rendimiento de aceite de pirolisis (65%%): cifra tipica de literatura, no medida en este proyecto\n');
 fprintf('Clasificacion regulatoria de pirolisis de plastico en Mexico: pendiente de verificar\n');
-
-function draw_box(ax, x, y, z, dx, dy, dz, color, label_text)
-    vertices = [x y z; x+dx y z; x+dx y+dy z; x y+dy z; ...
-                x y z+dz; x+dx y z+dz; x+dx y+dy z+dz; x y+dy z+dz];
-    faces = [1 2 6 5; 2 3 7 6; 3 4 8 7; 4 1 5 8; 1 2 3 4; 5 6 7 8];
-    patch('Parent', ax, 'Vertices', vertices, 'Faces', faces, ...
-          'FaceColor', color, 'EdgeColor', 'w', 'FaceAlpha', 0.7);
-    if ~isempty(label_text)
-        text(ax, x + dx/2, y + dy/2, z + dz + 0.6, label_text, ...
-             'Color', 'w', 'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'FontSize', 7);
-    end
-end
