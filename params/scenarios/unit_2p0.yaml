@@ -1,0 +1,6 @@
+name: unit_2p0
+F_t_d: 2.0
+dryer: heated
+dryer_dT: 15
+bed_loading_kgDM_m2: 4.0
+seed: 0

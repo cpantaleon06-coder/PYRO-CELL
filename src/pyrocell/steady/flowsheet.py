@@ -21,18 +21,31 @@ def to_moisture(s, wb):
     return out, vap
 
 
-def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s"):
-    r = {"streams": {}, "energy": {}, "checks": []}
+def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_route="B", yield_mode="registry"):
+    """plant_route "B": press, dry, extract (route lowT/highT), dry residue, pyrolyse residue, digest liquors.
+    "T" (tower): the dried bale goes straight to pyrolysis; only the press liquor is digested."""
+    if plant_route not in ("B", "T"):
+        raise ValueError(f"plant_route {plant_route!r}")
+    if plant_route == "T" and film_share > 0:
+        raise ValueError("route T has no alginate, so no film")
+    r = {"streams": {}, "energy": {}, "checks": [], "plant_route": plant_route}
     S = r["streams"]
     S["fresh"] = pr.fresh(F, v)
     S["cake"], S["press_liquor"], S["wash_effluent"], S["wash_in"] = pr.press(S["fresh"], v)
     S["bale"], S["vap_S"] = to_moisture(S["cake"], v["bale_moisture_wb"])
     B.check([S["cake"]], [S["bale"], S["vap_S"]], name="dryer S")
-    prods, xinfo = ex.extract(S["bale"], v, route=route)
-    for k, x in prods.items():
-        S[k] = x
-    S["residue_dry"], S["vap_R"] = to_moisture(S["residue"], v["bale_moisture_wb"])
-    pyro, pinfo = py.pyrolyse(S["residue_dry"], v, v["pyro_T_C"], v["pyro_tau_min"], a_unit)
+    if plant_route == "B":
+        prods, xinfo = ex.extract(S["bale"], v, route=route)
+        for k, x in prods.items():
+            S[k] = x
+        S["residue_dry"], S["vap_R"] = to_moisture(S["residue"], v["bale_moisture_wb"])
+        p_feed, kind = S["residue_dry"], "residue"
+    else:
+        xinfo = {"heat_MJ": 0.0, "dm_in": 0.0}
+        for k in ("alginate", "fucoidan", "liquor", "ethanol_loss", "vap_R"):
+            S[k] = B.zero()
+        p_feed, kind = S["bale"], "bale"
+    pyro, pinfo = py.pyrolyse(p_feed, v, v["pyro_T_C"], v["pyro_tau_min"], a_unit, yield_mode=yield_mode, feed_kind=kind)
     S.update({"biochar": pyro["char"], "biooil": pyro["oil"], "pyrogas": pyro["gas"], "vap_P": pyro["vapour"]})
     S["dig_feed"] = B.add(S["liquor"], S["press_liquor"])
     dig, dinfo = dg.digest(S["dig_feed"], v, v["bmp_lowT_liquors"], v["k_hydrolysis_salgado"], v["digestion_hrt_d"])
@@ -67,7 +80,7 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s"):
                      "out_digestate": S["digestate"]["H2O"] / 1000, "out_wash_effluent": S["wash_effluent"]["H2O"] / 1000}
     r["dm_t_d"] = dm(S["fresh"]) / 1000
     # whole plant closure: every input stream vs every terminal output stream
-    ins = [S["fresh"], S["wash_in"], *[x for x in _chem_inputs(S, v, xinfo)]]
+    ins = [S["fresh"], S["wash_in"], *(_chem_inputs(S, v, xinfo) if plant_route == "B" else [])]
     outs = [S[k] for k in ("wash_effluent", "vap_S", "vap_R", "vap_P", "alginate", "fucoidan", "biochar", "biooil",
                            "pyrogas", "biogas", "digestate", "ethanol_loss")]
     if film_share > 0:

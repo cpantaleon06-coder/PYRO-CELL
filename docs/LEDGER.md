@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 51, E 0, S 38, P 29 (total 118).
+Counts: V 53, E 0, S 43, P 32 (total 128).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -11,6 +11,9 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | arsenic_inorganic_fraction | {'type': 'uniform', 'low': 0.1, 'high': 0.9} | - | P | none |  |
 | press_kwh_per_t | {'type': 'uniform', 'low': 2, 'high': 20} | kWh/t fresh | P | none |  |
 | wash_water_m3_per_t | {'type': 'uniform', 'low': 0.5, 'high': 5} | m3/t fresh | P | none |  |
+| as_removal_in_plant | {'type': 'uniform', 'low': 0.0, 'high': 0.884} | share of total As | P | PARAMREG_20261213 | removal at plant liquid/solid ratio is not measured; Parameter Register v1 says charge the heat and wastewater of any hot wash |
+| hot_wash_water_m3_per_t | {'type': 'uniform', 'low': 2, 'high': 40} | m3/t fresh | P | none | 40 is the lab ratio scaled (arsenic report, E); low value needs a test with low liquid/solid ratio and liquor reuse |
+| hot_wash_heat_recovery | {'type': 'uniform', 'low': 0.0, 'high': 0.7} | - | P | none | heat exchanger on wash liquor; no quote |
 | albedo_wet_sargassum | {'type': 'uniform', 'low': 0.05, 'high': 0.25} | - | P | none |  |
 | X_critical_db | {'type': 'uniform', 'low': 1.0, 'high': 3.0} | kg/kg DM | P | none |  |
 | page_n | {'type': 'uniform', 'low': 0.8, 'high': 1.4} | - | P | none |  |
@@ -40,14 +43,19 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | site_lat | 20.85 | deg | S | user | user stated, Puerto Morelos area, NOT VERIFIED against a map |
 | site_lon | -86.88 | deg | S | user | user stated; 20.85N 86.88W is near Puerto Morelos coast, NOT VERIFIED |
 | operating_days | {'type': 'triangular', 'low': 300, 'mode': 330, 'high': 350} | d/yr | S | user |  |
-| fresh_moisture_wb | {'type': 'triangular', 'low': 0.78, 'mode': 0.8, 'high': 0.84} | kg/kg wet | S | VINCENT | CONFLICT. vendor range 78-84 %, basis not stated; lab confirmation not found RICA2026 cites ~70 % (Davis 2021) and measured 57.9 % after shade rest; morphotype tissue 56.6-72.9 % (RICA2026) |
+| fresh_moisture_wb | {'type': 'triangular', 'low': 0.77, 'mode': 0.8, 'high': 0.83} | kg/kg wet | S | PARAMREG_20261213; VINCENT | CONFLICT. Parameter Register v1: 80 % +/- 3 points. Vendor range 78-84 %, basis not stated; lab confirmation not found. 57.9 % shade-rested sample (RICA2026) excluded as a fresh-design value RICA2026 cites ~70 % (Davis 2021) and measured 57.9 % after shade rest; morphotype tissue 56.6-72.9 % (RICA2026) |
 | ash_db | {'type': 'uniform', 'low': 0.18, 'high': 0.375} | kg/kg DM | S | RICA2026; TNO2026; CHIKANI2022 | CONFLICT. RICA 17.9 % (control) and 21.9 % (wash-dry); CHIKANI 22.22 %; TNO 36.4 % / 37.5 % DW TNO reports 36-37.5 % ash with no sand; RICA ~18-22 %. Factor 2 spread kept as uniform prior. |
 | arsenic_total_db | {'type': 'triangular', 'low': 40, 'mode': 61.2, 'high': 90} | mg/kg DM | S | BINGI2026 | CONFLICT. BINGI cites 61.2 mg/kg total As (literature, Table 1). User value 74.2 mg/kg NOT VERIFIED. Cisneros-Ramos 89 mg/kg NOT VERIFIED. 74.2 (user) vs 61.2 (BINGI literature); inorganic fraction unknown, P |
+| cake_moisture_centrifuge_case | 0.6 | kg/kg wet | S | user | sensitivity case only (old app 'centrifuge' stage); no measured source; NOT VERIFIED |
 | press_fail_cake_moisture_wb | 0.87 | kg/kg wet | S | user | user recalls old vendor page with 13 % solids; NOT VERIFIED |
 | falling_rate_model | page | - | S | none | Le Loeuff and Lopez Callejas not opened; no thin-layer data in hand to choose by held-out error |
 | Ea_drying | {'type': 'triangular', 'low': 20, 'mode': 35.8, 'high': 50} | kJ/mol | S | user | user quotes Lopez Callejas 2024 = 35.8, source blocked (403), NOT VERIFIED |
 | bed_loading_kgDM_m2 | {'type': 'uniform', 'low': 1, 'high': 8} | kg DM/m2 | S | none |  |
 | old_drying_rate | 3 | kg water/m2/d | S | user | old model, NOT VERIFIED, replaced |
+| drying_rate_design | {'type': 'triangular', 'low': 3, 'mode': 3, 'high': 5} | kg water/m2/d | S | PARAMREG_20261213 | area sizing only: base 3 (conservative), 5 only as forced-air or heated sensitivity. The Penman-Monteith yard model stays the reference for hourly runs. Closes with a drying curve on real cake |
+| biochar_yield_bale | {'type': 'triangular', 'low': 0.41, 'mode': 0.52, 'high': 0.68} | kg char/kg dry feed | S | PARAMREG_20261213; CHEATHAM2026; MILLEDGE2015 | whole dried sargassum to node P (route T). Mode 52 % = Cheatham 600 C (51.91 %, not reopened); high 68 % ~ Milledge 400 C (67.6 %, not reopened); low 41 % has NO source found (0.407 in TNO is extraction residue, not char) |
+| biochar_yield_residue | {'type': 'uniform', 'low': 0.3, 'high': 0.55} | kg char/kg dry feed | S | ADR-001 | extraction residue to node P (routes B and C). 30 % = TGA of Puerto Morelos residue (not a batch yield); 55 % = assumption from 49-62 % on raw sargassum. Open: Register v1 central 52 % may apply here; not decided |
+| pyro_volatiles_energy_dry | {'type': 'triangular', 'low': 2.9, 'mode': 2.9, 'high': 7.02} | MJ/kg dry feed | S | PARAMREG_20261213; MILLEDGE2015 | syngas + biocrude energy available to the burner. Base 2.9 = Milledge 400 C as cited in the app (not reopened), conservative. 7.02 = by difference in an earlier simulation, source NOT FOUND in project files |
 | biochar_yield_450_pmc4391317 | {'type': 'uniform', 'low': 0.49, 'high': 0.62} | kg/kg | S | user | PMC4391317 blocked, NOT VERIFIED |
 | gas_energy_per_kg_residue | {'type': 'uniform', 'low': 0.5, 'high': 3.0} | MJ/kg | S | user | old model 1.02, NOT VERIFIED |
 | alginate_price_usd | {'type': 'triangular', 'low': 1.65, 'mode': 8.15, 'high': 13.35} | USD/kg | S | user | earlier work, NOT VERIFIED |
@@ -83,7 +91,9 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | ult_S_daf | 2.78 | wt% daf | V | FAROBIE2022 |  |
 | ult_O_daf | 46.24 | wt% daf | V | FAROBIE2022 |  |
 | bulk_density_dry | 136 | kg/m3 | V | LOPEZSOSA2020 | after sun drying to 20 % moisture |
-| cake_moisture_wb | {'type': 'triangular', 'low': 0.71, 'mode': 0.725, 'high': 0.74} | kg/kg wet | V | VINCENT | vendor trial, weak |
+| cake_moisture_wb | {'type': 'triangular', 'low': 0.71, 'mode': 0.72, 'high': 0.74} | kg/kg wet | V | VINCENT; PARAMREG_20261213 | vendor trial, weak; working value 72 % (Parameter Register v1). P for our biomass |
+| as_removal_hotwater_90C | 0.884 | share of total As | V | CISNEROS2024 | 90 C, 15 min: 62.2 -> 7.2 mg/kg DM (1 - 7.2/62.2). Lab scale |
+| as_removal_hotwater_citric | {'type': 'uniform', 'low': 0.971, 'high': 0.987} | share of total As | V | CISNEROS2024 | 90 C 15 min + citric acid 0.4 % 60 C 2 h: 89.0 -> 2.6 and 62.2 -> 0.8 mg/kg DM. Lab scale |
 | drying_validation_case | {'X0_pct': 57.9, 'X1_pct': 18.1, 'hours': 36, 'days': 3, 'T_C': [26, 38], 'RH_pct': [74, 82]} | mixed | V | RICA2026 | Table I and Table III Table III titled % dry weight but MS+ASH+VM+FC sums to 100 so values are as-received (wet basis). Loading, thickness and irradiance not reported. |
 | Y_alginate_lowT | 0.145 | kg/kg DM | V | TNO2026 | Table 3, 145 +/- 3 g/kg |
 | Y_crude_fucoidan_lowT | 0.043 | kg/kg DM | V | TNO2026 |  |

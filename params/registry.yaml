@@ -22,6 +22,10 @@ sources:
   CHAVEZ2020: {cite: "Chavez et al., Water 2020, 12:2908", url: "https://www.mdpi.com/2073-4441/12/10/2908", opened: true}
   NMAS2026: {cite: "N+ news, 1 May 2026", url: "https://www.nmas.com.mx/estados/temporada-de-sargazo-en-quintana-roo-en-2026-se-perfila-para-ser-una-de-las-mas-intensas/", opened: true, note: "news, weak source"}
   POWERDOCS: {cite: "NASA POWER hourly API docs", url: "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/", opened: true}
+  CISNEROS2024: {cite: "Cisneros-Ramos et al., Phycology 2024, 4(3):21, hot water and citric acid washing of Sargassum (Puerto Morelos)", doi: "10.3390/phycology4030021", opened: true, note: "read in the project arsenic report (arsenico/remocion-arsenico-sargazo-v0.md, 2026-12-13); lab scale, 20 g"}
+  MILLEDGE2015: {cite: "Milledge et al. 2015, Environ. Nat. Resour. Res. 5(1):28", doi: "10.5539/enrr.v5n1p28", opened: false, note: "values carried from the web app constants.ts; NOT reopened"}
+  CHEATHAM2026: {cite: "Cheatham et al. 2026, Processes 14:2403", doi: "10.3390/pr14152403", opened: false, note: "values carried from the web app constants.ts; NOT reopened"}
+  PARAMREG_20261213: {cite: "Parameter Register v1, decided by Carlo (COO) 2026-12-13", opened: true, note: "working values until lab data; see conciliacion/conciliacion-modelos-v0.md section 9"}
   FLORES2025: {cite: "Flores-Mendoza and Lopez-Arenas 2025, Processes 13:1916", opened: false, note: "values carried from user earlier work, NOT VERIFIED in this session"}
 
 not_opened:
@@ -40,8 +44,8 @@ params:
   - {name: operating_days, dist: {type: triangular, low: 300, mode: 330, high: 350}, unit: d/yr, tag: S, source: user}
   - {name: power_hourly_start_year, value: 2001, unit: yr, tag: V, source: POWERDOCS}
   # ---------------- feedstock ----------------
-  - {name: fresh_moisture_wb, dist: {type: triangular, low: 0.78, mode: 0.80, high: 0.84}, unit: kg/kg wet, tag: S, source: VINCENT,
-     how: "vendor range 78-84 %, basis not stated; lab confirmation not found",
+  - {name: fresh_moisture_wb, dist: {type: triangular, low: 0.77, mode: 0.80, high: 0.83}, unit: kg/kg wet, tag: S, source: "PARAMREG_20261213; VINCENT",
+     how: "Parameter Register v1: 80 % +/- 3 points. Vendor range 78-84 %, basis not stated; lab confirmation not found. 57.9 % shade-rested sample (RICA2026) excluded as a fresh-design value",
      conflict: "RICA2026 cites ~70 % (Davis 2021) and measured 57.9 % after shade rest; morphotype tissue 56.6-72.9 % (RICA2026)"}
   - {name: ash_db, dist: {type: uniform, low: 0.18, high: 0.375}, unit: kg/kg DM, tag: S, source: "RICA2026; TNO2026; CHIKANI2022",
      how: "RICA 17.9 % (control) and 21.9 % (wash-dry); CHIKANI 22.22 %; TNO 36.4 % / 37.5 % DW",
@@ -59,10 +63,16 @@ params:
   - {name: ult_O_daf, value: 46.24, unit: wt% daf, tag: V, source: FAROBIE2022}
   - {name: bulk_density_dry, value: 136, unit: kg/m3, tag: V, source: LOPEZSOSA2020, how: "after sun drying to 20 % moisture"}
   # ---------------- press (node A) ----------------
-  - {name: cake_moisture_wb, dist: {type: triangular, low: 0.71, mode: 0.725, high: 0.74}, unit: kg/kg wet, tag: V, source: VINCENT, how: "vendor trial, weak"}
+  - {name: cake_moisture_wb, dist: {type: triangular, low: 0.71, mode: 0.72, high: 0.74}, unit: kg/kg wet, tag: V, source: "VINCENT; PARAMREG_20261213", how: "vendor trial, weak; working value 72 % (Parameter Register v1). P for our biomass"}
+  - {name: cake_moisture_centrifuge_case, value: 0.60, unit: kg/kg wet, tag: S, source: user, how: "sensitivity case only (old app 'centrifuge' stage); no measured source; NOT VERIFIED"}
   - {name: press_fail_cake_moisture_wb, value: 0.87, unit: kg/kg wet, tag: S, source: user, how: "user recalls old vendor page with 13 % solids; NOT VERIFIED"}
   - {name: press_kwh_per_t, dist: {type: uniform, low: 2, high: 20}, unit: kWh/t fresh, tag: P, source: none}
   - {name: wash_water_m3_per_t, dist: {type: uniform, low: 0.5, high: 5}, unit: m3/t fresh, tag: P, source: none}
+  - {name: as_removal_hotwater_90C, value: 0.884, unit: share of total As, tag: V, source: CISNEROS2024, how: "90 C, 15 min: 62.2 -> 7.2 mg/kg DM (1 - 7.2/62.2). Lab scale"}
+  - {name: as_removal_hotwater_citric, dist: {type: uniform, low: 0.971, high: 0.987}, unit: share of total As, tag: V, source: CISNEROS2024, how: "90 C 15 min + citric acid 0.4 % 60 C 2 h: 89.0 -> 2.6 and 62.2 -> 0.8 mg/kg DM. Lab scale"}
+  - {name: as_removal_in_plant, dist: {type: uniform, low: 0.0, high: 0.884}, unit: share of total As, tag: P, source: PARAMREG_20261213, how: "removal at plant liquid/solid ratio is not measured; Parameter Register v1 says charge the heat and wastewater of any hot wash"}
+  - {name: hot_wash_water_m3_per_t, dist: {type: uniform, low: 2, high: 40}, unit: m3/t fresh, tag: P, source: none, how: "40 is the lab ratio scaled (arsenic report, E); low value needs a test with low liquid/solid ratio and liquor reuse"}
+  - {name: hot_wash_heat_recovery, dist: {type: uniform, low: 0.0, high: 0.7}, unit: "-", tag: P, source: none, how: "heat exchanger on wash liquor; no quote"}
   # ---------------- drying ----------------
   - {name: drying_validation_case, value: {X0_pct: 57.9, X1_pct: 18.1, hours: 36, days: 3, T_C: [26, 38], RH_pct: [74, 82]}, unit: mixed, tag: V, source: RICA2026,
      how: "Table I and Table III", note: "Table III titled % dry weight but MS+ASH+VM+FC sums to 100 so values are as-received (wet basis). Loading, thickness and irradiance not reported."}
@@ -76,6 +86,7 @@ params:
   - {name: D_eff_ref, dist: {type: lognormal, median: 1.0e-10, gsd: 5}, unit: m2/s, tag: P, source: none, how: "Le Loeuff diffusivities not accessible"}
   - {name: bed_loading_kgDM_m2, dist: {type: uniform, low: 1, high: 8}, unit: kg DM/m2, tag: S, source: none}
   - {name: old_drying_rate, value: 3, unit: kg water/m2/d, tag: S, source: user, how: "old model, NOT VERIFIED, replaced"}
+  - {name: drying_rate_design, dist: {type: triangular, low: 3, mode: 3, high: 5}, unit: kg water/m2/d, tag: S, source: PARAMREG_20261213, how: "area sizing only: base 3 (conservative), 5 only as forced-air or heated sensitivity. The Penman-Monteith yard model stays the reference for hourly runs. Closes with a drying curve on real cake"}
   # ---------------- extraction ----------------
   - {name: Y_alginate_lowT, value: 0.145, unit: kg/kg DM, tag: V, source: TNO2026, how: "Table 3, 145 +/- 3 g/kg"}
   - {name: Y_crude_fucoidan_lowT, value: 0.043, unit: kg/kg DM, tag: V, source: TNO2026}
@@ -103,6 +114,12 @@ params:
   - {name: char_C_daf_500, value: 52.58, unit: wt% daf, tag: V, source: FAROBIE2022}
   - {name: char_hhv, dist: {type: uniform, low: 23.12, high: 25.89}, unit: MJ/kg, tag: V, source: FAROBIE2022}
   - {name: char_BET, dist: {type: uniform, low: 4.28, high: 5.68}, unit: m2/g, tag: V, source: FAROBIE2022}
+  - {name: biochar_yield_bale, dist: {type: triangular, low: 0.41, mode: 0.52, high: 0.68}, unit: kg char/kg dry feed, tag: S, source: "PARAMREG_20261213; CHEATHAM2026; MILLEDGE2015",
+     how: "whole dried sargassum to node P (route T). Mode 52 % = Cheatham 600 C (51.91 %, not reopened); high 68 % ~ Milledge 400 C (67.6 %, not reopened); low 41 % has NO source found (0.407 in TNO is extraction residue, not char)"}
+  - {name: biochar_yield_residue, dist: {type: uniform, low: 0.30, high: 0.55}, unit: kg char/kg dry feed, tag: S, source: "ADR-001",
+     how: "extraction residue to node P (routes B and C). 30 % = TGA of Puerto Morelos residue (not a batch yield); 55 % = assumption from 49-62 % on raw sargassum. Open: Register v1 central 52 % may apply here; not decided"}
+  - {name: pyro_volatiles_energy_dry, dist: {type: triangular, low: 2.9, mode: 2.9, high: 7.02}, unit: MJ/kg dry feed, tag: S, source: "PARAMREG_20261213; MILLEDGE2015",
+     how: "syngas + biocrude energy available to the burner. Base 2.9 = Milledge 400 C as cited in the app (not reopened), conservative. 7.02 = by difference in an earlier simulation, source NOT FOUND in project files"}
   - {name: biochar_yield_450_pmc4391317, dist: {type: uniform, low: 0.49, high: 0.62}, unit: kg/kg, tag: S, source: user, how: "PMC4391317 blocked, NOT VERIFIED"}
   - {name: cp_dry_solid, dist: {type: uniform, low: 1.2, high: 2.0}, unit: kJ/kg/K, tag: P, source: none}
   - {name: dH_pyrolysis, dist: {type: uniform, low: -0.5, high: 1.5}, unit: MJ/kg, tag: P, source: none}

@@ -80,7 +80,7 @@ class Pyrolysis(_Node):
     _N_outs = 4
 
     def _run(self):
-        p, self.info = py.pyrolyse(_get(self.ins[0]), self.v, self.v["pyro_T_C"], self.v["pyro_tau_min"])
+        p, self.info = py.pyrolyse(_get(self.ins[0]), self.v, self.v["pyro_T_C"], self.v["pyro_tau_min"], yield_mode="registry")   # same default as flowsheet.run (route B)
         for o, k in zip(self.outs, ("char", "oil", "gas", "vapour")):
             _set(o, p[k])
 

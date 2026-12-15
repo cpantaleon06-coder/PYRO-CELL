@@ -70,15 +70,36 @@ def char_ult(T):
     return {k: float(np.interp(T, Ts, [CHAR_ULT[t][k] for t in Ts])) for k in "CHNSO"}
 
 
-def pyrolyse(feed, v, T=500.0, tau_min=60.0, a_unit="s", fuel_extra=None):
-    """Continuous reactor. feed: dry residue element stream (with its moisture).
+def pyrolyse(feed, v, T=500.0, tau_min=60.0, a_unit="s", fuel_extra=None, yield_mode="kinetic", feed_kind="residue"):
+    """Continuous reactor. feed: dry residue (route B) or dry bale (route T) element stream, with its moisture.
 
     Returns products (char, oil, gas, vapour water, flue placeholders) and heat balance dict (MJ).
-    Organic split from kinetics. Ash, Na, Cl stay in char (S). As: share as_volatilized(T) to gas.
+    yield_mode "kinetic": organic split from kinetics. "registry": total char (organic char + ash + Na + Cl
+    + As kept) = y * dry feed, y = biochar_yield_bale or biochar_yield_residue by feed_kind; the rest keeps
+    the kinetic liquid/gas split. Ash, Na, Cl stay in char (S). As: share as_volatilized(T) to gas.
     """
     s, l, g = auger(T, tau_min, v, a_unit)
     org_keys = "CHONS"
     org = sum(feed[k] for k in org_keys)
+    fvol = v["as_volatilized_fraction_600C"] * np.clip((T - 350) / 250, 0, 1)   # P: linear from 350 C (S form)
+    flags = []
+    if yield_mode == "registry":
+        y = v["biochar_yield_bale" if feed_kind == "bale" else "biochar_yield_residue"]
+        kept = feed["ASH"] + feed["Na"] + feed["Cl"] + feed["As"] * (1 - fvol)
+        target = y * (B.mass(feed) - feed["H2O"])
+        ult = char_ult(T)
+        s_max = min(feed[k] / (org * ult[k] / sum(ult.values())) for k in org_keys) if org > 0 else 0.0   # char cannot hold more of an element than the feed
+        s_new = (target - kept) / org if org > 0 else 0.0
+        if s_new < 0:
+            flags.append(f"registry char yield {y:.3f} below ash+salts share; organic char clipped to 0")
+        elif s_new > s_max:
+            flags.append(f"registry char yield {y:.3f} needs more of an element than the feed has; organic char clipped")
+        s_new = min(max(s_new, 0.0), s_max)
+        lg = l + g
+        l, g = ((1 - s_new) * l / lg, (1 - s_new) * g / lg) if lg > 0 else (1 - s_new, 0.0)
+        s = s_new
+    elif yield_mode != "kinetic":
+        raise ValueError(f"yield_mode {yield_mode!r}")
     char = B.organic(org * s, char_ult(T))
     gas = B.zero()
     m_gas = org * g
@@ -95,12 +116,10 @@ def pyrolyse(feed, v, T=500.0, tau_min=60.0, a_unit="s", fuel_extra=None):
             if oil[k] < 0:
                 gas[k] += oil[k]
                 oil[k] = 0.0
-        flag = "gas composition adjusted to keep oil elements non-negative"
-    else:
-        flag = ""
+        flags.append("gas composition adjusted to keep oil elements non-negative")
+    flag = "; ".join(flags)
     for k in ("ASH", "Na", "Cl"):
         char[k] = feed[k]
-    fvol = v["as_volatilized_fraction_600C"] * np.clip((T - 350) / 250, 0, 1)   # P: linear from 350 C (S form)
     gas["As"], char["As"] = feed["As"] * fvol, feed["As"] * (1 - fvol)
     vapour = B.zero(); vapour["H2O"] = feed["H2O"]
     B.check([feed], [char, oil, gas, vapour], name="pyrolysis")
@@ -117,5 +136,7 @@ def pyrolyse(feed, v, T=500.0, tau_min=60.0, a_unit="s", fuel_extra=None):
     eta_burner = 0.80              # S
     return ({"char": char, "oil": oil, "gas": gas, "vapour": vapour},
             {"duty_MJ": duty, "gas_MJ": gas_hhv, "oil_MJ": oil_hhv, "char_MJ": char_hhv,
-             "burner_eff": eta_burner, "yields_daf": (s, l, g), "flag": flag,
+             "burner_eff": eta_burner, "yields_daf": (s, l, g), "flag": flag, "yield_mode": yield_mode,
+             "char_yield_dry": B.mass(char) / dm if dm > 0 else 0.0,
+             "volatiles_MJ_registry": v.get("pyro_volatiles_energy_dry", np.nan) * dm,   # comparison only, not used in the balance
              "flue_heat_MJ": (gas_hhv + oil_hhv) * eta_burner - duty})

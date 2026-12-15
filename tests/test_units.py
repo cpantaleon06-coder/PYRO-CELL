@@ -64,3 +64,28 @@ def test_breakeven_regression(p, k, ref):
     else:
         # within 1 %, or within half a unit of the last reported digit (refs are given to 0.1 t/d)
         assert abs(b - ref) <= max(0.01 * ref, 0.05)
+
+
+@pytest.mark.parametrize("i", range(10))
+def test_route_T_closes_and_has_no_alginate(i):
+    names = uncertain_names()
+    u = qmc.LatinHypercube(d=len(names), seed=100 + i).random(1)[0]
+    r = fs.run(2.0 + 5 * i, values(dict(zip(names, u))), plant_route="T")   # whole-plant check raises on closure error
+    assert r["products_kg"]["alginate"] == 0.0 and r["products_kg"]["fucoidan"] == 0.0
+    assert r["info"]["extr"]["heat_MJ"] == 0.0
+
+
+@pytest.mark.parametrize("plant_route,key,stream", [("B", "biochar_yield_residue", "residue_dry"), ("T", "biochar_yield_bale", "bale")])
+def test_registry_yield_char_equals_y_times_dry_feed(plant_route, key, stream):
+    v = values()
+    r = fs.run(2.0, v, plant_route=plant_route, yield_mode="registry")
+    S = r["streams"]
+    dry_feed = B.mass(S[stream]) - S[stream]["H2O"]
+    assert B.mass(S["biochar"]) == pytest.approx(v[key] * dry_feed, rel=1e-6)
+
+
+def test_registry_yield_below_ash_is_clipped_and_flagged():
+    v = values() | {"biochar_yield_residue": 0.01}
+    r = fs.run(2.0, v, yield_mode="registry")
+    assert "clipped" in r["info"]["pyro"]["flag"]
+    assert r["info"]["pyro"]["yields_daf"][0] == 0.0

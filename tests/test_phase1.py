@@ -81,7 +81,7 @@ def test_supply_nonnegative_and_seasonal():
 def test_triangular_sampler_bounds():
     p = params()["fresh_moisture_wb"]
     v = [sample(p, u) for u in np.linspace(0.001, 0.999, 50)]
-    assert min(v) >= 0.78 and max(v) <= 0.84
+    assert min(v) >= p["dist"]["low"] and max(v) <= p["dist"]["high"]
 
 
 def test_fao56_et0_zero_at_night_no_wind():
