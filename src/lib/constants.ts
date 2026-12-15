@@ -6,50 +6,15 @@
 
 import type { Lang } from "./lang";
 import REGISTRY from "../data/params.generated.json";
+import RESULTS from "../data/results.generated.json";
 import {
   MONTHLY_REFERENCE_DETECTION,
   WET_TONNES_PER_KM2_DETECTED,
   type MonthlyDetection,
 } from "../data/sargassumReference";
 
-export const ENERGY_CONSTANTS = {
-  // Milledge et al. 2015, DOI 10.5539/enrr.v5n1p28 (medido a 400°C)
-  pyrolysisHeatPerKgDry400C: 0.5, // MJ/kg, desde 20°C frío, SIN precalentar (cifra original del paper)
-  syngasBiocrudeYield: 2.9, // MJ/kg, energía de syngas+biocrudo (medida a 400°C)
-  evaporationEnergyPerKgWater: 2.6, // MJ/kg, teórico, antes de aplicar eficiencia
-
-  // Registro del modelo (press_kwh_per_t, etiqueta P: pendiente de cotización), por t de alga fresca
-  pressKWhPerTonneFresh: REGISTRY.params.press_kwh_per_t.base,
-
-  // Wikipedia "Human power", ergonomía laboral
-  humanSustainedPowerW: [75, 150] as const,
-
-  // Decisión propia adoptada: el invernadero pasivo no captura el 100% de la
-  // energía teórica de evaporación (pérdidas de transmisión, re-irradiación, convección)
-  greenhouseEfficiency: 0.5,
-
-  // Constantes físicas estándar (no requieren cita académica)
-  waterSpecificHeatKJPerKgK: 4.186,
-  waterLatentHeatKJPerKg: 2257,
-  boilingTempC: 100,
-
-  // Milledge et al. 2015 (mismos valores usados para pyrolysisHeatPerKgDry400C)
-  sargassumSpecificHeatKJPerKgK: 1.3,
-  ambientTempC: 20, // Tamb del cálculo original de Milledge (sargazo frío)
-
-  // Diseño propio del proyecto
-  preheatedTempC: 40, // temperatura real de entrada al reactor (precalentado en Etapa 2)
-  reactorDesignTempC: 500, // punto de diseño dentro del rango 400-600°C
-} as const;
-
-export const HHV_DERIVED = {
-  // Derivados, no citados directamente: despejados de Milledge et al. 2015 a 400°C
-  // (MJ por kg de sargazo original) / (rendimiento másico) = MJ por kg de producto
-  biocharHHVMJPerKg: 15.68, // = 10.6 / 0.676
-  biooilHHVMJPerKg: 23.0, // = 2.6 / 0.113
-  syngasHHVMJPerKg: 1.82, // = 0.3 / 0.165
-} as const;
-
+// Referencia externa, no resultado de esta planta: cifras del estudio de Cheatham et al. 2026
+// (otra planta, otra escala). La UI las muestra rotuladas como tales.
 export const ECONOMIC_CONSTANTS = {
   // Cheatham et al. 2026, DOI 10.3390/pr14152403
   capitalCostUSD: 250_015,
@@ -114,12 +79,11 @@ export const PLANT_REFERENCE_TAGS: Record<keyof typeof PLANT_REFERENCE, SourceTa
 // anterior (16,537.5 kg en 82.7 m³ = 200 kg/m³). Supuesto heredado, no citado.
 const BUFFER_BULK_DENSITY_KG_M3 = 200;
 const BUFFER_TARGET_DAYS = 49;
-// Colchón = días de escasez × salida diaria de la etapa 2 a caudal nominal:
-//   kg/día acondicionado = fresco × (1 − H_fresca) / (1 − H_paca)
-//   400 m² (2,000 kg/día): 2000 × 0.20 / 0.85 = 470.59 kg/día → × 49 = 23,058.8 kg → / 200 = 115.3 m³
-export const bufferTargetKgFor = (freshKgPerDay: number) =>
-  (BUFFER_TARGET_DAYS * freshKgPerDay * (1 - PLANT_REFERENCE.initialMoisturePct)) /
-  (1 - PLANT_REFERENCE.targetMoisturePctStage2);
+// Colchón = días de escasez × pacas que salen del secado S a caudal nominal. Las pacas por kg
+// fresco salen del modelo (las mismas en las dos rutas y en los dos extremos de rendimiento):
+//   400 m² (2,000 kg/día): 459.6 kg/día de paca → × 49 = 22,518 kg → / 200 = 112.6 m³
+const BALE_PER_KG_FRESH = RESULTS.cases.M400_B.runs.low.bale_kg / (RESULTS.cases.M400_B.fresh_t_d * 1000);
+export const bufferTargetKgFor = (freshKgPerDay: number) => BUFFER_TARGET_DAYS * freshKgPerDay * BALE_PER_KG_FRESH;
 const BUFFER_TARGET_KG = bufferTargetKgFor(PLANT_REFERENCE.freshSargassumKgPerDay);
 
 export const SEASONALITY_CONSTANTS = {
@@ -136,257 +100,8 @@ export const SEASONALITY_CONSTANTS = {
 /** Decimales para mostrar un porcentaje (0-100): 0 si es entero (15 %), 1 si no (72.5 %). */
 export const pctDigits = (pct: number) => (Math.round(pct * 10) % 10 === 0 ? 0 : 1);
 
-// ---------- Balance de masa ----------
-
-export interface MassBalance {
-  materiaSecaKg: number;
-  salidaEtapa1Kg: number;
-  stage1WaterRemovedKg: number;
-  salidaEtapa2Kg: number;
-  stage2WaterRemovedKg: number;
-}
-
-/** mwater = mdry × (Hi/(1-Hi) - Hf/(1-Hf)), forma general del balance de materia */
-export function computeMassBalance(
-  freshSargassumKg: number,
-  initialMoisturePct: number, // 0-1, PLANT_REFERENCE.initialMoisturePct
-  targetMoisturePctStage1: number, // salida de la prensa
-  targetMoisturePctStage2: number // paca
-): MassBalance {
-  const materiaSecaKg = freshSargassumKg * (1 - initialMoisturePct);
-  const salidaEtapa1Kg = materiaSecaKg / (1 - targetMoisturePctStage1);
-  const stage1WaterRemovedKg = freshSargassumKg - salidaEtapa1Kg;
-  const salidaEtapa2Kg = materiaSecaKg / (1 - targetMoisturePctStage2);
-  const stage2WaterRemovedKg = salidaEtapa1Kg - salidaEtapa2Kg;
-  return { materiaSecaKg, salidaEtapa1Kg, stage1WaterRemovedKg, salidaEtapa2Kg, stage2WaterRemovedKg };
-}
-
-// ---------- Balance de energía ----------
-
-export interface EnergyBalance {
-  stage1EnergyRequiredMJ: number;
-  stage2EnergyTheoreticalMJ: number;
-  stage2EnergyRequiredMJ: number; // con greenhouseEfficiency aplicada
-  greenhousePassiveKWh: number;
-  stage2DeficitKWh: number;
-  thermalCollectorAreaM2: number;
-  pyrolysisHeatRequiredMJPerKg: number;
-  pyrolysisEnergySurplusMJPerKg: number;
-  pyrolysisEnergySurplusTotalMJ: number;
-  netBalanceStatus: "surplus" | "deficit";
-}
-
-/** Calor de pirólisis como función de temperatura, no constante fija.
- *  Conecta el módulo energético con reactionTempC del módulo económico. */
-export function pyrolysisHeatAtDesignTemp(
-  reactorTempC: number = ENERGY_CONSTANTS.reactorDesignTempC,
-  startTempC: number = ENERGY_CONSTANTS.preheatedTempC
-): number {
-  return (ENERGY_CONSTANTS.sargassumSpecificHeatKJPerKgK * (reactorTempC - startTempC)) / 1000; // MJ/kg
-}
-
-/** Rendimiento de biochar (kg/kg seco) interpolado por tramos lineales sobre un solo estudio,
- *  Cheatham et al. 2026 (DOI 10.3390/pr14152403), 30 min: 400°C 68.39%, 600°C 64.45%, 800°C 51.91%
- *  (V, los tres puntos). La interpolación entre puntos es propia (E). Fuera de 400-800°C se fija al extremo. */
-const CHEATHAM_BIOCHAR_YIELD: ReadonlyArray<readonly [number, number]> = [
-  [400, 0.6839],
-  [600, 0.6445],
-  [800, 0.5191],
-];
-
-export function biocharYieldInterpolated(reactorTempC: number): number {
-  const pts = CHEATHAM_BIOCHAR_YIELD;
-  const T = Math.min(Math.max(reactorTempC, pts[0][0]), pts[pts.length - 1][0]);
-  for (let i = 1; i < pts.length; i++) {
-    const [T0, Y0] = pts[i - 1];
-    const [T1, Y1] = pts[i];
-    if (T <= T1) return Y0 + ((Y1 - Y0) * (T - T0)) / (T1 - T0);
-  }
-  return pts[pts.length - 1][1];
-}
-
-const GREENHOUSE_AREA_M2 = 35;
-const SOLAR_IRRADIANCE_KWH_M2_DAY = 5.5; // Quintana Roo, franja costera
-const THERMAL_COLLECTOR_UTILIZATION = 0.6;
-
-export function computeEnergyBalance(
-  mass: MassBalance,
-  reactorTempC: number,
-  basis: PyrolysisBasis = "milledge"
-): EnergyBalance {
-  // Prensa: energía por tonelada de alga fresca que entra (fresca = torta + agua exprimida), kWh → MJ
-  const freshTonnes = (mass.salidaEtapa1Kg + mass.stage1WaterRemovedKg) / 1000;
-  const stage1EnergyRequiredMJ = freshTonnes * ENERGY_CONSTANTS.pressKWhPerTonneFresh * 3.6;
-
-  const stage2EnergyTheoreticalMJ = mass.stage2WaterRemovedKg * ENERGY_CONSTANTS.evaporationEnergyPerKgWater;
-  const stage2EnergyRequiredMJ = stage2EnergyTheoreticalMJ / ENERGY_CONSTANTS.greenhouseEfficiency;
-
-  const greenhousePassiveKWh = GREENHOUSE_AREA_M2 * SOLAR_IRRADIANCE_KWH_M2_DAY;
-  const stage2RequiredKWh = stage2EnergyRequiredMJ / 3.6;
-  const stage2DeficitKWh = Math.max(0, stage2RequiredKWh - greenhousePassiveKWh);
-  const thermalCollectorAreaM2 = stage2DeficitKWh / (SOLAR_IRRADIANCE_KWH_M2_DAY * THERMAL_COLLECTOR_UTILIZATION);
-
-  const pyrolysisHeatRequiredMJPerKg = pyrolysisHeatForBasis(basis, reactorTempC);
-  const pyrolysisEnergySurplusMJPerKg = pyrolysisGasForBasis(basis) - pyrolysisHeatRequiredMJPerKg;
-  const pyrolysisEnergySurplusTotalMJ = pyrolysisEnergySurplusMJPerKg * mass.materiaSecaKg;
-
-  return {
-    stage1EnergyRequiredMJ,
-    stage2EnergyTheoreticalMJ,
-    stage2EnergyRequiredMJ,
-    greenhousePassiveKWh,
-    stage2DeficitKWh,
-    thermalCollectorAreaM2,
-    pyrolysisHeatRequiredMJPerKg,
-    pyrolysisEnergySurplusMJPerKg,
-    pyrolysisEnergySurplusTotalMJ,
-    netBalanceStatus: pyrolysisEnergySurplusMJPerKg >= 0 ? "surplus" : "deficit",
-  };
-}
-
-// ---------- Bases de cálculo de pirólisis (Plan Maestro v1.0 §4.2) ----------
-// El simulador y el ADR-001 rev. 2 usan cifras distintas para el calor de pirólisis y la
-// energía del gas. El Plan Maestro pide no elegir una en silencio: se conservan las dos
-// como escenarios con nombre, y la UI muestra cuál está activa.
-
-export type Tag = "V" | "E" | "S" | "P";
-export type PyrolysisBasis = "milledge" | "adr";
-
-export const PYROLYSIS_BASES = {
-  milledge: {
-    // Calor sensible del sólido (pyrolysisHeatAtDesignTemp) y syngas+biocrudo medidos
-    // a 400 °C por Milledge et al. 2015. Es la base histórica del simulador.
-    gasMJPerKgDry: ENERGY_CONSTANTS.syngasBiocrudeYield,
-    gasTag: "V" as Tag,
-    heatTag: "E" as Tag,
-  },
-  adr: {
-    // ADR-001 rev. 2 / hallazgos dic-2026: 1.44 MJ/kg MS de residuo (S) y gas de
-    // pirólisis 1.02 MJ/kg (S, LEDGER: "old model 1.02, NOT VERIFIED"). Aquí se aplican a
-    // la materia seca total, porque este simulador no tiene etapa de extracción (S).
-    heatMJPerKgDry: 1.44,
-    gasMJPerKgDry: 1.02,
-    gasTag: "S" as Tag,
-    heatTag: "S" as Tag,
-  },
-} as const;
-
-/** Calor que pide la pirólisis por kg de materia seca, según la base elegida. */
-export function pyrolysisHeatForBasis(basis: PyrolysisBasis, reactorTempC: number): number {
-  return basis === "adr" ? PYROLYSIS_BASES.adr.heatMJPerKgDry : pyrolysisHeatAtDesignTemp(reactorTempC);
-}
-
-/** Energía que entrega el gas (y bio-aceite, en Milledge) por kg de materia seca. */
-export function pyrolysisGasForBasis(basis: PyrolysisBasis): number {
-  return PYROLYSIS_BASES[basis].gasMJPerKgDry;
-}
-
-// ---------- Vapor: caldera + turbina de contrapresión (cogeneración) ----------
-// La planta quema combustibles que salen del mismo sargazo (excedente de gas de
-// pirólisis y, si se elige, una parte del sargazo seco), produce vapor y lo pasa por una
-// turbina de contrapresión. El vapor de escape (~148 °C) sigue útil y calienta el secado
-// de la Etapa 2. Ninguna cifra de esta sección está medida en sargazo.
-
-export const STEAM_CONSTANTS = {
-  // EPA, Catalog of CHP Technologies, Sección 4 (Steam Turbines), tabla 4-2, Sistema 1:
-  // turbina de contrapresión de 500 kW, 500 psig / 550 °F a 50 psig / 298 °F.
-  boilerEfficiencyHHV: 0.8, // V (supuesto fijo de la tabla; rango general 70-85 %)
-  electricEfficiencyHHV: 0.0627, // V, electricidad neta / combustible
-  usefulHeatPerFuel: 0.733, // V, calor útil al proceso / combustible
-  exhaustSteamTempC: 148, // V, 298 °F
-  // DOE, CHP Technology Fact Sheet: Steam Turbines: "less than 100 kW" es el extremo
-  // inferior del mercado. Por debajo, la cifra de eficiencia deja de ser representativa.
-  smallestCommercialTurbineKW: 100,
-  // LEDGER.md hhv_feed: triangular 13.5 / 14.4 / 14.8 MJ/kg (RICA 2026, Farobie 2022,
-  // López-Sosa 2020). Ninguna fuente dice si es base seca: se toma por kg seco (S).
-  sargassumHHVMJPerKgDry: 14.4,
-  // Calor latente del agua a 25 °C: el agua que trae la paca se evapora en el hogar.
-  waterLatentHeat25CMJPerKg: 2.442,
-} as const;
-
-export interface SteamOptions {
-  basis: PyrolysisBasis;
-  reactorTempC: number;
-  /** Fracción (0-1) del sargazo seco de la Etapa 2 que va a la caldera en vez de al reactor. */
-  burnFraction: number;
-  /** Humedad de la paca que se quema (base húmeda, 0-1). */
-  fuelMoisturePct: number;
-  /** Calor que pide el secado de la Etapa 2 en el día (MJ). */
-  dryingHeatDemandMJ: number;
-}
-
-export interface SteamResult {
-  pyroFeedDryKg: number; // materia seca que sí va a pirólisis
-  burnedDryKg: number; // materia seca quemada en la caldera
-  pyroHeatDemandMJ: number;
-  pyroGasMJ: number;
-  pyroGasSurplusMJ: number; // gas que sobra después de calentar el reactor
-  directFuelMJ: number; // energía neta del sargazo quemado (descontada su agua)
-  boilerFuelMJ: number; // todo lo que entra a la caldera, ya cubierto el déficit del reactor
-  uncoveredPyroDeficitMJ: number; // calor del reactor que ni el gas ni la caldera cubren
-  steamMJ: number;
-  electricityKWh: number; // por día
-  averageElectricKW: number;
-  usefulHeatMJ: number; // vapor de escape disponible para el secado
-  dryingHeatCoverage: number; // 0-1+, calor de escape / demanda del secado
-  biocharLostKg: number; // biochar que deja de salir por quemar sargazo
-  belowCommercialScale: boolean;
-}
-
-/** Balance de cogeneración por día. Todo en MJ/día salvo que diga otra cosa. */
-export function computeSteamPower(mass: MassBalance, opts: SteamOptions): SteamResult {
-  const f = Math.max(0, Math.min(1, opts.burnFraction));
-  const burnedDryKg = mass.materiaSecaKg * f;
-  const pyroFeedDryKg = mass.materiaSecaKg - burnedDryKg;
-
-  const pyroHeatDemandMJ = pyroFeedDryKg * pyrolysisHeatForBasis(opts.basis, opts.reactorTempC);
-  const pyroGasMJ = pyroFeedDryKg * pyrolysisGasForBasis(opts.basis);
-  const pyroGasSurplusMJ = Math.max(0, pyroGasMJ - pyroHeatDemandMJ);
-  const pyroGasDeficitMJ = Math.max(0, pyroHeatDemandMJ - pyroGasMJ);
-
-  const h = Math.max(0, Math.min(0.99, opts.fuelMoisturePct));
-  const waterPerKgDry = h / (1 - h);
-  const directFuelMJ =
-    burnedDryKg * (STEAM_CONSTANTS.sargassumHHVMJPerKgDry - waterPerKgDry * STEAM_CONSTANTS.waterLatentHeat25CMJPerKg);
-
-  // El reactor tiene prioridad: si el gas no le alcanza, el sargazo quemado lo cubre primero.
-  const available = pyroGasSurplusMJ + Math.max(0, directFuelMJ);
-  const boilerFuelMJ = Math.max(0, available - pyroGasDeficitMJ);
-  const uncoveredPyroDeficitMJ = Math.max(0, pyroGasDeficitMJ - available);
-
-  const steamMJ = boilerFuelMJ * STEAM_CONSTANTS.boilerEfficiencyHHV;
-  const electricityKWh = (boilerFuelMJ * STEAM_CONSTANTS.electricEfficiencyHHV) / 3.6;
-  const averageElectricKW = electricityKWh / 24;
-  const usefulHeatMJ = boilerFuelMJ * STEAM_CONSTANTS.usefulHeatPerFuel;
-  const dryingHeatCoverage =
-    opts.dryingHeatDemandMJ > 0 ? usefulHeatMJ / opts.dryingHeatDemandMJ : 1;
-
-  return {
-    pyroFeedDryKg,
-    burnedDryKg,
-    pyroHeatDemandMJ,
-    pyroGasMJ,
-    pyroGasSurplusMJ,
-    directFuelMJ,
-    boilerFuelMJ,
-    uncoveredPyroDeficitMJ,
-    steamMJ,
-    electricityKWh,
-    averageElectricKW,
-    usefulHeatMJ,
-    dryingHeatCoverage,
-    biocharLostKg: burnedDryKg * biocharYieldInterpolated(opts.reactorTempC),
-    belowCommercialScale: averageElectricKW < STEAM_CONSTANTS.smallestCommercialTurbineKW,
-  };
-}
-
-/** Identificador del escenario que se muestra en la UI (Plan Maestro §4.4: "el dashboard
- *  siempre muestra qué escenario/modelo está consultando"). */
-export const SIMULATOR_MODEL_VERSION = "sim-v1.1";
-export function scenarioId(basis: PyrolysisBasis, burnFraction: number, reactorTempC: number): string {
-  const b = basis === "adr" ? "ADR" : "MIL";
-  return `${SIMULATOR_MODEL_VERSION}/${b}/T${Math.round(reactorTempC)}/Q${Math.round(burnFraction * 100)}`;
-}
+// La física de planta (balance de masa, secado, pirólisis, energía, vapor) ya no vive aquí: la app
+// lee los resultados del modelo Python (src/lib/results.ts, results.generated.json).
 
 // ---------- Módulo económico ----------
 

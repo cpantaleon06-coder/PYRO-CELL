@@ -2,32 +2,25 @@ import { useEffect, useRef, type ReactNode } from "react";
 import { useI18n } from "../i18n/context";
 import { fill } from "../i18n/format";
 import {
-  biocharYieldInterpolated,
-  computeMassBalance,
-  ENERGY_CONSTANTS,
+  DEFAULT_LINE_OPTION,
   PLANT_REFERENCE,
   PLANT_REFERENCE_TAGS,
   pctDigits,
-  pyrolysisHeatAtDesignTemp,
   RIVER_PLASTIC_KG_PER_DAY,
   RIVER_PYRO_OIL_KG_PER_DAY,
   RIVER_STREAM,
 } from "../lib/constants";
+import { DEFAULT_ROUTE, fmtRange, modelCase, range } from "../lib/results";
 import { LangSwitch } from "./LangSwitch";
 
 // Las cifras del hero y de las corrientes se derivan del mismo módulo de constantes que
 // usa el dashboard, para que no puedan quedar desfasadas si cambia un valor de diseño.
 // Se guardan como número y se formatean al pintar, según el idioma elegido.
-const MASS = computeMassBalance(
-  PLANT_REFERENCE.freshSargassumKgPerDay,
-  PLANT_REFERENCE.initialMoisturePct,
-  PLANT_REFERENCE.targetMoisturePctStage1,
-  PLANT_REFERENCE.targetMoisturePctStage2
-);
-const DESIGN_T = ENERGY_CONSTANTS.reactorDesignTempC;
+// Cifras de portada: modelo Python, opción por defecto de la línea (400 m²), ruta B (base).
 const FRESH_KG = PLANT_REFERENCE.freshSargassumKgPerDay;
-const BIOCHAR_KG = biocharYieldInterpolated(DESIGN_T) * MASS.materiaSecaKg;
-const SURPLUS_MJ = ENERGY_CONSTANTS.syngasBiocrudeYield - pyrolysisHeatAtDesignTemp(DESIGN_T);
+const BASE_CASE = modelCase(DEFAULT_LINE_OPTION, DEFAULT_ROUTE);
+const BIOCHAR_KG = range(BASE_CASE, (r) => r.biochar_kg);
+const SELF_PCT = range(BASE_CASE, (r) => r.self_sufficiency * 100, undefined, true);
 
 /** Landing de contexto: qué es PYRO-CELL, el problema, la misión y por dónde empezamos.
  *  Va antes del dashboard y del plano 3D para darles marco.
@@ -215,8 +208,8 @@ function Hero({ onEnter }: { onEnter: () => void }) {
 
         <div className="lp-rise grid grid-cols-2 md:grid-cols-4 gap-8" style={{ animationDelay: "0.4s" }}>
           <Metric value={`${n(FRESH_KG)} kg`} label={h.metrics[0]} />
-          <Metric value={`${n(BIOCHAR_KG)} kg`} label={h.metrics[1]} />
-          <Metric value={`+${n(SURPLUS_MJ, 2)} MJ/kg`} label={h.metrics[2]} />
+          <Metric value={`${fmtRange(BIOCHAR_KG, n)} kg`} label={h.metrics[1]} />
+          <Metric value={`${fmtRange(SELF_PCT, n)} %`} label={h.metrics[2]} />
           <Metric value="2023–2025" label={h.metrics[3]} />
         </div>
       </div>
@@ -374,11 +367,11 @@ function Pipeline() {
  *  especificación real de supuesto ilustrativo, y se muestra en la UI. Los valores salen
  *  de constants.ts; el texto de cada corriente, del diccionario del idioma activo. */
 type FigureKind = "verified" | "realSpec" | "supported" | "assumption";
-const STREAM_FIGURES: { value: number; kind: FigureKind }[][] = [
+const STREAM_FIGURES: { value: number | [number, number]; kind: FigureKind }[][] = [
   [
-    // Caudal = opción de la línea (400 m² por defecto) y biochar = interpolación propia: ninguno es verificado
+    // Caudal = opción de la línea (400 m² por defecto) y biochar = rango del modelo: ninguno es verificado
     { value: FRESH_KG, kind: "assumption" },
-    { value: BIOCHAR_KG, kind: "assumption" },
+    { value: [BIOCHAR_KG.lo, BIOCHAR_KG.hi], kind: "assumption" },
   ],
   [
     { value: RIVER_STREAM.interceptorKgPerDay, kind: "realSpec" },
@@ -433,7 +426,7 @@ function Platform() {
                         <dt className="text-sm text-carbon/60">{st.figLabels[j]}</dt>
                         <dd className="text-right">
                           <span className="font-display font-semibold whitespace-nowrap">
-                            {n(fig.value)} {pf.perDay}
+                            {Array.isArray(fig.value) ? fmtRange({ lo: fig.value[0], hi: fig.value[1] }, n) : n(fig.value)} {pf.perDay}
                           </span>
                           <span className="block text-xs text-carbon/70 uppercase tracking-[0.1em]">
                             {pf.kinds[fig.kind]}
