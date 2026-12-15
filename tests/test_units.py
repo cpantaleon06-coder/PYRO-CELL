@@ -122,3 +122,11 @@ def test_line_options_differ_only_in_size():
     size = {"label", "building_m2", "modules", "carts", "nominal", "nominal_t_d"}
     assert set(o["M200"]) | set(o["M400"]) <= size
     assert line.load()["machinery_t_d"]["value"] == 2.0   # one machine set for the whole line
+
+
+@pytest.mark.parametrize("option", ["M200", "M400"])
+def test_line_cart_split_matches_cad(option):
+    """The S/R split the model picks for route B is the one drawn in the CAD layout (line file)."""
+    _, nS, nR = line.drying_capacity(option, values(), 3.0, "B")
+    c = line.load()["options"][option]["carts"]
+    assert (nS, nR) == (c["S"], c["R"])
