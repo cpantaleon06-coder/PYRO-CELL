@@ -238,7 +238,7 @@ export const es = {
       loss: "Pérdida vs temporada alta",
       revenue: "Ingreso a {0}/t",
       note:
-        "Curva interpolada por el proyecto entre los 3 escenarios que reportó Cheatham et al. 2026, no es la fórmula original del estudio. El rendimiento de biochar es una {0} entre Milledge (67.6% a 400 °C) y Cheatham (51.91% a 600 °C), no un dato medido a temperaturas intermedias; el precio de equilibrio, en cambio, solo depende del costo de adquisición (la temperatura no entra en esa fórmula del estudio).",
+        "Curva interpolada por el proyecto entre los 3 escenarios que reportó Cheatham et al. 2026, no es la fórmula original del estudio. El rendimiento de biochar es una {0} entre los 3 puntos de Cheatham et al. 2026 (68.39% a 400 °C, 64.45% a 600 °C, 51.91% a 800 °C), no un dato medido a temperaturas intermedias; el precio de equilibrio, en cambio, solo depende del costo de adquisición (la temperatura no entra en esa fórmula del estudio).",
       noteHl: "interpolación propia",
     },
     monitor: {
@@ -526,7 +526,7 @@ export const en: Dict = {
       loss: "Loss vs high season",
       revenue: "Revenue at {0}/t",
       note:
-        "Curve interpolated by the project between the 3 scenarios reported by Cheatham et al. 2026; it is not the study's original formula. Biochar yield is an {0} between Milledge (67.6% at 400 °C) and Cheatham (51.91% at 600 °C), not a value measured at intermediate temperatures; the breakeven price, by contrast, depends only on acquisition cost (temperature does not enter that formula).",
+        "Curve interpolated by the project between the 3 scenarios reported by Cheatham et al. 2026; it is not the study's original formula. Biochar yield is an {0} between the 3 points of Cheatham et al. 2026 (68.39% at 400 °C, 64.45% at 600 °C, 51.91% at 800 °C), not a value measured at intermediate temperatures; the breakeven price, by contrast, depends only on acquisition cost (temperature does not enter that formula).",
       noteHl: "own interpolation",
     },
     monitor: {
@@ -812,7 +812,7 @@ export const fr: Dict = {
       loss: "Perte vs haute saison",
       revenue: "Recette à {0}/t",
       note:
-        "Courbe interpolée par le projet entre les 3 scénarios publiés par Cheatham et al. 2026 ; ce n'est pas la formule originale de l'étude. Le rendement en biochar est une {0} entre Milledge (67,6 % à 400 °C) et Cheatham (51,91 % à 600 °C), et non une valeur mesurée aux températures intermédiaires ; le prix d'équilibre, lui, ne dépend que du coût d'acquisition (la température n'entre pas dans cette formule).",
+        "Courbe interpolée par le projet entre les 3 scénarios publiés par Cheatham et al. 2026 ; ce n'est pas la formule originale de l'étude. Le rendement en biochar est une {0} entre les 3 points de Cheatham et al. 2026 (68,39 % à 400 °C, 64,45 % à 600 °C, 51,91 % à 800 °C), et non une valeur mesurée aux températures intermédiaires ; le prix d'équilibre, lui, ne dépend que du coût d'acquisition (la température n'entre pas dans cette formule).",
       noteHl: "interpolation propre",
     },
     monitor: {
@@ -1098,7 +1098,7 @@ export const pt: Dict = {
       loss: "Perda vs alta temporada",
       revenue: "Receita a {0}/t",
       note:
-        "Curva interpolada pelo projeto entre os 3 cenários relatados por Cheatham et al. 2026; não é a fórmula original do estudo. O rendimento de biochar é uma {0} entre Milledge (67,6% a 400 °C) e Cheatham (51,91% a 600 °C), não um valor medido em temperaturas intermediárias; o preço de equilíbrio, por sua vez, depende apenas do custo de aquisição (a temperatura não entra nessa fórmula).",
+        "Curva interpolada pelo projeto entre os 3 cenários relatados por Cheatham et al. 2026; não é a fórmula original do estudo. O rendimento de biochar é uma {0} entre os 3 pontos de Cheatham et al. 2026 (68,39% a 400 °C, 64,45% a 600 °C, 51,91% a 800 °C), não um valor medido em temperaturas intermediárias; o preço de equilíbrio, por sua vez, depende apenas do custo de aquisição (a temperatura não entra nessa fórmula).",
       noteHl: "interpolação própria",
     },
     monitor: {

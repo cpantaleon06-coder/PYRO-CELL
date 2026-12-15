@@ -157,13 +157,24 @@ export function pyrolysisHeatAtDesignTemp(
   return (ENERGY_CONSTANTS.sargassumSpecificHeatKJPerKgK * (reactorTempC - startTempC)) / 1000; // MJ/kg
 }
 
-/** Rendimiento de biochar interpolado linealmente entre los dos únicos puntos medidos
- *  (Milledge 67.6% a 400°C, Cheatham 51.91% a 600°C). Estimación propia, no citada. */
+/** Rendimiento de biochar (kg/kg seco) interpolado por tramos lineales sobre un solo estudio,
+ *  Cheatham et al. 2026 (DOI 10.3390/pr14152403), 30 min: 400°C 68.39%, 600°C 64.45%, 800°C 51.91%
+ *  (V, los tres puntos). La interpolación entre puntos es propia (E). Fuera de 400-800°C se fija al extremo. */
+const CHEATHAM_BIOCHAR_YIELD: ReadonlyArray<readonly [number, number]> = [
+  [400, 0.6839],
+  [600, 0.6445],
+  [800, 0.5191],
+];
+
 export function biocharYieldInterpolated(reactorTempC: number): number {
-  const Y400 = 0.676;
-  const Y600 = 0.5191;
-  const slope = (Y600 - Y400) / (600 - 400);
-  return Y400 + slope * (reactorTempC - 400);
+  const pts = CHEATHAM_BIOCHAR_YIELD;
+  const T = Math.min(Math.max(reactorTempC, pts[0][0]), pts[pts.length - 1][0]);
+  for (let i = 1; i < pts.length; i++) {
+    const [T0, Y0] = pts[i - 1];
+    const [T1, Y1] = pts[i];
+    if (T <= T1) return Y0 + ((Y1 - Y0) * (T - T0)) / (T1 - T0);
+  }
+  return pts[pts.length - 1][1];
 }
 
 const GREENHOUSE_AREA_M2 = 35;

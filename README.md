@@ -37,7 +37,7 @@ Pelagic Sargassum is intercepted on the Quintana Roo shoreline and converted int
 | Fresh Sargassum processed | 1,500 kg/day at 82 % moisture | Cheatham et al. (2026) |
 | Water removed, stage 1 | 825 kg/day | Mass balance |
 | Conditioned feedstock to reactor | 337.5 kg/day at 20 % moisture | Mass balance |
-| Biochar produced | 161.3 kg/day | **Own interpolation** between Milledge (67.6 % at 400 °C) and Cheatham (51.91 % at 600 °C) |
+| Biochar produced | 179.3 kg/day (recalculated 2026-12-15) | **Own interpolation** at 500 °C (66.42 %, on 270 kg DM/day) over Cheatham et al. (2026): 68.39 % at 400 °C, 64.45 % at 600 °C, 51.91 % at 800 °C |
 | Pyrolysis energy surplus | +2.30 MJ/kg | Milledge et al. (2015), extrapolated from 400 °C |
 | Seasonal buffer | 16.5 t / 82.7 m³ / 49 days | **Own design decision** |
 

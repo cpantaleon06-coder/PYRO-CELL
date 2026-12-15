@@ -122,15 +122,25 @@ describe("pirólisis y temperatura", () => {
     expect(e600.pyrolysisEnergySurplusMJPerKg).toBeLessThan(e400.pyrolysisEnergySurplusMJPerKg);
   });
 
-  it("rendimiento de biochar: puntos medidos y 500 °C", () => {
-    expect(biocharYieldInterpolated(400)).toBeCloseTo(0.676, 9); // Milledge
-    expect(biocharYieldInterpolated(600)).toBeCloseTo(0.5191, 9); // Cheatham
-    expect(biocharYieldInterpolated(500)).toBeCloseTo(0.59755, 9); // punto medio
+  it("rendimiento de biochar: puntos de Cheatham 2026 y 500 °C", () => {
+    expect(biocharYieldInterpolated(400)).toBeCloseTo(0.6839, 9);
+    expect(biocharYieldInterpolated(600)).toBeCloseTo(0.6445, 9);
+    expect(biocharYieldInterpolated(800)).toBeCloseTo(0.5191, 9);
+    expect(biocharYieldInterpolated(500)).toBeCloseTo(0.6642, 9); // punto medio 400-600
+    expect(biocharYieldInterpolated(700)).toBeCloseTo(0.5818, 9); // punto medio 600-800
   });
 
-  it("biochar a 500 °C = 143.4 kg/día", () => {
-    // 0.59755 × 240 = 143.41
-    expect(biocharYieldInterpolated(500) * nominalMass().materiaSecaKg).toBeCloseTo(143.4, 1);
+  it("rendimiento de biochar: no crece entre 400 y 800 °C y se fija fuera del rango", () => {
+    for (let T = 400; T < 800; T += 10) {
+      expect(biocharYieldInterpolated(T + 10)).toBeLessThanOrEqual(biocharYieldInterpolated(T));
+    }
+    expect(biocharYieldInterpolated(300)).toBe(biocharYieldInterpolated(400));
+    expect(biocharYieldInterpolated(900)).toBe(biocharYieldInterpolated(800));
+  });
+
+  it("biochar a 500 °C = 159.4 kg/día", () => {
+    // 0.6642 × 240 = 159.41
+    expect(biocharYieldInterpolated(500) * nominalMass().materiaSecaKg).toBeCloseTo(159.4, 1);
   });
 });
 
@@ -224,10 +234,10 @@ describe("modelo económico", () => {
     expect(isBreakevenExtrapolated(-25)).toBe(true);
   });
 
-  it("ingreso indicativo por biochar a 500 °C y $100/t: 143.4 kg → $14.34/día", () => {
+  it("ingreso indicativo por biochar a 500 °C y $100/t: 159.4 kg → $15.94/día", () => {
     const biocharKg = biocharYieldInterpolated(500) * nominalMass().materiaSecaKg;
     const revenue = (biocharKg / 1000) * ECONOMIC_CONSTANTS.baselineBiocharPriceUSDPerTon;
-    expect(revenue).toBeCloseTo(14.34, 2);
+    expect(revenue).toBeCloseTo(15.94, 2);
   });
 });
 
