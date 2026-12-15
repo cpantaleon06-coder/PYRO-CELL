@@ -13,12 +13,10 @@ import {
   bufferTargetKgFor,
   computeOperatingPoint,
   DEFAULT_LINE_OPTION,
-  ENERGY_CONSTANTS,
-  lineOption,
   type LineOptionId,
-  type PyrolysisBasis,
   type YearType,
 } from "../lib/constants";
+import { DEFAULT_ROUTE, modelCase, type Route } from "../lib/results";
 
 // 2026, confirmado año récord por USF Sargassum Watch System
 const YEAR_TYPE: YearType = "record";
@@ -31,15 +29,19 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
   const [month, setMonth] = useState("Sep");
   // Opción de la línea (200 / 400 m²): fija el caudal nominal de todos los paneles.
   const [lineId, setLineId] = useState<LineOptionId>(DEFAULT_LINE_OPTION);
-  const nominalKgPerDay = lineOption(lineId).nominalKgPerDay;
+  // Ruta de proceso: B biorrefinería (base) o T torre. Con la opción, elige el caso del modelo.
+  const [route, setRoute] = useState<Route>(DEFAULT_ROUTE);
+  const mc = modelCase(lineId, route);
+  // Caudal nominal del caso del modelo: en la ruta T no hay residuo que secar, así que el
+  // 200 m² seca más (1.15 t/día en vez de 0.69); el 400 m² queda en 2.0 por la maquinaria.
+  const nominalKgPerDay = mc.fresh_t_d * 1000;
   const [bufferLevelKg, setBufferLevelKg] = useState<number>(bufferTargetKgFor(nominalKgPerDay));
-  const changeLine = (id: LineOptionId) => {
+  // el colchón escala con el caudal nominal de la opción y la ruta
+  const changeCase = (id: LineOptionId, r: Route) => {
     setLineId(id);
-    setBufferLevelKg(bufferTargetKgFor(lineOption(id).nominalKgPerDay)); // el colchón escala con la opción
+    setRoute(r);
+    setBufferLevelKg(bufferTargetKgFor(modelCase(id, r).fresh_t_d * 1000));
   };
-  const [reactorTempC, setReactorTempC] = useState<number>(ENERGY_CONSTANTS.reactorDesignTempC);
-  const [basis, setBasis] = useState<PyrolysisBasis>("milledge");
-
   // Punto de operación del mes: traduce el ritmo del reactor a caudal real de planta.
   const op = useMemo(
     () => computeOperatingPoint(month, bufferLevelKg, YEAR_TYPE, nominalKgPerDay),
@@ -76,7 +78,14 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
         </div>
       </header>
 
-      <LineSwitch value={lineId} onChange={changeLine} />
+      <LineSwitch
+        value={lineId}
+        onChange={(id) => changeCase(id, route)}
+        route={route}
+        onRouteChange={(r) => changeCase(lineId, r)}
+        nominalKgPerDay={nominalKgPerDay}
+        nominalTag={mc.nominal_tag}
+      />
 
       <SeasonalityBar
         month={month}
@@ -86,20 +95,14 @@ export function Dashboard({ onBack }: { onBack: () => void }) {
         op={op}
       />
 
-      <OperatingNarrative month={month} bufferLevelKg={bufferLevelKg} reactorTempC={reactorTempC} op={op} />
+      <OperatingNarrative month={month} bufferLevelKg={bufferLevelKg} mc={mc} op={op} />
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
-        <EnergyPanel
-          reactorTempC={reactorTempC}
-          onReactorTempChange={setReactorTempC}
-          op={op}
-          basis={basis}
-          onBasisChange={setBasis}
-        />
-        <EconomicPanel reactorTempC={reactorTempC} op={op} />
+        <EnergyPanel mc={mc} op={op} />
+        <EconomicPanel mc={mc} op={op} />
       </div>
 
-      <SteamPanel reactorTempC={reactorTempC} basis={basis} op={op} />
+      <SteamPanel mc={mc} op={op} />
 
       <MonitoringPanel month={month} />
 

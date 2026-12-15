@@ -1,16 +1,10 @@
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, useState } from "react";
 import { Line, LineChart, ReferenceDot, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { useI18n } from "../i18n/context";
 import { f, fill } from "../i18n/format";
-import {
-  biocharYieldInterpolated,
-  BREAKEVEN_VERTEX_X,
-  breakevenPrice,
-  computeMassBalance,
-  ECONOMIC_CONSTANTS,
-  PLANT_REFERENCE,
-  type OperatingPoint,
-} from "../lib/constants";
+import { BREAKEVEN_VERTEX_X, breakevenPrice, ECONOMIC_CONSTANTS, type OperatingPoint } from "../lib/constants";
+import { fmtRange, range, type ModelCase } from "../lib/results";
+import { Row } from "./Row";
 
 // El precio solo es no decreciente a partir del vértice de la parábola (≈ −21.64).
 // El slider (paso 1) y la curva arrancan en el entero inmediatamente superior.
@@ -21,36 +15,19 @@ const CURVE_DATA = Array.from({ length: 25 - MIN_ACQUISITION_COST + 1 }, (_, i) 
   return { x, price: Number(breakevenPrice(x).toFixed(2)) };
 });
 
-const massAt = (freshKg: number) =>
-  computeMassBalance(
-    freshKg,
-    PLANT_REFERENCE.initialMoisturePct,
-    PLANT_REFERENCE.targetMoisturePctStage1,
-    PLANT_REFERENCE.targetMoisturePctStage2
-  );
-
-interface EconomicPanelProps {
-  /** Temperatura de reactor compartida con el módulo energético (estado en App).
-   *  Es la vía real por la que la temperatura toca la economía: cambia el rendimiento
-   *  de biochar, que es el producto que se vende. */
-  reactorTempC: number;
-  /** Punto de operación del mes: el caudal real determina cuánto biochar sale. */
-  op: OperatingPoint;
-}
-
-export function EconomicPanel({ reactorTempC, op }: EconomicPanelProps) {
-  const { t, n, p } = useI18n();
+/** Precio de equilibrio y cifras de Cheatham et al. 2026 como referencia externa (otra planta),
+ *  y el biochar de ESTA planta según el modelo, con su ingreso indicativo a $100/t. */
+export function EconomicPanel({ mc, op }: { mc: ModelCase; op: OperatingPoint }) {
+  const { t, n } = useI18n();
   const ec = t.dash.econ;
   const kgDay = t.dash.kgDay;
   const [acquisitionCost, setAcquisitionCost] = useState(2);
   const price = useMemo(() => breakevenPrice(acquisitionCost), [acquisitionCost]);
 
-  const mass = useMemo(() => massAt(op.freshKgPerDay), [op.freshKgPerDay]);
-  const biocharYield = biocharYieldInterpolated(reactorTempC);
-  const biocharKgPerDay = biocharYield * mass.materiaSecaKg;
-  const biocharNominalKgPerDay = biocharYield * massAt(op.nominalKgPerDay).materiaSecaKg;
-  // Ingreso indicativo al precio base de comparación de Cheatham et al. ($100/t).
-  const biocharRevenuePerDay = (biocharKgPerDay / 1000) * ECONOMIC_CONSTANTS.baselineBiocharPriceUSDPerTon;
+  const biochar = range(mc, (r) => r.biochar_kg, op.freshKgPerDay);
+  const biocharNominal = range(mc, (r) => r.biochar_kg);
+  const price100 = ECONOMIC_CONSTANTS.baselineBiocharPriceUSDPerTon;
+  const revenue = { lo: (biochar.lo / 1000) * price100, hi: (biochar.hi / 1000) * price100 };
 
   // Signo delante del símbolo (−$23, no $-23), con el separador decimal del idioma.
   const usd = (v: number, d = 0) => `${v < 0 ? "−" : ""}$${n(Math.abs(v), d)}`;
@@ -58,7 +35,8 @@ export function EconomicPanel({ reactorTempC, op }: EconomicPanelProps) {
 
   return (
     <div className="bg-bg-panel border border-border rounded-lg p-5">
-      <p className="font-display font-semibold text-base mb-4">{ec.title}</p>
+      <p className="font-display font-semibold text-base mb-1">{ec.title}</p>
+      <p className="text-xs text-deficit mb-4">{ec.extRef}</p>
 
       <label htmlFor="acq-cost" className="text-xs text-text-secondary block mb-1.5">
         {ec.acq} <span className="text-accent font-data">{acqLabel}</span>
@@ -102,42 +80,32 @@ export function EconomicPanel({ reactorTempC, op }: EconomicPanelProps) {
       <div className="space-y-2 text-sm border-t border-border pt-3 mt-3">
         <p className="text-xs text-text-secondary mb-1">
           {fill(ec.product,
-            <span className="text-accent font-data">{n(reactorTempC)} °C</span>,
+            <span className="text-accent font-data">{t.dash.line.routes[mc.plant_route as "B" | "T"]}</span>,
             <span className="text-accent font-data">{`${n(op.freshKgPerDay)} ${kgDay}`}</span>
           )}
         </p>
-        <Row label={ec.yield} value={p(biocharYield * 100, 1)} />
         <Row
           label={ec.produced}
-          value={`${n(biocharKgPerDay, 1)} ${kgDay}`}
+          value={`${fmtRange(biochar, n, 1)} ${kgDay}`}
           accent={op.reactorRatePct < 100 ? "deficit" : undefined}
+          tag="E"
         />
         {op.reactorRatePct < 100 && (
           <Row
             label={ec.loss}
-            value={`−${n(biocharNominalKgPerDay - biocharKgPerDay, 1)} ${kgDay}`}
+            value={`−${fmtRange({ lo: biocharNominal.lo - biochar.lo, hi: biocharNominal.hi - biochar.hi }, n, 1)} ${kgDay}`}
             accent="deficit"
+            tag="E"
           />
         )}
         <Row
-          label={f(ec.revenue, usd(ECONOMIC_CONSTANTS.baselineBiocharPriceUSDPerTon))}
-          value={`${usd(biocharRevenuePerDay, 2)}/${kgDay.split("/")[1]}`}
+          label={f(ec.revenue, usd(price100))}
+          value={`${usd(revenue.lo, 2)}–${usd(revenue.hi, 2)}/${kgDay.split("/")[1]}`}
+          tag="S"
         />
       </div>
 
-      <p className="text-xs text-text-muted mt-3">
-        {fill(ec.note, <span className="text-energy">{ec.noteHl}</span>)}
-      </p>
-    </div>
-  );
-}
-
-function Row({ label, value, accent }: { label: ReactNode; value: string; accent?: "surplus" | "deficit" }) {
-  const color = accent === "surplus" ? "text-surplus" : accent === "deficit" ? "text-deficit" : "text-text-primary";
-  return (
-    <div className="flex justify-between items-baseline gap-4">
-      <span className="text-text-secondary">{label}</span>
-      <span className={`font-data text-right ${color}`}>{value}</span>
+      <p className="text-xs text-text-muted mt-3">{ec.note}</p>
     </div>
   );
 }

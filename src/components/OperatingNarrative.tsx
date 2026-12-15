@@ -1,40 +1,32 @@
-import { useMemo, type ReactNode } from "react";
+import type { ReactNode } from "react";
 import { useI18n } from "../i18n/context";
 import { cap, f, fill } from "../i18n/format";
-import {
-  biocharYieldInterpolated,
-  computeMassBalance,
-  PLANT_REFERENCE,
-  type OperatingPoint,
-} from "../lib/constants";
+import type { OperatingPoint } from "../lib/constants";
+import { fmtRange, range, type ModelCase } from "../lib/results";
 
 interface Props {
   month: string;
   bufferLevelKg: number;
-  reactorTempC: number;
+  mc: ModelCase;
   op: OperatingPoint;
 }
 
 /** Explica en lenguaje llano qué cambia en la planta al mover mes, colchón o temperatura,
  *  y muestra la cadena causal completa. El objetivo es que el dashboard no se vea igual
  *  sin importar el escenario: aquí se nombra explícitamente la diferencia. */
-export function OperatingNarrative({ month, bufferLevelKg, reactorTempC, op }: Props) {
+export function OperatingNarrative({ month, bufferLevelKg, mc, op }: Props) {
   const { t, n, p, locale, month: monthName } = useI18n();
   const tx = t.dash.narrative;
   const kgDay = t.dash.kgDay;
 
-  const { real, nominal } = useMemo(() => {
-    const at = (freshKg: number) => {
-      const m = computeMassBalance(
-        freshKg,
-        PLANT_REFERENCE.initialMoisturePct,
-        PLANT_REFERENCE.targetMoisturePctStage1,
-        PLANT_REFERENCE.targetMoisturePctStage2
-      );
-      return { mass: m, biocharKg: biocharYieldInterpolated(reactorTempC) * m.materiaSecaKg };
-    };
-    return { real: at(op.freshKgPerDay), nominal: at(op.nominalKgPerDay) };
-  }, [op, reactorTempC]);
+  // Cifras del modelo al caudal real del mes y al nominal (agua de la prensa = fresco − torta).
+  const at = (kg: number) => ({
+    press: range(mc, (r) => r.fresh_kg - r.cake_kg, kg),
+    bale: range(mc, (r) => r.bale_kg, kg),
+    biochar: range(mc, (r) => r.biochar_kg, kg),
+  });
+  const real = at(op.freshKgPerDay);
+  const nominal = at(op.nominalKgPerDay);
 
   const mes = monthName(month);
   const reduced = op.reactorRatePct < 100;
@@ -76,23 +68,23 @@ export function OperatingNarrative({ month, bufferLevelKg, reactorTempC, op }: P
         <Arrow />
         <Chip label={tx.chips.flow} value={`${n(op.freshKgPerDay)} ${kgDay}`} strong />
         <Arrow />
-        <Chip label={tx.chips.biochar} value={`${n(real.biocharKg, 1)} ${kgDay}`} strong />
+        <Chip label={tx.chips.biochar} value={`${fmtRange(real.biochar, n, 1)} ${kgDay}`} strong />
       </div>
 
       <p className="text-sm text-text-secondary">
         {reduced
           ? fill(tx.reduced,
-              <Num>{n(real.mass.stage1WaterRemovedKg)} kg</Num>,
-              <Num>{n(nominal.mass.stage1WaterRemovedKg)} kg</Num>,
-              <Num>{n(real.biocharKg, 1)} kg</Num>,
-              <Num>{n(nominal.biocharKg, 1)} kg</Num>,
+              <Num>{fmtRange(real.press, n)} kg</Num>,
+              <Num>{fmtRange(nominal.press, n)} kg</Num>,
+              <Num>{fmtRange(real.biochar, n, 1)} kg</Num>,
+              <Num>{fmtRange(nominal.biochar, n, 1)} kg</Num>,
               <span className="text-deficit font-data">{p(op.deltaVsNominalPct)}</span>
             )
           : fill(tx.full,
               <Num>{`${n(op.nominalKgPerDay)} ${kgDay}`}</Num>,
-              <Num>{n(real.mass.stage1WaterRemovedKg)} kg</Num>,
-              <Num>{n(real.mass.salidaEtapa2Kg, 1)} kg</Num>,
-              <Num>{n(real.biocharKg, 1)} kg</Num>
+              <Num>{fmtRange(real.press, n)} kg</Num>,
+              <Num>{fmtRange(real.bale, n, 1)} kg</Num>,
+              <Num>{fmtRange(real.biochar, n, 1)} kg</Num>
             )}
       </p>
     </div>
