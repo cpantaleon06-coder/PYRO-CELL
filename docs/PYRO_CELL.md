@@ -6,18 +6,7 @@ Resumen: Confirmar deadline real en Devpost (30 sept, confirmado, 9:00pm PDT). T
 
 ---
 
-## Línea de planta (actualizado 2026-12-15)
-
-**PyroCell modular**: un solo proceso y un solo juego de máquinas (2.0 t/día), dos opciones de edificio. Cifras del registro del modelo Python (`pyrocell/params/line_pyrocell.yaml`, calculadas en `pyrocell.line`):
-
-| Opción | Edificio | Módulos 10 × 10 m | Sargazo fresco nominal | Etiqueta | Capacidad de secado a 3 / 5 kg/m²/día |
-| --- | --- | --- | --- | --- | --- |
-| 400 m² (por defecto) | 400 m² | 2 (módulo 1 + módulo de secado) | 2,000 kg/día | S (decisión de diseño) | 2.05 / 3.42 t/día |
-| 200 m² | 200 m² | 1 | 693 kg/día | E (capacidad de secado calculada) | 0.69 / 1.15 t/día |
-
-Base del registro: humedad fresca 80 % (77–83 %), torta de prensa 72 %, paca 15 %. A 2,000 kg/día: 400 kg de materia seca, 571.4 kg de agua en la prensa, 470.6 kg de paca. El balance histórico de abajo (1,500 kg/día al 82 %) queda como referencia de la v2; ya no es la base de la app.
-
-## Balance de Materia (histórico v2: 82% de humedad, Cheatham et al. 2026)
+## Balance de Materia (base corregida: 82% de humedad, Cheatham et al. 2026)
 
 **Corrección respecto a versiones anteriores:** el balance usaba 80% de humedad inicial por error de redondeo. La cifra real citada de Cheatham et al. 2026 es 82%. Verificado y confirmado por `constantes.mlx` (script de Carlo, auditado y correcto).
 
@@ -119,10 +108,10 @@ E_{net,pyro} = 2.9 - 0.598 = 2.302\ \text{MJ/kg} \approx 621.5\ \text{MJ/día (2
 
 **Salvedad honesta:** el rendimiento de 2.9 MJ/kg es un dato experimental de Milledge et al. a 400°C específicamente. Usarlo a 500°C es una extrapolación, no una medición — en pirólisis real, el rendimiento de productos (biochar vs. bio-aceite vs. syngas) cambia con la temperatura, y no tenemos datos de Milledge et al. a 500°C para confirmar cuánto cambia exactamente.
 
-**Rendimiento de biochar a 500°C, interpolado (no medido, recalculado 2026-12-15):** entre el 68.39% a 400°C y el 64.45% a 600°C de Cheatham et al. 2026 (que a 800°C reporta 51.91%), una interpolación lineal da:
+**Rendimiento de biochar a 500°C, interpolado (no medido):** entre el 67.6% de Milledge et al. a 400°C y el 51.91% de Cheatham et al. a 600°C, una interpolación lineal da:
 
 ```latex
-Y_{biochar}(500°C) \approx 66.4\% \Rightarrow 270 \times 0.6642 = 179.3\ \text{kg/día de biochar}
+Y_{biochar}(500°C) \approx 59.8\% \Rightarrow 270 \times 0.598 = 161.3\ \text{kg/día de biochar}
 ```
 
 Esta cifra es una estimación propia, no un dato citado — ningún estudio revisado reporta rendimiento de biochar de sargazo específicamente a 500°C.
@@ -173,7 +162,7 @@ flowchart TD
 
 ## Estacionalidad y riesgo de suministro
 
-El diseño anterior asumía flujo constante de 1,500 kg/día todo el año (hoy el caudal nominal es el de la opción de la línea: 2,000 kg/día en 400 m², 693 kg/día en 200 m²). Un flujo constante no es correcto.
+El diseño anterior asumía flujo constante de 1,500 kg/día todo el año. Esto no es correcto.
 
 - **Temporada de sargazo:** marzo/abril a octubre, pico mayo-agosto (más fuerte junio-julio). Diciembre-febrero son los meses de menor llegada, con noviembre también bajo.
 - **Contexto 2026:** año récord o casi récord. ~12.5 millones de toneladas métricas estimadas en el Atlántico/Caribe/Golfo hacia finales de agosto de 2026 (bajando de ~25.5 millones en julio), con temporada extendiéndose hasta principios/mediados de octubre. 2025 ya había sido récord (76,000+ toneladas en Quintana Roo, Cancún removiendo 13,000+ toneladas).
