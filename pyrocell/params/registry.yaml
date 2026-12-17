@@ -1,0 +1,196 @@
+# Pyro-Cell parameter registry. Single source of truth for every number.
+# Tags: V verified (read in source), E estimated (computed from V), S assumed, P pending (needs lab or quote).
+# S and P parameters carry a distribution, never a point value.
+# dist forms: {type: triangular, low, mode, high} | {type: uniform, low, high} | {type: lognormal, median, gsd}
+# checked: date the source was opened by the model author.
+
+sources:
+  RICA2026: {cite: "Rev. Int. Contam. Ambient. 42 (2026) 45-57, washing and solar drying of Sargassum", url: "https://www.scielo.org.mx/pdf/rica/v42/0188-4999-rica-42-55579.pdf", opened: true}
+  FAROBIE2022: {cite: "Farobie et al., RSC Adv. 2022, 12:9567, slow pyrolysis of Sargassum sp.", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC8985117/", doi: "10.1039/d2ra00702a", opened: true, note: "figures and ESI not readable; biochar and gas yields are figure only"}
+  LOPEZSOSA2020: {cite: "Lopez-Sosa et al., Appl. Sci. 2020, 10:8706", url: "https://www.mdpi.com/2076-3417/10/23/8706", opened: true, note: "second half read only as model summary"}
+  VINCENT: {cite: "Vincent Corporation, algae and seaweed press note (2020, updated 2026)", url: "https://www.vincentcorp.com/?p=26974", opened: true, note: "vendor trial, weak source, basis not stated"}
+  TNO2026: {cite: "Dussan et al., Algal Research 93 (2026) 104488", url: "https://publications.tno.nl/publication/34645543/JkFwtWLh/dussan-2026-harnessing.pdf", opened: true}
+  SALGADO2022: {cite: "Salgado-Hernandez et al., IJERPH 2022, 20:219", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9819324/", doi: "10.3390/ijerph20010219", opened: true}
+  CHIKANI2022: {cite: "Life (Basel) 2022, 12:1214, combined pretreatments, Puerto Morelos sargassum", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC9409870", opened: true}
+  PALETTA2024: {cite: "Paletta et al., Methane 2024, 3:10", url: "https://www.mdpi.com/2674-0389/3/1/10/html", opened: true, note: "Dominican Republic biomass"}
+  MOHAMMED2020DIB: {cite: "Mohammed et al., Data in Brief 2020, 31:105837", url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC7327816/", data: "https://data.mendeley.com/datasets/svn6c6zgx7/1", opened: true, note: "per-run factor settings are not in the article; only concentrations"}
+  MOHAMMED2018: {cite: "Mohammed et al., Carbohydr. Polym. 2018, 198:109 (abstract only)", url: "https://spiral.imperial.ac.uk/entities/publication/06b65385-0857-4b33-be6a-a2faf52d7983", opened: abstract}
+  BINGI2026: {cite: "Bingi et al., Food Hydrocolloids 176 (2026) 112534", url: "https://myweb.fsu.edu/jdowens/Publications/Bingi_2026.pdf", opened: true}
+  MONG2020: {cite: "Mong et al., Chem. Eng. Trans. 78 (2020) 133", url: "https://www.aidic.it/cet/20/78/023.pdf", opened: true}
+  HE2018: {cite: "He et al., Energy Procedia 2018 (ICEP)", url: "https://researchonline.jcu.edu.au/75029/1/75029.pdf", opened: true, note: "feedstock is mangrove pneumatophore biomass, not sargassum"}
+  URIBE2022: {cite: "Uribe-Martinez et al., Front. Mar. Sci. 2022, 9:920339", url: "https://www.frontiersin.org/articles/10.3389/fmars.2022.920339/full", opened: true, note: "results section read partly as model summary; no data download"}
+  CHAVEZ2020: {cite: "Chavez et al., Water 2020, 12:2908", url: "https://www.mdpi.com/2073-4441/12/10/2908", opened: true}
+  NMAS2026: {cite: "N+ news, 1 May 2026", url: "https://www.nmas.com.mx/estados/temporada-de-sargazo-en-quintana-roo-en-2026-se-perfila-para-ser-una-de-las-mas-intensas/", opened: true, note: "news, weak source"}
+  POWERDOCS: {cite: "NASA POWER hourly API docs", url: "https://power.larc.nasa.gov/docs/services/api/temporal/hourly/", opened: true}
+  CISNEROS2024: {cite: "Cisneros-Ramos et al., Phycology 2024, 4(3):21, hot water and citric acid washing of Sargassum (Puerto Morelos)", doi: "10.3390/phycology4030021", opened: true, note: "read in the project arsenic report (arsenico/remocion-arsenico-sargazo-v0.md, 2026-12-13); lab scale, 20 g"}
+  MILLEDGE2015: {cite: "Milledge et al. 2015, Environ. Nat. Resour. Res. 5(1):28", doi: "10.5539/enrr.v5n1p28", opened: false, note: "values carried from the web app constants.ts; NOT reopened"}
+  CHEATHAM2026: {cite: "Cheatham et al. 2026, Processes 14:2403", doi: "10.3390/pr14152403", opened: true, note: "yields read on the MDPI page (abstract/text quotes), project file biochar/rendimiento-biochar-sargazo-v0.md, 2026-12-15: 400/600/800 C, 30 min = 68.39 +/- 1.96 / 64.45 +/- 1.00 / 51.91 +/- 1.06 % dry wt; fresh pelagic sargassum, Florida"}
+  PARAMREG_20261213: {cite: "Parameter Register v1, decided by Carlo (COO) 2026-12-13", opened: true, note: "working values until lab data; see conciliacion/conciliacion-modelos-v0.md section 9"}
+  FLORES2025: {cite: "Flores-Mendoza and Lopez-Arenas 2025, Processes 13:1916", opened: false, note: "values carried from user earlier work, NOT VERIFIED in this session"}
+
+not_opened:
+  - {key: LELOEUFF2023, url: "https://hal.univ-brest.fr/hal-04319989v1", reason: "Anubis bot protection"}
+  - {key: LOPEZCALLEJAS2024, url: "https://doi.org/10.34117/bjdv10n6-090", reason: "HTTP 403"}
+  - {key: CASTRO2022, url: "https://link.springer.com/article/10.1007/s40243-022-00224-1", reason: "redirect to login"}
+  - {key: PMC4391317, url: "https://pmc.ncbi.nlm.nih.gov/articles/PMC4391317/", reason: "reCAPTCHA interstitial"}
+  - {key: LOPEZAGUILAR2021, url: "https://investigacion.unirioja.es/documentos/60d69c0e93a5ba1687c95fa9/f/6220b2b55fa07802f2a54ad3.pdf", reason: "not attempted yet (Phase 4)"}
+  - {key: MND2026, url: "Mexico News Daily, October 2026", reason: "no URL given"}
+  - {key: INDONESIA_ULVA, url: "unknown", reason: "no citation given"}
+
+params:
+  # ---------------- site ----------------
+  - {name: site_lat, value: 20.85, unit: deg, tag: S, source: user, how: "user stated, Puerto Morelos area, NOT VERIFIED against a map"}
+  - {name: site_lon, value: -86.88, unit: deg, tag: S, source: user, how: "user stated; 20.85N 86.88W is near Puerto Morelos coast, NOT VERIFIED"}
+  - {name: operating_days, dist: {type: triangular, low: 300, mode: 330, high: 350}, unit: d/yr, tag: S, source: user}
+  - {name: power_hourly_start_year, value: 2001, unit: yr, tag: V, source: POWERDOCS}
+  # ---------------- feedstock ----------------
+  - {name: fresh_moisture_wb, dist: {type: triangular, low: 0.77, mode: 0.80, high: 0.83}, unit: kg/kg wet, tag: S, source: "PARAMREG_20261213; VINCENT",
+     how: "Parameter Register v1: 80 % +/- 3 points. Vendor range 78-84 %, basis not stated; lab confirmation not found. 57.9 % shade-rested sample (RICA2026) excluded as a fresh-design value",
+     conflict: "RICA2026 cites ~70 % (Davis 2021) and measured 57.9 % after shade rest; morphotype tissue 56.6-72.9 % (RICA2026)"}
+  - {name: ash_db, dist: {type: uniform, low: 0.18, high: 0.375}, unit: kg/kg DM, tag: S, source: "RICA2026; TNO2026; CHIKANI2022",
+     how: "RICA 17.9 % (control) and 21.9 % (wash-dry); CHIKANI 22.22 %; TNO 36.4 % / 37.5 % DW",
+     conflict: "TNO reports 36-37.5 % ash with no sand; RICA ~18-22 %. Factor 2 spread kept as uniform prior."}
+  - {name: arsenic_total_db, dist: {type: triangular, low: 40, mode: 61.2, high: 90}, unit: mg/kg DM, tag: S, source: BINGI2026,
+     how: "BINGI cites 61.2 mg/kg total As (literature, Table 1). User value 74.2 mg/kg NOT VERIFIED. Cisneros-Ramos 89 mg/kg NOT VERIFIED.",
+     conflict: "74.2 (user) vs 61.2 (BINGI literature); inorganic fraction unknown, P"}
+  - {name: arsenic_inorganic_fraction, dist: {type: uniform, low: 0.1, high: 0.9}, unit: "-", tag: P, source: none}
+  - {name: hhv_feed, dist: {type: triangular, low: 13.5, mode: 14.4, high: 14.8}, unit: MJ/kg, tag: V, source: "RICA2026; FAROBIE2022; LOPEZSOSA2020",
+     how: "RICA 14.8/14.2, FAROBIE 14.46, LOPEZSOSA 13.5-13.8; basis not stated in any of them"}
+  - {name: ult_C_daf, value: 42.40, unit: wt% daf, tag: V, source: FAROBIE2022, how: Table 1}
+  - {name: ult_H_daf, value: 5.86, unit: wt% daf, tag: V, source: FAROBIE2022}
+  - {name: ult_N_daf, value: 2.72, unit: wt% daf, tag: V, source: FAROBIE2022}
+  - {name: ult_S_daf, value: 2.78, unit: wt% daf, tag: V, source: FAROBIE2022}
+  - {name: ult_O_daf, value: 46.24, unit: wt% daf, tag: V, source: FAROBIE2022}
+  - {name: bulk_density_dry, value: 136, unit: kg/m3, tag: V, source: LOPEZSOSA2020, how: "after sun drying to 20 % moisture"}
+  # ---------------- press (node A) ----------------
+  - {name: cake_moisture_wb, dist: {type: triangular, low: 0.71, mode: 0.72, high: 0.74}, unit: kg/kg wet, tag: V, source: "VINCENT; PARAMREG_20261213", how: "vendor trial, weak; working value 72 % (Parameter Register v1). P for our biomass"}
+  - {name: cake_moisture_centrifuge_case, value: 0.60, unit: kg/kg wet, tag: S, source: user, how: "sensitivity case only (old app 'centrifuge' stage); no measured source; NOT VERIFIED"}
+  - {name: press_fail_cake_moisture_wb, value: 0.87, unit: kg/kg wet, tag: S, source: user, how: "user recalls old vendor page with 13 % solids; NOT VERIFIED"}
+  - {name: press_kwh_per_t, dist: {type: uniform, low: 2, high: 20}, unit: kWh/t fresh, tag: P, source: none}
+  - {name: wash_water_m3_per_t, dist: {type: uniform, low: 0.5, high: 5}, unit: m3/t fresh, tag: P, source: none}
+  - {name: as_removal_hotwater_90C, value: 0.884, unit: share of total As, tag: V, source: CISNEROS2024, how: "90 C, 15 min: 62.2 -> 7.2 mg/kg DM (1 - 7.2/62.2). Lab scale"}
+  - {name: as_removal_hotwater_citric, dist: {type: uniform, low: 0.971, high: 0.987}, unit: share of total As, tag: V, source: CISNEROS2024, how: "90 C 15 min + citric acid 0.4 % 60 C 2 h: 89.0 -> 2.6 and 62.2 -> 0.8 mg/kg DM. Lab scale"}
+  - {name: as_removal_in_plant, dist: {type: uniform, low: 0.0, high: 0.884}, unit: share of total As, tag: P, source: PARAMREG_20261213, how: "removal at plant liquid/solid ratio is not measured; Parameter Register v1 says charge the heat and wastewater of any hot wash"}
+  - {name: hot_wash_water_m3_per_t, dist: {type: uniform, low: 2, high: 40}, unit: m3/t fresh, tag: P, source: none, how: "40 is the lab ratio scaled (arsenic report, E); low value needs a test with low liquid/solid ratio and liquor reuse"}
+  - {name: hot_wash_heat_recovery, dist: {type: uniform, low: 0.0, high: 0.7}, unit: "-", tag: P, source: none, how: "heat exchanger on wash liquor; no quote"}
+  # ---------------- drying ----------------
+  - {name: drying_validation_case, value: {X0_pct: 57.9, X1_pct: 18.1, hours: 36, days: 3, T_C: [26, 38], RH_pct: [74, 82]}, unit: mixed, tag: V, source: RICA2026,
+     how: "Table I and Table III", note: "Table III titled % dry weight but MS+ASH+VM+FC sums to 100 so values are as-received (wet basis). Loading, thickness and irradiance not reported."}
+  - {name: albedo_wet_sargassum, dist: {type: uniform, low: 0.05, high: 0.25}, unit: "-", tag: P, source: none}
+  - {name: X_critical_db, dist: {type: uniform, low: 1.0, high: 3.0}, unit: kg/kg DM, tag: P, source: none}
+  - {name: falling_rate_model, value: "page", unit: "-", tag: S, source: none, how: "Le Loeuff and Lopez Callejas not opened; no thin-layer data in hand to choose by held-out error"}
+  - {name: page_n, dist: {type: uniform, low: 0.8, high: 1.4}, unit: "-", tag: P, source: none}
+  - {name: Ea_drying, dist: {type: triangular, low: 20, mode: 35.8, high: 50}, unit: kJ/mol, tag: S, source: user, how: "user quotes Lopez Callejas 2024 = 35.8, source blocked (403), NOT VERIFIED"}
+  - {name: X_eq_humid_db, dist: {type: uniform, low: 0.15, high: 0.60}, unit: kg/kg DM, tag: P, source: none,
+     how: "no seaweed isotherm found for this biomass; salts make high values plausible. GAB/Henderson coefficients pending lab."}
+  - {name: D_eff_ref, dist: {type: lognormal, median: 1.0e-10, gsd: 5}, unit: m2/s, tag: P, source: none, how: "Le Loeuff diffusivities not accessible"}
+  - {name: bed_loading_kgDM_m2, dist: {type: uniform, low: 1, high: 8}, unit: kg DM/m2, tag: S, source: none}
+  - {name: old_drying_rate, value: 3, unit: kg water/m2/d, tag: S, source: user, how: "old model, NOT VERIFIED, replaced"}
+  - {name: drying_rate_design, dist: {type: triangular, low: 3, mode: 3, high: 5}, unit: kg water/m2/d, tag: S, source: PARAMREG_20261213, how: "area sizing only: base 3 (conservative), 5 only as forced-air or heated sensitivity. The Penman-Monteith yard model stays the reference for hourly runs. Closes with a drying curve on real cake"}
+  # ---------------- extraction ----------------
+  - {name: Y_alginate_lowT, value: 0.145, unit: kg/kg DM, tag: V, source: TNO2026, how: "Table 3, 145 +/- 3 g/kg"}
+  - {name: Y_crude_fucoidan_lowT, value: 0.043, unit: kg/kg DM, tag: V, source: TNO2026}
+  - {name: Y_actual_fucoidan_lowT, value: 0.018, unit: kg/kg DM, tag: V, source: TNO2026, how: "text: actual yield 18 g/kg"}
+  - {name: Y_residue_lowT, value: 0.407, unit: kg/kg DM, tag: V, source: TNO2026}
+  - {name: Y_crude_fucoidan_highT, value: 0.027, unit: kg/kg DM, tag: V, source: TNO2026}
+  - {name: Y_alginate_highT, value: 0.024, unit: kg/kg DM, tag: V, source: TNO2026, how: "high temperature route alginate yield 24 g/kg"}
+  - {name: LS_extraction, value: [10, 20], unit: g/g DM, tag: V, source: TNO2026, how: "LS 10 and LS 20 used in different steps"}
+  - {name: crude_alginate_rsm_max, value: 0.454, unit: kg/kg DM, tag: V, source: BINGI2026, how: "RSM predicted 45.4 %, confirmed 44.2 %, CRUDE before purification",
+     conflict: "crude 44 % (BINGI) vs 14.5 % (TNO) vs 12-19 % (MOHAMMED2018): crude vs purified basis differs"}
+  - {name: alginate_purity_3stage, dist: {type: uniform, low: 0.71, high: 0.74}, unit: "-", tag: V, source: MOHAMMED2018}
+  - {name: alginate_yield_3stage, dist: {type: uniform, low: 0.12, high: 0.16}, unit: kg/kg DM, tag: V, source: MOHAMMED2018}
+  - {name: chem_acid_kg_per_tDM, dist: {type: uniform, low: 5, high: 100}, unit: kg/t DM, tag: P, source: none}
+  - {name: as_partition_alginate, dist: {type: uniform, low: 0.0, high: 0.3}, unit: "-", tag: P, source: none}
+  # ---------------- pyrolysis ----------------
+  - {name: pyro_Ea1, value: 21.83, unit: kJ/mol, tag: V, source: FAROBIE2022}
+  - {name: pyro_Ea2, value: 26.77, unit: kJ/mol, tag: V, source: FAROBIE2022}
+  - {name: pyro_Ea3, value: 26.31, unit: kJ/mol, tag: V, source: FAROBIE2022}
+  - {name: pyro_A1, value: 8.22e-3, unit: 1/s (disputed), tag: V, source: FAROBIE2022, conflict: "Table 2 says s-1, Eq 7 text says min-1"}
+  - {name: pyro_A2, value: 1.97e-3, unit: 1/s (disputed), tag: V, source: FAROBIE2022}
+  - {name: pyro_A3, value: 2.30e-2, unit: 1/s (disputed), tag: V, source: FAROBIE2022}
+  - {name: biooil_yield_data, value: {"400_10": 11.05, "400_30": 20.57, "400_50": 28.28, "500_10": 18.46, "500_30": 29.86, "500_50": 30.42}, unit: wt%, tag: V, source: FAROBIE2022}
+  - {name: Ea_tga_lopezsosa, value: 186.03, unit: kJ/mol, tag: V, source: LOPEZSOSA2020, how: "Horowitz-Metzger, Z = 5.76e5 min-1 at 1173 K while Ea at 550 K (inconsistent)"}
+  - {name: Ea_tga_mong, value: 19.09, unit: kJ/mol, tag: V, source: MONG2020, how: "A = 0.537 s-1"}
+  - {name: char_C_daf_500, value: 52.58, unit: wt% daf, tag: V, source: FAROBIE2022}
+  - {name: char_hhv, dist: {type: uniform, low: 23.12, high: 25.89}, unit: MJ/kg, tag: V, source: FAROBIE2022}
+  - {name: char_BET, dist: {type: uniform, low: 4.28, high: 5.68}, unit: m2/g, tag: V, source: FAROBIE2022}
+  - {name: biochar_yield_cheatham_400, value: 0.6839, unit: kg char/kg dry feed, tag: V, source: CHEATHAM2026, how: "30 min, dry wt%"}
+  - {name: biochar_yield_cheatham_600, value: 0.6445, unit: kg char/kg dry feed, tag: V, source: CHEATHAM2026, how: "30 min, dry wt%"}
+  - {name: biochar_yield_cheatham_800, value: 0.5191, unit: kg char/kg dry feed, tag: V, source: CHEATHAM2026, how: "30 min, dry wt%"}
+  - {name: biochar_yield_bale, dist: {type: triangular, low: 0.396, mode: 0.52, high: 0.684}, unit: kg char/kg dry feed, tag: S, source: "PARAMREG_20261213; CHEATHAM2026",
+     how: "whole dried sargassum to node P (route T). Range 39.6-68.4 % dry basis from papers at 350-800 C (Raj 2026 S. wightii 600 C = 39.6 %; Cheatham 2026 400 C = 68.39 %). 450-600 C range 42.8-64.45 %. Mode 52 % = Parameter Register v1 working value; it equals Cheatham at 800 C, NOT 600 C (600 C = 64.45 %). Source file biochar/rendimiento-biochar-sargazo-v0.md"}
+  - {name: biochar_yield_residue, dist: {type: uniform, low: 0.30, high: 0.55}, unit: kg char/kg dry feed, tag: S, source: "ADR-001",
+     how: "extraction residue to node P (routes B, C). No peer-reviewed batch yield for alginate-extraction residue found (biochar/rendimiento-biochar-sargazo-v0.md, 2026-12-15). 30 % = TGA to 800 C (Caldera 2025), not a batch yield. No central value approved: report runs at 0.30 and 0.55"}
+  - {name: pyro_volatiles_energy_dry, dist: {type: triangular, low: 2.9, mode: 2.9, high: 7.02}, unit: MJ/kg dry feed, tag: S, source: "PARAMREG_20261213; MILLEDGE2015",
+     how: "syngas + biocrude energy available to the burner. Base 2.9 = Milledge 400 C as cited in the app (not reopened), conservative. 7.02 = by difference in an earlier simulation, source NOT FOUND in project files"}
+  - {name: biochar_yield_450_pmc4391317, dist: {type: uniform, low: 0.49, high: 0.62}, unit: kg/kg, tag: S, source: user, how: "PMC4391317 blocked, NOT VERIFIED"}
+  - {name: cp_dry_solid, dist: {type: uniform, low: 1.2, high: 2.0}, unit: kJ/kg/K, tag: P, source: none}
+  - {name: dH_pyrolysis, dist: {type: uniform, low: -0.5, high: 1.5}, unit: MJ/kg, tag: P, source: none}
+  - {name: gas_energy_per_kg_residue, dist: {type: uniform, low: 0.5, high: 3.0}, unit: MJ/kg, tag: S, source: user, how: "old model 1.02, NOT VERIFIED"}
+  - {name: as_volatilized_fraction_600C, dist: {type: uniform, low: 0.1, high: 0.9}, unit: "-", tag: P, source: HE2018, how: "HE2018 (mangrove) shows metals retained in char at 623-723 K and released at 823 K; not sargassum"}
+  # ---------------- digestion ----------------
+  - {name: bmp_raw_TNO, value: 23.5, unit: m3 CH4/t VS, tag: V, source: TNO2026}
+  - {name: bmp_hydrolysate_highT_TNO, value: 153.3, unit: m3 CH4/t VS, tag: V, source: TNO2026}
+  - {name: bmp_residue_TNO, value: 79.7, unit: m3 CH4/t VS, tag: V, source: TNO2026}
+  - {name: bmp_raw_salgado, value: 83.45, unit: L CH4/kg VS, tag: V, source: SALGADO2022, conflict: "Table 7 swaps RB and SF values"}
+  - {name: bmp_liquid_salgado, value: 159.7, unit: L CH4/kg VS, tag: V, source: SALGADO2022}
+  - {name: k_hydrolysis_salgado, value: 0.115, unit: 1/d, tag: V, source: SALGADO2022, how: raw biomass}
+  - {name: bmp_control_chikani, value: 224.19, unit: L CH4/kg VS, tag: V, source: CHIKANI2022, conflict: "3 to 10 times TNO raw (23.5)"}
+  - {name: bmp_lowT_liquors, dist: {type: uniform, low: 20, high: 250}, unit: L CH4/kg VS, tag: P, source: none, how: "TNO did not digest low temperature liquors"}
+  # ---------------- economics ----------------
+  - {name: alginate_price_TNO, value: 8, unit: EUR/kg, tag: V, source: TNO2026}
+  - {name: fucoidan_price_TNO, value: 30, unit: EUR/kg, tag: V, source: TNO2026}
+  - {name: alginate_price_usd, dist: {type: triangular, low: 1.65, mode: 8.15, high: 13.35}, unit: USD/kg, tag: S, source: user, how: "earlier work, NOT VERIFIED"}
+  - {name: biochar_price, dist: {type: uniform, low: 200, high: 800}, unit: USD/t, tag: S, source: user, how: "543 earlier, NOT VERIFIED"}
+  - {name: capex_ref, value: 30.772, unit: MUSD at 20000 t DM/yr, tag: S, source: FLORES2025, how: "NOT VERIFIED this session"}
+  - {name: opex_ref, value: 11.662, unit: MUSD/yr, tag: S, source: FLORES2025, how: "NOT VERIFIED this session"}
+  - {name: capex_scale_exponent, dist: {type: uniform, low: 0.5, high: 0.8}, unit: "-", tag: S, source: TNO2026, how: "TNO uses 0.6"}
+  - {name: crf, value: 0.177, unit: 1/yr, tag: S, source: user}
+  - {name: fixed_overhead, value: 150000, unit: USD/yr, tag: S, source: user}
+  # ---------------- supply ----------------
+  - {name: qroo_collected_2025, value: 96000, unit: t, tag: V, source: NMAS2026, how: "news, weak"}
+  - {name: qroo_expected_2026, value: 119000, unit: t, tag: V, source: NMAS2026}
+  - {name: removal_2015_cancun_pmorelos, value: 2360, unit: m3/km, tag: V, source: URIBE2022, how: "cited Rodriguez-Martinez 2016"}
+  - {name: beach_collection_2018_peak, value: 4500, unit: m3/km/month, tag: V, source: CHAVEZ2020, how: "Mar-Aug 2018 mean, range 700-31500"}
+  - {name: supply_monthly_shape, value: [0.3, 0.4, 0.6, 0.8, 1.0, 1.3, 1.4, 1.3, 1.1, 0.7, 0.4, 0.3], unit: relative, tag: S, source: "URIBE2022; CHAVEZ2020",
+     how: "shape chosen to follow peak Jun-Sep (URIBE2022 summary), decline from October; no monthly numbers in any source"}
+  - {name: supply_monthly_autocorr_lag1, dist: {type: uniform, low: 0.2, high: 0.8}, unit: "-", tag: S, source: URIBE2022, how: "significant autocorrelation lags 1-4 months, coefficient > 0.2"}
+  - {name: supply_zero_year_prob, dist: {type: uniform, low: 0.1, high: 0.3}, unit: "-", tag: S, source: URIBE2022, how: "low years 2016-2017 in 2014-2020 series"}
+  # ---------------- added in Phase 2 ----------------
+  - {name: salt_nacl_db, dist: {type: uniform, low: 0.02, high: 0.12}, unit: kg/kg DM, tag: P, source: none, how: "TNO reports K, Na, Ca, Mg as main ash cations; NaCl share of DM not reported"}
+  - {name: sand_db, dist: {type: uniform, low: 0.0, high: 0.15}, unit: kg/kg DM, tag: S, source: none, how: "beach collection contamination; no data"}
+  - {name: wash_sand_removal, dist: {type: uniform, low: 0.5, high: 0.95}, unit: "-", tag: P, source: none}
+  - {name: press_salt_to_liquor, dist: {type: uniform, low: 0.2, high: 0.6}, unit: "-", tag: P, source: none, how: "dissolved salt follows water removed in press; this is the share beyond water-proportional removal set to 0 in base"}
+  - {name: press_as_to_liquor, dist: {type: uniform, low: 0.0, high: 0.2}, unit: "-", tag: P, source: none}
+  - {name: press_dm_loss, dist: {type: uniform, low: 0.0, high: 0.05}, unit: kg/kg DM, tag: P, source: none, how: "VINCENT: liquor 0 to 0.5 Brix"}
+  - {name: press_throughput_t_h, dist: {type: uniform, low: 0.5, high: 5}, unit: t fresh/h per press, tag: P, source: none}
+  - {name: extraction_acid_T_C, value: 50, unit: C, tag: V, source: TNO2026, how: "fucoidan step 50 C, 3 h, pH 4.5"}
+  - {name: extraction_acid_time_h, value: 3, unit: h, tag: V, source: TNO2026}
+  - {name: extraction_LS_acid, value: 10, unit: g/g DM, tag: V, source: TNO2026}
+  - {name: extraction_LS_alkali, value: 20, unit: g/g DM, tag: V, source: TNO2026}
+  - {name: extraction_alkali_T_C, dist: {type: uniform, low: 25, high: 60}, unit: C, tag: S, source: none, how: "TNO alkaline step temperature read as room temperature, NOT VERIFIED"}
+  - {name: extraction_k_per_h, dist: {type: uniform, low: 0.5, high: 3}, unit: 1/h, tag: P, source: none, how: "no time series found; Y_inf reached within the stated hold"}
+  - {name: extraction_heat_recovery, dist: {type: uniform, low: 0.0, high: 0.7}, unit: "-", tag: S, source: none}
+  - {name: na2co3_kg_per_kgDM, dist: {type: uniform, low: 0.1, high: 0.6}, unit: kg/kg DM, tag: P, source: none}
+  - {name: ethanol_loss_kg_per_kg_alg, dist: {type: uniform, low: 0.5, high: 5}, unit: kg/kg alginate, tag: P, source: none}
+  - {name: alginate_ash_frac, value: 0.243, unit: kg/kg product, tag: V, source: TNO2026, how: "high-T alginate ash 24.31 % DW; low-T alginate ash not read, used as proxy (S use)"}
+  - {name: fucoidan_ash_frac, value: 0.238, unit: kg/kg product, tag: V, source: TNO2026, how: "crude fucoidan high-T 23.8 % DW, proxy"}
+  - {name: residue_ash_frac, dist: {type: uniform, low: 0.10, high: 0.40}, unit: kg/kg product, tag: S, source: TNO2026, how: "high-T residue 10.0 %, 15.5 % at scale; low-T residue not read"}
+  - {name: as_to_alginate, dist: {type: uniform, low: 0.0, high: 0.3}, unit: share of As in, tag: P, source: none}
+  - {name: as_to_fucoidan, dist: {type: uniform, low: 0.0, high: 0.2}, unit: share of As in, tag: P, source: none}
+  - {name: as_to_residue, dist: {type: uniform, low: 0.2, high: 0.8}, unit: share of As in, tag: P, source: none}
+  - {name: residue_moisture_wb, dist: {type: uniform, low: 0.70, high: 0.85}, unit: kg/kg wet, tag: P, source: none, how: "wet residue after filtration"}
+  - {name: bale_moisture_wb, value: 0.15, unit: kg/kg wet, tag: S, source: user}
+  - {name: gate_as_limit_food_mgkg, value: 3.0, unit: mg/kg, tag: P, source: none, how: "limit for total As in food additives NOT FOUND in sources opened; placeholder only, do not cite"}
+  # ---------------- added in Phases 3 to 5 ----------------
+  - {name: pyro_T_C, value: 500, unit: C, tag: S, source: none, how: "design choice"}
+  - {name: pyro_tau_min, dist: {type: uniform, low: 30, high: 90}, unit: min, tag: S, source: none, how: "design variable; time constant 54 min at 500 C (E from FAROBIE2022)"}
+  - {name: pyro_Ea_shift, dist: {type: triangular, low: -5, mode: 0, high: 20}, unit: kJ/mol, tag: S, source: "FAROBIE2022; LOPEZSOSA2020; MONG2020", how: "TGA Ea 19 to 186 kJ/mol conflict; shift on batch-fit Ea for sensitivity only"}
+  - {name: digestion_hrt_d, dist: {type: uniform, low: 15, high: 30}, unit: d, tag: S, source: none}
+  - {name: dryer_heat_eff, dist: {type: uniform, low: 0.3, high: 0.7}, unit: "-", tag: S, source: none, how: "share of supplied heat that evaporates water in heated-air dryer"}
+  - {name: elec_kwh_per_t_fresh, dist: {type: uniform, low: 30, high: 150}, unit: kWh/t fresh, tag: P, source: none, how: "all nodes together"}
+  - {name: elec_price, dist: {type: uniform, low: 0.08, high: 0.20}, unit: USD/kWh, tag: S, source: none}
+  - {name: external_fuel_price, dist: {type: uniform, low: 10, high: 25}, unit: USD/GJ, tag: S, source: none, how: "LPG or diesel heat, NOT VERIFIED"}
+  - {name: eur_usd, value: 1.08, unit: USD/EUR, tag: S, source: none, how: "conversion for TNO prices, NOT VERIFIED for 2026"}
+  - {name: carbon_credit_price, dist: {type: uniform, low: 0, high: 150}, unit: USD/t CO2e, tag: S, source: none, how: "optional scenario only"}
+  - {name: pyro_T_onset_C, dist: {type: uniform, low: 150, high: 250}, unit: C, tag: S, source: none, how: "rates set to zero below onset; FAROBIE2022 kinetics alone convert 4.5 % in 10 h at 25 C (fails limiting case)"}
