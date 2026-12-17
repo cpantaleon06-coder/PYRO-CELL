@@ -1,4 +1,4 @@
-"""Export the registry values the web app uses to PYRO-CELL/src/data/params.generated.json.
+"""Export the registry values the web app uses to src/data/params.generated.json.
 
 Usage: python scripts/export_app_params.py [out_path]
 The JSON is generated; never edit it by hand. Add a name to APP_PARAMS when the app needs it.
@@ -12,7 +12,7 @@ import yaml
 from pyrocell.registry import ROOT, central, git_hash, params
 
 APP_PARAMS = ["fresh_moisture_wb", "cake_moisture_wb", "bale_moisture_wb", "press_kwh_per_t"]
-DEFAULT_OUT = ROOT.parent / "PYRO-CELL/src/data/params.generated.json"
+DEFAULT_OUT = ROOT.parent / "src/data/params.generated.json"
 
 
 def entry(p):
