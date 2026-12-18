@@ -15,15 +15,17 @@ Cambios de la v10.5 que afectan esta ficha (ver `docs/arsenico/remocion-arsenico
 
 En México no encontré una norma propia de biochar; hay que preguntar a Cofepris/Senasica (matriz de permisos P-09).
 
-| Parámetro | EBC-Agro / Urban | EBC-AgroOrganic | EBC-Feed (v10.3; en v10.5 → FeedPlus) |
+| Parámetro | EBC-Agro / Urban | EBC-AgroOrganic | EBC-FeedPlus (v10.5; reemplaza a Feed) |
 |---|---|---|---|
 | Arsénico (mg/kg MS) | 13 | 13 | 2 (88 % MS) |
-| Plomo | 120 | 45 | 10 |
-| Cadmio | 1.5 | 0.7 | 0.8 |
-| Mercurio | 1 | 0.4 | 0.1 |
+| Plomo | 120 | 45 | 5 (88 % MS) |
+| Cadmio | 1.5 | 0.7 | 0.5 (88 % MS) |
+| Mercurio | 1 | 0.4 | 0.1 (88 % MS) |
 | Cu / Ni / Zn / Cr | 100 / 50 / 400 / 90 | 70 / 25 / 200 / 70 | 70 / 25 / 200 / 70 |
 | H/Corg (molar) | < 0.7 | < 0.7 | < 0.4 |
-| HAP (16 EPA / 8 EFSA) | ≤ 6 / ≤ 1 mg/kg | ≤ 6 / ≤ 1 | declarar / ≤ 1 |
+| HAP (16 EPA / 8 EFSA) | Agro ≤ 6 (±2.4) / ≤ 1; Urban: declarar / ≤ 1 | ≤ 6 (±2.4) / ≤ 1 | ≤ 6 (±2.4) / ≤ 1 |
+
+Límites de la tabla: EBC v10.5E, Tab. 1 (§6.2), Tab. 2 (§7.5) y §7.11 (HAP). Revisado 18-dic-2026. Cambios contra la v10.3: en FeedPlus, plomo 10 → 5 y cadmio 0.8 → 0.5; HAP 16 EPA en FeedPlus pasa de "declarar" a ≤ 6. Cu y Zn de Agro y AgroOrganic pueden no aplicar si el biochar se vende como fertilizante de micronutrientes (nota de Tab. 1). EBC-Basic: §7.5 dice que solo se declaran los metales; Tab. 1 muestra valores. El texto no es claro; hay que preguntar a EBC si se usa esa clase.
 
 ### Estimación de arsénico en nuestro biochar (E sobre supuestos P) — hallazgo importante
 - Arsénico en sargazo: 74.2 mg/kg MS (ADR-001, V en fuente) → 14.8 g por t fresca (× 200 kg MS).
