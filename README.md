@@ -4,6 +4,8 @@
 
 ![PYRO-CELL dashboard](./public/dashboard-screenshot.png)
 
+> **Pyro-Cell Engineering Platform (MVP)** — `#/plataforma` in the app: process diagram, mass, water, energy and arsenic balances, assumption register, scenario comparison and preliminary economics, computed in the browser from the Python model. See [docs/PLATAFORMA_MVP.md](docs/PLATAFORMA_MVP.md).
+
 ## Inspiration
 
 Sargassum blooms are not just a beach nuisance. As the mats decompose on the shore, they drive hypoxia and eutrophication in coastal waters, release hydrogen sulfide, and can leach arsenic and heavy metals into the water column. 2026 is already a near-record bloom year across the Atlantic and Caribbean.

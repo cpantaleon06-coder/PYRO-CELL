@@ -162,6 +162,12 @@ function Hero({ onEnter }: { onEnter: () => void }) {
             >
               {t.landing.nav.plant3d}
             </a>
+            <a
+              href="#/plataforma"
+              className="text-sm font-display font-semibold px-4 py-2 rounded-none border border-paper-ink/25 text-paper-ink/90 hover:bg-paper-ink/10 transition-colors"
+            >
+              Engineering Platform · MVP
+            </a>
             <button
               onClick={onEnter}
               className="text-sm font-display font-semibold px-4 py-2 rounded-none bg-accent-bright text-white hover:opacity-90 transition-opacity"
@@ -197,6 +203,12 @@ function Hero({ onEnter }: { onEnter: () => void }) {
             >
               {h.ctaSim}
             </button>
+            <a
+              href="#/plataforma"
+              className="font-display font-semibold text-sm border border-paper-ink/30 text-paper-ink rounded-none px-8 py-4 hover:bg-paper-ink/10 transition-colors"
+            >
+              Engineering Platform · MVP
+            </a>
             <a
               href="/planta-3d.html"
               className="font-display font-semibold text-sm border border-paper-ink/30 text-paper-ink rounded-none px-8 py-4 hover:bg-paper-ink/10 transition-colors"
