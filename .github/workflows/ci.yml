@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   check:
-    name: Type check, lint y build
+    name: Type check, lint, tests y build
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -32,6 +32,9 @@ jobs:
 
       - name: Lint (oxlint)
         run: npm run lint
+
+      - name: Tests (vitest)
+        run: npm test
 
       - name: Build (vite)
         run: npx vite build
