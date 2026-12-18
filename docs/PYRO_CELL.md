@@ -1,5 +1,8 @@
 # PYRO_CELL — Diseño de Proceso (v2, corregido)
 
+> **Documento histórico.** Describe el diseño v2 de la hackathon (sept 2026): centrífuga, invernadero solar y torre de pirólisis de 1,500 kg/día. Ya no es el diseño de PyroCell. El diseño vigente es la línea modular v4 de 200/400 m²: arquitectura en `adr/ADR-001-arquitectura-modular-pyrocell.md`, modelo de proceso en `../pyrocell/` (cifras en `../pyrocell/params/registry.yaml` y `../pyrocell/docs/LEDGER.md`), CAD en `../cad/`. La torre sigue como escenario T del modelo (ver `conciliacion/`). No uses las cifras de este documento como cifras de la planta actual.
+
+
 Resumen: Confirmar deadline real en Devpost (30 sept, confirmado, 9:00pm PDT). Track primario Track 2 (Data-to-Insight), secundario Track 6 (Resilience). Alcance MVP: calculadora energética + calculadora económica + dashboard de monitoreo simulado + módulo de validación IA. Repo público en GitHub. Setup en Vercel.
 
 **Cambios respecto a v1:** la Etapa 1 (centrifugado) tenía un error físico (tracción a pedales especificada para un proceso que requiere 33 kW, cuando un humano sostiene 75-150 W). La Etapa 2 (invernadero) tenía un déficit energético no declarado (recibe 71% de la energía solar pasiva que necesita). Ambas se corrigen abajo con dos rutas concretas cada una.

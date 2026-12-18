@@ -11,6 +11,6 @@
 | `../pyrocell/docs/` | MODEL, VALIDATION y LEDGER del modelo Python |
 | `../cad/` | Línea modular 200/400 m² (v4): `planta_pyrocell.py`, modelos FreeCAD y vistas |
 
-`PYRO_CELL.md` describe el diseño anterior (centrífuga, invernadero y torre).
+`PYRO_CELL.md` describe el diseño anterior (centrífuga, invernadero y torre) y lo marca como histórico. En `../esquema_datos.md`, la sección 1 (energía) está marcada como obsoleta; las secciones 2 a 5 siguen en uso.
 
 Etiquetas: **V** verificado en fuente, **E** estimado, **S** supuesto, **P** pendiente.
