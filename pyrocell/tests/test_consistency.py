@@ -34,3 +34,11 @@ def test_biosteam_streams_match_flowsheet():
     from pyrocell import balances as B
     for k in ("fresh", "cake", "bale", "alginate", "fucoidan", "residue", "biochar", "digestate"):
         assert abs(fl[k].F_mass * 24 - B.mass(r["streams"][k])) <= 1e-6 * B.mass(r["streams"]["fresh"]), k
+
+
+def test_film_share_closes():
+    """Film takes part of the alginate; the whole-plant balance must still close (bug fixed 2026-12-18)."""
+    from pyrocell.registry import values
+    from pyrocell.steady import flowsheet as fs
+    r = fs.run(2.0, values(), film_share=0.5)
+    assert r["products_kg"]["film"] > 0

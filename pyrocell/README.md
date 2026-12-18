@@ -47,6 +47,12 @@ Other commands:
 .venv/bin/pyrocell ledger
 ```
 
+Web platform data (full registry and the reference cases the TypeScript engine must match, see `../docs/PLATAFORMA_MVP.md`):
+
+```bash
+.venv/bin/python scripts/export_platform.py
+```
+
 ```bash
 .venv/bin/python -m pytest -q tests
 ```
