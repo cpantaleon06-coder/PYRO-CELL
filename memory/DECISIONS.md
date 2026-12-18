@@ -9,3 +9,4 @@ Format: date | decision | reason | source
 2026-12-18 | Port order: drying yard, then pyrolysis ODE and sampling loop, then the MATLAB route model | Measured cost: 2.0 s per yard year, 6.6 of 7.5 ms per Monte Carlo draw in the ODE | docs/engine/MATLAB_PORT.md
 2026-12-18 | Parity test runs the Python ODE at rtol 1e-12 | At the current rtol 1e-9 Python itself is off by up to 8.9e-10, so a correct kernel could fail | docs/engine/MATLAB_PORT.md
 2026-12-18 | Sampling (LHS, Sobol, supply) stays in Python; C++ evaluates the sample matrix | Same draws in both engines, no extra random library | docs/engine/MATLAB_PORT.md
+2026-12-18 | The Master Plan file is confidential: local only, in `.gitignore`. Secrets go in `.env` (already ignored) | The GitHub repo is public. Other machines need a copy of the file by hand | Carlo in chat

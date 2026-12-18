@@ -39,3 +39,6 @@ CC-Session-Logs
 # FreeCAD
 *.FCBak
 __pycache__
+
+# Confidential documents: keep local, never commit
+docs/engine/MASTER_PLAN_v1.0.md
