@@ -1,0 +1,5 @@
+# Gate status. Carlo or Sharon edit this file when a letter or result arrives. Claude never marks a gate met without a file in evidence.
+G1_supply: {status: pending, evidence: null, note: "letter with site, monthly volume high and low season, delivery cost, permit route"}
+G2_demand: {status: pending, evidence: [], note: "2 letters with product, spec, monthly volume, indicative price"}
+G3_decision: {status: pending, evidence: null, note: "go / adjust / stop, needs G1, G2, lab stage 1 and permits answer"}
+G4_tranche2: {status: pending, evidence: null, note: "lab-validated yields, arsenic below buyer limit, 1 binding letter, regulator opinion"}
