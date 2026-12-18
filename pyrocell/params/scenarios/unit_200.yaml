@@ -1,0 +1,7 @@
+name: unit_200
+line_option: M200
+plant_route: B
+dryer: heated
+dryer_dT: 15
+bed_loading_kgDM_m2: 4.0
+seed: 0

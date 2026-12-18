@@ -3,12 +3,13 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>PYRO-CELL — Planta de procesamiento 3D</title>
+<title>PYRO-CELL — Planta modular 3D</title>
+<link rel="icon" href="data:," />
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Poppins:wght@400;500&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root{
-    --ink:#f2f5f8; --muted:#93a4b3; --accent:#5b7cff; --carbon:#16181d;
-    --energy:#e3a03c; --water:#4fb8ae; --surplus:#7cb86b; --deficit:#e0654a;
+    --ink:#f2f5f8; --muted:#93a4b3; --accent:#5b7cff; --carbon:#12151a;
+    --energy:#e3a03c; --water:#4fb8ae; --open:#7cb86b; --industrial:#5b8fd6;
   }
   *{box-sizing:border-box}
   html,body{margin:0;height:100%;background:var(--carbon);color:var(--ink);
@@ -35,48 +36,69 @@
 
   #hint{position:absolute;left:28px;bottom:24px;font-size:12px;color:var(--muted);pointer-events:none}
   #hint b{color:#c7d3dd;font-weight:500}
+  #hint .zones-m{display:none}
 
   #legend{position:absolute;right:28px;bottom:24px;font-size:11px;color:var(--muted);text-align:right;line-height:1.7;pointer-events:none}
   #legend b{color:#c7d3dd;font-weight:500}
   .sw{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:6px;vertical-align:middle}
 
-  /* ---- Etiquetas de cada parte ---- */
+  /* ---- Etiquetas de cada nodo ---- */
   .lbl{position:relative;font-family:"Space Grotesk",sans-serif;font-size:11px;font-weight:600;
-    color:#e9eef5;background:rgba(22,24,29,.88);border:1px solid rgba(255,255,255,.16);
-    border-left:3px solid var(--accent);border-radius:5px;padding:5px 9px;white-space:nowrap;
-    cursor:help;pointer-events:auto;box-shadow:0 2px 10px rgba(0,0,0,.5);
+    color:#e9eef5;background:rgba(18,21,26,.9);border:1px solid rgba(255,255,255,.16);
+    border-left:3px solid var(--accent);border-radius:5px;padding:5px 9px;max-width:210px;
+    line-height:1.3;cursor:help;pointer-events:auto;box-shadow:0 2px 10px rgba(0,0,0,.5);
     transition:border-color .15s,background .15s}
-  .lbl:hover{background:rgba(22,24,29,.98);border-color:var(--accent)}
+  .lbl:hover{background:rgba(18,21,26,.99);border-color:var(--accent)}
   .lbl .n{font-family:"IBM Plex Mono",monospace;color:#8fa6ff;margin-right:6px}
   .lbl small{display:block;font-family:"Poppins",sans-serif;font-weight:400;font-size:10px;
-    color:#9db0c0;margin-top:3px}
-  .lbl.compact{font-size:10px;padding:4px 8px}
+    color:#9db0c0;margin-top:3px;white-space:normal}
+  .lbl.compact{font-size:10px;padding:4px 8px;max-width:150px}
   .lbl.compact small{display:none}
-  .lbl.warn{border-left-color:var(--deficit)}
-  .lbl.warn small{color:#f0b3a3}
+  .lbl.warn{border-left-color:var(--energy)}
+  .lbl.warn small{color:#f0c9a3}
+  .lbl:focus-visible{outline:2px solid #3f6dff;outline-offset:2px}
+
+  /* ---- Rótulos de zona y de flujo ---- */
+  .zone{font-family:"Space Grotesk",sans-serif;font-size:10px;font-weight:600;letter-spacing:.16em;
+    text-transform:uppercase;color:#b7c6d3;background:rgba(18,21,26,.72);
+    border:1px solid rgba(255,255,255,.12);border-radius:4px;padding:4px 9px;white-space:nowrap;
+    pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .zone.ind{border-color:rgba(91,143,214,.45);color:#bcd4f0}
+  .zone.open{border-color:rgba(124,184,107,.45);color:#cce5c2}
+  .zone.port{border-color:rgba(79,184,174,.45);color:#bfe7e2;letter-spacing:.22em}
+  .tag{display:inline-flex;align-items:center;gap:6px;font-family:"IBM Plex Mono",monospace;
+    font-size:9.5px;letter-spacing:.03em;color:#cfd9e2;background:rgba(18,21,26,.86);
+    border:1px solid rgba(255,255,255,.12);border-radius:3px;padding:2px 6px;white-space:nowrap;
+    pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.35)}
+  .tag .dot{width:6px;height:6px;border-radius:50%;background:var(--c,#5b7cff);flex:none}
 
   /* Tooltip unico, fuera del contenedor 3D: CSS2DRenderer reescribe el z-index de cada
      etiqueta en cada frame, asi que un tooltip anidado queda tapado por otras etiquetas. */
-  #tip{position:fixed;z-index:100;width:300px;pointer-events:none;
-    background:rgba(16,18,23,.985);border:1px solid rgba(255,255,255,.18);border-top:2px solid var(--accent);
+  #tip{position:fixed;z-index:100;width:310px;pointer-events:none;
+    background:rgba(14,17,22,.985);border:1px solid rgba(255,255,255,.18);border-top:2px solid var(--accent);
     border-radius:6px;padding:11px 13px;font-family:"Poppins",sans-serif;font-weight:400;
     font-size:11.5px;line-height:1.55;color:#c7d3dd;box-shadow:0 14px 40px rgba(0,0,0,.7);
     opacity:0;transform:translateY(-4px);transition:opacity .18s,transform .18s}
   #tip.show{opacity:1;transform:translateY(0)}
-  #tip.warn{border-top-color:var(--deficit)}
+  #tip.warn{border-top-color:var(--energy)}
   #tip .flag{display:block;margin-top:8px;padding-top:8px;border-top:1px solid rgba(255,255,255,.12);
-    color:#f0b3a3;font-size:11px}
-  .lbl:focus-visible{outline:2px solid #3f6dff;outline-offset:2px}
+    color:#f0c9a3;font-size:11px}
 
-  /* Pantallas angostas: título arriba, controles debajo, sin leyenda (las etiquetas ya
-     nombran cada etapa) para que nada se encime sobre el modelo. */
   @media (max-width:760px){
     #title{top:16px;left:16px;right:16px}
     #title h1{font-size:17px}
     #controls{top:72px;left:16px;right:16px;justify-content:flex-start}
     #legend{display:none}
     #hint{left:16px;right:16px;bottom:16px}
-    #tip{width:calc(100vw - 24px);max-width:300px}
+    #tip{width:calc(100vw - 24px);max-width:310px}
+    .lbl{font-size:10px;max-width:34px;min-width:24px;padding:4px 6px;text-align:center;
+      border-left:0;border-bottom:2px solid var(--accent)}
+    .lbl .n{margin:0;color:#e4ebff}
+    .lbl .t,.lbl small{display:none}
+    .tag{display:none}
+    .zone{display:none}
+    .zone.port{display:block;font-size:7px;padding:1px 5px;letter-spacing:.06em}
+    #hint .zones-m{display:block;margin:6px 0 0;font-size:10px;color:#93a4b3}
   }
 </style>
 </head>
@@ -86,8 +108,8 @@
 <!-- Los textos se rellenan desde el diccionario del script (4 idiomas). El español
      queda escrito aquí solo como respaldo si el módulo no llegara a cargar. -->
 <div id="title">
-  <h1 data-i18n="title">PYRO-CELL — Planta de procesamiento</h1>
-  <p data-i18n="subtitle">Layout 3D · huella 45 × 25 m · geometría de plano.m</p>
+  <h1 data-i18n="title">PYRO-CELL — Planta modular</h1>
+  <p data-i18n="subtitle">Piloto · 1 módulo de cada tipo · diseño modular · ADR-001 rev. 2</p>
 </div>
 
 <div id="controls">
@@ -99,13 +121,14 @@
 
 <div id="tip"></div>
 
-<div id="hint"><span data-i18n="hintA">Arrastra para girar · rueda para acercar ·</span> <b data-i18n="hintB">pasa el cursor sobre una etiqueta</b> <span data-i18n="hintC">para ver qué hace</span></div>
+<div id="hint"><span data-i18n="hintA">Arrastra para girar · rueda para acercar ·</span> <b data-i18n="hintB">pasa el cursor sobre una etiqueta</b> <span data-i18n="hintC">para ver qué hace</span>
+  <span class="zones-m" data-i18n="zonesMobile">Zona abierta al oeste (A, S, R) · lote industrial al este</span></div>
 
 <div id="legend">
-  <div><span class="sw" style="background:#4fb8ae"></span><b data-stage="0">Etapa 1</b> · <span data-legend="0">recepción y centrifugado</span></div>
-  <div><span class="sw" style="background:#7cb86b"></span><b data-stage="1">Etapa 2</b> · <span data-legend="1">invernadero + colectores</span></div>
-  <div><span class="sw" style="background:#e0654a"></span><b data-stage="2">Etapa 3</b> · <span data-legend="2">reactor de pirólisis</span></div>
-  <div><span class="sw" style="background:#4aa8d8"></span><b data-stage="3">Etapa 4</b> · <span data-legend="3">filtros de biochar</span></div>
+  <div><span class="sw" style="background:#7cb86b"></span><span data-legend="0">zona abierta · puerto</span></div>
+  <div><span class="sw" style="background:#5b8fd6"></span><span data-legend="1">lote industrial</span></div>
+  <div><span class="sw" style="background:#e3a03c"></span><span data-legend="2">camión de pacas</span></div>
+  <div><span class="sw" style="background:#4fb8ae"></span><span data-legend="3">tubería corta</span></div>
 </div>
 
 <script type="importmap">
@@ -120,18 +143,19 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
 
-// plano.m: X = largo 0-45 m, Y = ancho 0-25 m, Z = altura.
-// Three.js usa Y vertical, asi que mapeamos three(x, z_plano, y_plano).
-const P = (x, y, z = 0) => new THREE.Vector3(x, z, y);
-
+// Coordenadas de escena: X = este, Y = altura, Z = sur. Un metro = un metro.
+// La planta se dibuja como dos zonas separadas: abierta (oeste, junto al puerto) e
+// industrial (este), unidas solo por la ruta del camión de pacas.
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x16181d);
-scene.fog = new THREE.Fog(0x16181d, 65, 170);
+scene.background = new THREE.Color(0x171b21);
+scene.fog = new THREE.Fog(0x171b21, 150, 400);
 
-const camera = new THREE.PerspectiveCamera(48, innerWidth / innerHeight, 0.1, 500);
+const camera = new THREE.PerspectiveCamera(46, innerWidth / innerHeight, 0.1, 900);
 const renderer = new THREE.WebGLRenderer({ antialias: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
 renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.18;
 document.getElementById('app').appendChild(renderer.domElement);
 
 const labelRenderer = new CSS2DRenderer();
@@ -144,369 +168,669 @@ document.getElementById('app').appendChild(labelRenderer.domElement);
 
 const controls = new OrbitControls(camera, renderer.domElement);
 controls.enableDamping = true;
-controls.target.set(22.5, 2, 12.5);
-controls.maxPolarAngle = Math.PI / 2.05; // no dejar que la camara baje del suelo
-camera.position.set(-16, 22, 44);
-// En vertical (teléfono) el encuadre horizontal no cabe: se aleja la cámara en su misma
-// dirección, y la niebla con ella para que el modelo no se deslave.
-{
+controls.target.set(92, 0, 30);
+controls.maxPolarAngle = Math.PI / 2.05; // no dejar que la cámara baje del suelo
+controls.minDistance = 30;
+controls.maxDistance = 340;
+camera.position.set(92, 120, 131);
+// Encuadre: se calcula la distancia mínima para que quepan las dos zonas a lo ancho
+// (la planta es mucho más larga que profunda) y, en vertical, la cámara se aleja en su
+// misma dirección. La niebla se escala con ella para que el modelo no se deslave.
+const FOG_NEAR = 150, FOG_FAR = 400;
+function fitView() {
   const aspect = innerWidth / innerHeight;
-  const k = aspect < 1 ? Math.min(1.7, 0.8 / aspect) : 1;
-  camera.position.sub(controls.target).multiplyScalar(k).add(controls.target);
-  scene.fog.near *= k;
-  scene.fog.far *= k;
+  const vFov = THREE.MathUtils.degToRad(camera.fov);
+  const hFov = 2 * Math.atan(Math.tan(vFov / 2) * aspect);
+  const distW = 112 / Math.tan(hFov / 2);
+  const distH = 45 / Math.tan(vFov / 2);
+  const dist = Math.max(140, distW, distH);
+  const dir = camera.position.clone().sub(controls.target).normalize();
+  camera.position.copy(controls.target).add(dir.multiplyScalar(dist));
+  controls.maxDistance = Math.max(340, dist * 1.25); // el encuadre vertical pide más distancia
+  const k = dist / 150;
+  scene.fog.near = FOG_NEAR * k;
+  scene.fog.far = FOG_FAR * k;
+}
+fitView();
+// Si el visitante ya ha girado o hecho zoom, el encuadre no se toca al redimensionar.
+let userMoved = false;
+controls.addEventListener('start', () => { userMoved = true; });
+
+scene.add(new THREE.HemisphereLight(0xe6f0ff, 0x2a3138, 0.95));
+scene.add(new THREE.AmbientLight(0xffffff, 0.28));
+const key = new THREE.DirectionalLight(0xfff1dc, 2.1);
+key.position.set(50, 100, 70);
+scene.add(key);
+const rim = new THREE.DirectionalLight(0x6f92ff, 0.8);
+rim.position.set(-60, 45, -50);
+scene.add(rim);
+const front = new THREE.DirectionalLight(0xffffff, 0.35);
+front.position.set(120, 35, 150);
+scene.add(front);
+
+// ================= Materiales y primitivas =================
+const BASE = 0.16; // cota de losas de zona
+
+function stdMat(color, opts = {}) {
+  return new THREE.MeshStandardMaterial({
+    color,
+    roughness: opts.roughness ?? 0.72,
+    metalness: opts.metalness ?? 0.12,
+    emissive: opts.emissive ?? 0x000000,
+    emissiveIntensity: opts.emissiveIntensity ?? 1,
+    transparent: !!opts.transparent,
+    opacity: opts.opacity ?? 1,
+  });
 }
 
-scene.add(new THREE.AmbientLight(0xffffff, 0.55));
-const key = new THREE.DirectionalLight(0xffffff, 1.5);
-key.position.set(30, 40, 20);
-scene.add(key);
-const rim = new THREE.DirectionalLight(0x5b7cff, 0.85);
-rim.position.set(-25, 15, -15);
-scene.add(rim);
+function addBox(cx, cz, w, d, h, color, y0 = BASE, opts = {}) {
+  const mesh = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), stdMat(color, opts));
+  mesh.position.set(cx, y0 + h / 2, cz);
+  scene.add(mesh);
+  if (opts.edges) {
+    const e = new THREE.LineSegments(
+      new THREE.EdgesGeometry(mesh.geometry),
+      new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: opts.edgeOpacity ?? 0.16 })
+    );
+    e.position.copy(mesh.position);
+    scene.add(e);
+  }
+  return mesh;
+}
 
-// ---- Suelo ----
-const slab = new THREE.Mesh(
-  new THREE.BoxGeometry(45, 0.25, 25),
-  new THREE.MeshStandardMaterial({ color: 0x232b36, roughness: 0.95 })
+function addCyl(cx, cz, r, h, color, y0 = BASE, opts = {}) {
+  const m = new THREE.Mesh(new THREE.CylinderGeometry(r, opts.rBottom ?? r, h, opts.seg ?? 28), stdMat(color, opts));
+  m.position.set(cx, y0 + h / 2, cz);
+  scene.add(m);
+  return m;
+}
+
+function addPost(cx, cz, h, r = 0.11, color = 0x7d8b97, y0 = BASE) {
+  return addCyl(cx, cz, r, h, color, y0, { metalness: 0.55, roughness: 0.45, seg: 8 });
+}
+
+function addPipe(a, b, r, color, opts = {}) {
+  const dir = new THREE.Vector3().subVectors(b, a);
+  const len = dir.length();
+  const m = new THREE.Mesh(
+    new THREE.CylinderGeometry(r, r, len, 10),
+    stdMat(color, { metalness: 0.55, roughness: 0.4, emissive: opts.emissive ?? 0x000000, emissiveIntensity: opts.emissiveIntensity ?? 1 })
+  );
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), dir.normalize());
+  scene.add(m);
+  return m;
+}
+
+function addTank(cx, cz, r, h, color, y0 = BASE) {
+  const t = addCyl(cx, cz, r, h, color, y0, { metalness: 0.45, roughness: 0.35, edges: false });
+  const cap = addCyl(cx, cz, r * 1.04, 0.18, 0x64717c, y0 + h - 0.1, { metalness: 0.5, roughness: 0.4 });
+  return { body: t, cap };
+}
+
+function addBale(cx, cz, y = BASE, color = 0x8a7a4a, r = 0.62, len = 2.2) {
+  const m = new THREE.Mesh(
+    new THREE.CylinderGeometry(r, r, len, 14),
+    stdMat(color, { roughness: 0.95, metalness: 0 })
+  );
+  m.position.set(cx, y + r, cz);
+  m.rotation.z = Math.PI / 2; // eje a lo largo de X
+  scene.add(m);
+  return m;
+}
+
+function addBelt(x1, z1, x2, z2, y = BASE + 1.3, color = 0x4a5560) {
+  const a = new THREE.Vector3(x1, y, z1);
+  const b = new THREE.Vector3(x2, y, z2);
+  const len = a.distanceTo(b);
+  const m = new THREE.Mesh(
+    new THREE.BoxGeometry(len, 0.22, 1.25),
+    stdMat(color, { roughness: 0.8, metalness: 0.25 })
+  );
+  m.position.copy(a).add(b).multiplyScalar(0.5);
+  m.quaternion.setFromUnitVectors(new THREE.Vector3(1, 0, 0), b.clone().sub(a).normalize());
+  scene.add(m);
+  for (const t of [0.2, 0.8]) {
+    const p = a.clone().lerp(b, t);
+    addPost(p.x, p.z, y - BASE, 0.07, 0x5c6873);
+  }
+  return m;
+}
+
+function zoneSlab(x1, z1, x2, z2, color) {
+  addBox((x1 + x2) / 2, (z1 + z2) / 2, x2 - x1, z2 - z1, 0.12, color, 0, { roughness: 0.98 });
+  const pts = [
+    new THREE.Vector3(x1, 0.14, z1), new THREE.Vector3(x2, 0.14, z1),
+    new THREE.Vector3(x2, 0.14, z2), new THREE.Vector3(x1, 0.14, z2),
+  ];
+  scene.add(new THREE.LineLoop(
+    new THREE.BufferGeometry().setFromPoints(pts),
+    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.9 })
+  ));
+}
+
+// ================= Suelo, zonas y puerto =================
+const ground = new THREE.Mesh(
+  new THREE.PlaneGeometry(340, 220),
+  stdMat(0x1a2027, { roughness: 1 })
 );
-slab.position.set(22.5, -0.125, 12.5);
-scene.add(slab);
+ground.rotation.x = -Math.PI / 2;
+ground.position.set(90, -0.04, 34);
+scene.add(ground);
 
-const grid = new THREE.GridHelper(70, 35, 0x2f3d4d, 0x222c38);
-grid.position.set(22.5, 0.005, 12.5);
+const grid = new THREE.GridHelper(340, 136, 0x2f3d4a, 0x232d37);
+grid.position.set(90, -0.02, 34);
 scene.add(grid);
 
-function wireBox(x, y, w, d, h, color) {
-  const e = new THREE.LineSegments(
-    new THREE.EdgesGeometry(new THREE.BoxGeometry(w, h, d)),
-    new THREE.LineBasicMaterial({ color, transparent: true, opacity: 0.5 })
-  );
-  e.position.set(x + w / 2, h / 2, y + d / 2);
-  scene.add(e);
-}
-wireBox(0, 0, 45, 25, 8, 0x3b6ea8);
+zoneSlab(2, 2, 70, 56, 0x2c3b32);     // zona abierta, junto al puerto
+zoneSlab(88, 2, 179, 60, 0x2b3442);    // lote industrial
 
-function box(x, y, w, d, h, color, z = 0) {
-  const m = new THREE.Mesh(
-    new THREE.BoxGeometry(w, h, d),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.6, metalness: 0.1 })
-  );
-  m.position.set(x + w / 2, z + h / 2, y + d / 2);
-  scene.add(m);
-  const e = new THREE.LineSegments(
-    new THREE.EdgesGeometry(m.geometry),
-    new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0.2 })
-  );
-  e.position.copy(m.position);
-  scene.add(e);
-  return m;
+// Agua y muelle al sur de la zona abierta.
+const water = new THREE.Mesh(
+  new THREE.PlaneGeometry(80, 26, 1, 1),
+  stdMat(0x1c5266, { roughness: 0.25, metalness: 0.25, transparent: true, opacity: 0.92 })
+);
+water.rotation.x = -Math.PI / 2;
+water.position.set(38, -0.01, 71);
+scene.add(water);
+addBox(38, 57.6, 80, 1.2, 1.1, 0x53616c, 0, { edges: true, roughness: 0.9 });
+for (let x = 6; x <= 70; x += 8) {
+  addCyl(x, 56.4, 0.28, 0.9, 0x6f7b85, 0.55, { metalness: 0.6, roughness: 0.4, seg: 10 });
 }
 
-/** Cilindro apoyado: z es la cota de su BASE, no la del centro. */
-function cyl(x, y, r, h, color, z = 0) {
-  const m = new THREE.Mesh(
-    new THREE.CylinderGeometry(r, r, h, 32),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.45, metalness: 0.25 })
-  );
-  m.position.set(x, z + h / 2, y);
-  scene.add(m);
-  return m;
+// Barcaza de acopio, solo como contexto del puerto.
+addBox(28, 70, 15, 5, 1.4, 0x3a4a55, 0.25, { edges: true, roughness: 0.8 });
+addBox(33, 70, 3.4, 3.4, 2.2, 0x4d5d68, 1.65, { edges: true });
+addBox(24, 70, 4, 3.4, 1.1, 0x5d6b74, 1.65, { roughness: 0.9 });
+
+// ================= Zona abierta · puerto =================
+// A — recepción, lavado y prensa de tornillo (10 t/día fresco)
+addBox(14, 43, 15.6, 17.6, 0.18, 0x2b333b, 0, { roughness: 0.95 }); // solera
+addBox(11.5, 46.5, 13, 9, 4.4, 0x3c6272, BASE, { edges: true });
+addBox(11.5, 46.5, 13.6, 9.6, 0.28, 0x4a6d7d, BASE + 4.4, { edges: true });
+addBox(18.04, 46.5, 0.18, 8.4, 3.2, 0x8fb3bf, BASE, { transparent: true, opacity: 0.28, roughness: 0.2 });
+
+addTank(20, 44.6, 1.55, 3.1, 0x5f97a3);
+addTank(20, 40.4, 1.55, 3.1, 0x5f97a3);
+addPipe(new THREE.Vector3(18.6, BASE + 3.4, 44.6), new THREE.Vector3(20, BASE + 3.4, 44.6), 0.12, 0x7d8b97);
+
+// Prensado bajo cobertizo: tornillo inclinado + tolva + motor.
+addBox(9, 37.4, 8.4, 7.2, 0.22, 0x47545f, BASE + 4.2, { edges: true });
+for (const [px, pz] of [[5.2, 34.2], [12.8, 34.2], [5.2, 40.6], [12.8, 40.6]]) {
+  addPost(px, pz, 4.2);
 }
+const press = new THREE.Mesh(
+  new THREE.CylinderGeometry(0.85, 1.05, 6.2, 20),
+  stdMat(0x8b98a3, { metalness: 0.55, roughness: 0.35 })
+);
+press.position.set(9, BASE + 2.1, 37.6);
+press.rotation.x = Math.PI / 2 - 0.24;
+scene.add(press);
+addBox(9, 34.7, 1.8, 1.6, 1.4, 0x3d4a55, BASE, { edges: true }); // motor
+addCyl(9, 40.4, 1.5, 1.3, 0x6f7b85, BASE + 3.1, { rBottom: 0.45, seg: 12 }); // tolva
+addPipe(new THREE.Vector3(9, BASE + 2.9, 40.8), new THREE.Vector3(9, BASE + 2.9, 42.6), 0.22, 0x6f7b85);
 
-/** Poste de soporte: evita que los equipos elevados queden flotando. */
-function post(x, y, height, r = 0.07, color = 0x8fa3b3) {
-  const m = new THREE.Mesh(
-    new THREE.CylinderGeometry(r, r, height, 8),
-    new THREE.MeshStandardMaterial({ color, roughness: 0.5, metalness: 0.6 })
-  );
-  m.position.set(x, height / 2, y);
-  scene.add(m);
-  return m;
+addBelt(20.5, 44, 27.6, 44, BASE + 1.4);
+
+// S — secado a paca 15 % (5 t/día, 798.3 m²). 39.9 × 20 m = 798.3 m².
+addBox(46, 44, 39.9, 20, 0.18, 0x333a2b, BASE, { roughness: 0.98 });
+for (let i = 0; i < 7; i++) {
+  addBox(44, 36.6 + i * 2.55, 32, 1.5, 0.5, i % 2 ? 0x7d8d4d : 0x6d7d3e, BASE + 0.18, { roughness: 0.98 });
 }
+// Estación de empacado y pacas listas para el camión.
+addBox(61.4, 38.2, 4.2, 3.4, 2.6, 0x6b5a34, BASE, { edges: true });
+addBox(61.4, 38.2, 4.6, 3.8, 0.2, 0x7d6a3e, BASE + 2.6, { edges: true });
+addBale(60.8, 48.2, BASE + 0.18);
+addBale(63.4, 48.2, BASE + 0.18);
+addBale(62.1, 50.6, BASE + 0.18);
+addBale(62.1, 49.4, BASE + 1.42);
 
-// ===== Etapa 1 =====
-box(1, 2, 6, 10, 3, 0x1a6678);
+// R — secado del residuo de extracción (5 t/día, 324.9 m²). 16.25 × 20 m = 324.9 m².
+addBox(34.1, 16, 16.25, 20, 0.18, 0x3a3328, BASE, { roughness: 0.98 });
+for (let i = 0; i < 5; i++) {
+  addBox(34, 8.8 + i * 3.4, 13, 1.2, 0.45, 0x857554, BASE + 0.18, { roughness: 0.98 });
+}
+addBox(27.2, 7.4, 2.6, 2.6, 1.9, 0x4a5560, BASE, { edges: true }); // soplador
+addPipe(new THREE.Vector3(28.5, BASE + 1.2, 7.4), new THREE.Vector3(41, BASE + 1.2, 7.4), 0.16, 0x7d8b97);
 
-// PV 8.3 kWp: paneles inclinados SOBRE POSTES (antes flotaban a 2.3 m sin soporte)
-for (let px = 1.5; px <= 6.5; px += 1.3) {
-  for (let py = 15.5; py <= 22; py += 1.8) {
-    const cx = px + 0.5, cy = py + 0.65;
-    const p = new THREE.Mesh(
-      new THREE.BoxGeometry(1.1, 0.06, 1.4),
-      new THREE.MeshStandardMaterial({ color: 0x21386e, roughness: 0.35, metalness: 0.5 })
+// ================= Lote industrial =================
+// L — control de calidad (arsénico, sales, arena), antes de X.
+addBox(98, 36, 12, 12, 4.2, 0x4d6075, BASE, { edges: true });
+addBox(98, 36, 12.4, 12.4, 0.24, 0x5f7488, BASE + 4.2, { edges: true });
+addBox(98, 30.1, 9.5, 0.16, 2.2, 0x9fc3e0, BASE + 0.9, { transparent: true, opacity: 0.3, roughness: 0.15 });
+addBox(99.5, 36, 2.8, 2.4, 1.4, 0x5b6c7d, BASE + 4.44, { edges: true }); // extracción de gases
+// Dos pacas de muestra: aprobada y desviada.
+addBale(95.4, 27, BASE + 0.12);
+addBale(100.2, 27, BASE + 0.12);
+addPost(95.4, 25.6, 2.6, 0.06, 0x6d7a86);
+addPost(100.2, 25.6, 2.6, 0.06, 0x6d7a86);
+addBox(95.4, 25.6, 0.9, 0.06, 0.55, 0x7cb86b, BASE + 2.1, { roughness: 0.8 });
+addBox(100.2, 25.6, 0.9, 0.06, 0.55, 0xe0654a, BASE + 2.1, { roughness: 0.8 });
+
+// X — extracción de alginato y fucoidano (4 t MS/día).
+addBox(118, 36, 16, 16, 0.18, 0x2a313a, BASE, { roughness: 0.95 });
+addTank(113.2, 33.2, 2.1, 6.2, 0x93a1ad);
+addTank(118.2, 31.8, 2.1, 6.8, 0x9dabb7);
+addTank(123.2, 33.2, 2.1, 6.2, 0x93a1ad);
+const extractor = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.7, 1.7, 8, 24),
+  stdMat(0x9aa7b2, { metalness: 0.5, roughness: 0.3 })
+);
+extractor.position.set(118.2, BASE + 2.1, 40.4);
+extractor.rotation.z = Math.PI / 2;
+scene.add(extractor);
+addBox(118.2, 40.4, 8.6, 3.6, 0.9, 0x39444f, BASE, { edges: true }); // bancada
+for (const x of [113.2, 118.2, 123.2]) {
+  addPipe(new THREE.Vector3(x, BASE + 6.8, 33), new THREE.Vector3(x, BASE + 7.4, 33), 0.14, 0x7d8b97);
+}
+addPipe(new THREE.Vector3(113.2, BASE + 7.4, 33), new THREE.Vector3(123.2, BASE + 7.4, 33), 0.16, 0x7d8b97);
+
+// F — película de alginato (sin dimensionar: volumen simbólico).
+addBox(118, 53, 12, 12, 3.6, 0x4d657a, BASE, { edges: true });
+addBox(118, 53, 12.4, 12.4, 0.22, 0x64819e, BASE + 3.6, { edges: true });
+addBox(118, 59.05, 10, 0.14, 2.6, 0x9fd0e6, BASE + 0.7, { transparent: true, opacity: 0.26, roughness: 0.15 });
+const castingDrum = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.5, 1.5, 3.2, 20),
+  stdMat(0xb4c2ce, { metalness: 0.55, roughness: 0.3 })
+);
+castingDrum.position.set(118, BASE + 1.6, 57.2);
+castingDrum.rotation.z = Math.PI / 2;
+scene.add(castingDrum);
+addBelt(112.8, 57.2, 115.7, 57.2, BASE + 1.1, 0x556472);
+
+// D — digestión anaerobia de licores (sin dimensionar).
+addCyl(139, 35, 4.5, 5.5, 0x4d7d63, BASE);
+const dome = new THREE.Mesh(
+  new THREE.SphereGeometry(4.5, 28, 14, 0, Math.PI * 2, 0, Math.PI / 2),
+  stdMat(0x578a70, { roughness: 0.65, metalness: 0.2 })
+);
+dome.position.set(139, BASE + 5.5, 35);
+scene.add(dome);
+addCyl(139, 35, 1.1, 2.4, 0x64717c, BASE + 9.2, { metalness: 0.5, roughness: 0.4 });
+addCyl(139, 35, 2.4, 0.35, 0x5b6c7d, BASE + 5.4, { metalness: 0.5, roughness: 0.4 });
+addBox(133.6, 30.4, 3, 2.4, 2.1, 0x4a5560, BASE, { edges: true }); // sala de bombas
+
+// P — pirólisis lenta (1 t de residuo seco/día).
+addBox(156, 36, 10, 12, 0.18, 0x2a313a, BASE, { roughness: 0.95 });
+addBox(156, 34.5, 8.8, 4.2, 1.1, 0x39444f, BASE, { edges: true }); // bancada
+const retort = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.75, 1.75, 7.4, 24),
+  stdMat(0x8f4a2c, { metalness: 0.35, roughness: 0.55, emissive: 0x3a1206, emissiveIntensity: 0.45 })
+);
+retort.position.set(156, BASE + 2.5, 34.5);
+retort.rotation.z = Math.PI / 2;
+scene.add(retort);
+const retortBand = new THREE.Mesh(
+  new THREE.CylinderGeometry(1.83, 1.83, 0.55, 24),
+  stdMat(0xff7a3c, { emissive: 0xff5a1e, emissiveIntensity: 1.2, roughness: 0.4 })
+);
+retortBand.position.set(156, BASE + 2.5, 34.5);
+retortBand.rotation.z = Math.PI / 2;
+scene.add(retortBand);
+addCyl(151.2, 34.5, 1.7, 2.8, 0x6f7b85, BASE + 3.4, { rBottom: 0.5, seg: 16 }); // tolva
+addCyl(160.4, 39.6, 1.1, 3.4, 0x6f7b85, BASE + 1.2, { rBottom: 0.28, seg: 16 }); // ciclón
+addCyl(160.4, 39.6, 0.35, 5.2, 0x55626d, BASE + 4.6, { seg: 12 }); // chimenea
+addPipe(new THREE.Vector3(159.6, BASE + 1.6, 35.4), new THREE.Vector3(160.4, BASE + 2.6, 39.6), 0.2, 0x6f7b85);
+
+// W — recuperación de agua (sin dimensionar).
+addCyl(169, 32.6, 2.4, 4.6, 0x3a848c, BASE);
+addCyl(169, 32.6, 2.5, 0.25, 0x5ca3ab, BASE + 4.6, { metalness: 0.5, roughness: 0.4 });
+addBox(169.4, 38.2, 3.4, 2.6, 2.4, 0x3a5560, BASE, { edges: true }); // condensador
+addPipe(new THREE.Vector3(169, BASE + 4.6, 33.2), new THREE.Vector3(169.4, BASE + 3.4, 37.2), 0.16, 0x7d8b97);
+addPipe(new THREE.Vector3(167.4, BASE + 1.4, 38.2), new THREE.Vector3(165.6, BASE + 1.4, 36.4), 0.16, 0x4a5560);
+
+// ================= Flujos =================
+const FLOW_DOTS = [];
+
+function addFlow(points, color, opts = {}) {
+  const vecs = points.map(([x, y, z]) => new THREE.Vector3(x, y, z));
+  const curve = vecs.length === 2
+    ? new THREE.LineCurve3(vecs[0], vecs[1])
+    : new THREE.CatmullRomCurve3(vecs, false, 'catmullrom', 0.25);
+  const radius = opts.radius ?? 0.2;
+  const tube = new THREE.Mesh(
+    new THREE.TubeGeometry(curve, 40, radius, 8, false),
+    stdMat(color, { metalness: 0.35, roughness: 0.4, emissive: color, emissiveIntensity: 0.25 })
+  );
+  scene.add(tube);
+
+  (opts.arrows ?? [0.6]).forEach((t) => {
+    const p = curve.getPointAt(t);
+    const tan = curve.getTangentAt(t);
+    const cone = new THREE.Mesh(
+      new THREE.ConeGeometry(radius * 2.2, radius * 5.2, 10),
+      stdMat(color, { metalness: 0.3, roughness: 0.35, emissive: color, emissiveIntensity: 0.5 })
     );
-    p.position.set(cx, 1.5, cy);
-    p.rotation.x = -0.42;
-    scene.add(p);
-    post(cx - 0.42, cy, 1.5, 0.05);
-    post(cx + 0.42, cy, 1.32, 0.05);
+    cone.position.copy(p);
+    cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+    scene.add(cone);
+  });
+
+  const speed = 2.2 / Math.max(curve.getLength(), 1);
+  for (let i = 0; i < (opts.dots ?? 2); i++) {
+    const dot = new THREE.Mesh(
+      new THREE.SphereGeometry(radius * 1.35, 10, 10),
+      stdMat(0xffffff, { emissive: color, emissiveIntensity: 1.4, roughness: 0.3 })
+    );
+    scene.add(dot);
+    FLOW_DOTS.push({ mesh: dot, curve, t: i / (opts.dots ?? 2), speed });
   }
 }
 
-// ===== Etapa 2 =====
-const green = box(10, 2, 5, 7, 3.5, 0x2f7a35);
-green.material.transparent = true; green.material.opacity = 0.72;
-box(10, 12, 10, 9, 2, 0x8a5f1c);
-for (let tx = 10.6; tx <= 19.4; tx += 1.1) {
-  const t = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.14, 0.14, 8.6, 10),
-    new THREE.MeshStandardMaterial({ color: 0xe3a03c, roughness: 0.3, metalness: 0.6 })
-  );
-  t.position.set(tx, 2.12, 16.5); // apoyados sobre la cubierta del colector (h = 2 m)
-  t.rotation.x = Math.PI / 2;
-  scene.add(t);
+const C_SOLID = 0x6f8cff;
+const C_LIQUID = 0x4fb8ae;
+const C_GAS = 0xe3a03c;
+
+addFlow([[14, BASE + 0.6, 56.8], [14, BASE + 0.6, 52.4]], C_SOLID, { arrows: [0.65], dots: 2 });
+addFlow([[21.2, BASE + 1.85, 44], [27.4, BASE + 1.85, 44]], C_SOLID, { arrows: [0.7], dots: 2, radius: 0.18 });
+addBelt(103.5, 36, 110, 36, BASE + 1.4);
+addFlow([[104.6, BASE + 1.95, 36], [109.6, BASE + 1.95, 36]], C_SOLID, { arrows: [0.6], dots: 2, radius: 0.18 });
+
+// Alginato: X → F, tubería corta con soportes.
+addFlow([[118, BASE + 2.5, 44.2], [118, BASE + 2.5, 47.2]], C_SOLID, { arrows: [0.55], dots: 2, radius: 0.17 });
+addPost(118, 45.7, 2.5, 0.08);
+
+// Líquidos X → D y biogás D → P: tubería corta, como manda la regla 2 del ADR.
+addFlow([[126.4, BASE + 1.3, 35], [132, BASE + 1.3, 35]], C_LIQUID, { arrows: [0.6], dots: 2, radius: 0.16 });
+addPost(129.2, 35, 1.14, 0.07);
+addFlow([[146.4, BASE + 1.7, 35], [150.6, BASE + 1.7, 35]], C_GAS, { arrows: [0.6], dots: 2, radius: 0.16 });
+addPost(148.5, 35, 1.54, 0.07);
+// P → W: unión física del lote; el ADR no fija un flujo con dirección.
+addPipe(new THREE.Vector3(161, BASE + 1.1, 35), new THREE.Vector3(166.4, BASE + 1.1, 35), 0.14, 0x6b7784);
+addPost(163.7, 35, 0.94, 0.07);
+
+// ================= Ruta del camión de pacas =================
+const truckCurve = new THREE.CatmullRomCurve3([
+  new THREE.Vector3(63, 0.06, 44),
+  new THREE.Vector3(71, 0.06, 49),
+  new THREE.Vector3(80, 0.06, 50),
+  new THREE.Vector3(87, 0.06, 45),
+  new THREE.Vector3(91, 0.06, 39),
+  new THREE.Vector3(92, 0.06, 36),
+], false, 'catmullrom', 0.35);
+
+function addRoad(curve, width, color) {
+  const N = 120;
+  const pos = [];
+  const idx = [];
+  for (let i = 0; i <= N; i++) {
+    const t = i / N;
+    const p = curve.getPointAt(t);
+    const tan = curve.getTangentAt(t);
+    const nx = -tan.z, nz = tan.x;
+    const len = Math.hypot(nx, nz) || 1;
+    pos.push(p.x + (nx / len) * width / 2, 0.05, p.z + (nz / len) * width / 2);
+    pos.push(p.x - (nx / len) * width / 2, 0.05, p.z - (nz / len) * width / 2);
+    if (i < N) {
+      const a = i * 2;
+      idx.push(a, a + 1, a + 2, a + 1, a + 3, a + 2);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const road = new THREE.Mesh(geo, stdMat(color, { roughness: 0.95, metalness: 0.05 }));
+  road.material.side = THREE.DoubleSide;
+  scene.add(road);
 }
-
-// ===== Etapa 3: reactor APOYADO sobre zapata (antes su base flotaba a 2 m) =====
-box(23.2, 4.2, 3.6, 3.6, 0.45, 0x2b3542); // zapata de concreto
-const reactor = cyl(25, 6, 1.5, 7.2, 0xc44a1c, 0.45);
-cyl(25, 6, 1.75, 0.35, 0x6b7784, 0.45); // faldon de anclaje
-
-// Campo CSP: espejos sobre postes (antes flotaban a 1.5 m)
-box(23, 14, 10, 8, 0.25, 0x243046);
-for (let cx = 24; cx <= 32; cx += 2) {
-  const mir = new THREE.Mesh(
-    new THREE.BoxGeometry(0.5, 0.04, 7),
-    new THREE.MeshStandardMaterial({ color: 0xb8cfe8, roughness: 0.12, metalness: 0.9 })
-  );
-  mir.position.set(cx, 1.6, 18);
-  mir.rotation.z = 0.32;
-  scene.add(mir);
-  post(cx, 15.2, 1.6, 0.06);
-  post(cx, 20.8, 1.6, 0.06);
-}
-
-// ===== Etapa 4: filtros + cabezal que nace en el reactor (antes la tuberia salia del aire) =====
-const filterYs = [3, 8, 13, 18];
-const HEADER_X = 33, PIPE_Z = 2.2;
-const headerRun = new THREE.Mesh(
-  new THREE.CylinderGeometry(0.12, 0.12, HEADER_X - 26.5, 10),
-  new THREE.MeshStandardMaterial({ color: 0x8fa3b3, roughness: 0.5, metalness: 0.6 })
+addRoad(truckCurve, 6.4, 0x363d46);
+const center = new THREE.Line(
+  new THREE.BufferGeometry().setFromPoints(truckCurve.getPoints(140)),
+  new THREE.LineDashedMaterial({ color: 0xc9ad63, dashSize: 1.4, gapSize: 1.6, transparent: true, opacity: 0.8 })
 );
-headerRun.position.set((26.5 + HEADER_X) / 2, PIPE_Z, 6);
-headerRun.rotation.z = Math.PI / 2;
-scene.add(headerRun);
-post(HEADER_X, 6, PIPE_Z, 0.08);
-filterYs.forEach((fy) => {
-  cyl(38, fy, 0.8, 4, 0x2f8fc0);
-  const a = P(HEADER_X, 6, PIPE_Z), b = P(38, fy, PIPE_Z);
-  const pipe = new THREE.Mesh(
-    new THREE.CylinderGeometry(0.09, 0.09, a.distanceTo(b), 8),
-    new THREE.MeshStandardMaterial({ color: 0x8fa3b3, roughness: 0.5, metalness: 0.5 })
+center.computeLineDistances();
+center.position.y = 0.1;
+scene.add(center);
+
+// Flechas sobre la ruta: la paca seca viaja de S (zona abierta) a L (lote industrial).
+[0.22, 0.55, 0.86].forEach((t) => {
+  const p = truckCurve.getPointAt(t);
+  const tan = truckCurve.getTangentAt(t);
+  const cone = new THREE.Mesh(
+    new THREE.ConeGeometry(0.62, 1.5, 10),
+    stdMat(0xe3a03c, { metalness: 0.3, roughness: 0.4, emissive: 0xe3a03c, emissiveIntensity: 0.4 })
   );
-  pipe.position.copy(a.clone().add(b).multiplyScalar(0.5));
-  pipe.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), b.clone().sub(a).normalize());
-  scene.add(pipe);
+  cone.position.set(p.x, 0.32, p.z);
+  cone.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), tan);
+  scene.add(cone);
 });
 
-// Bodega de colchon
-box(36, 20, 6, 4.5, 3, 0x4a5260);
-
-// Ciclo de regeneracion termica
-const regen = new THREE.Line(
-  new THREE.BufferGeometry().setFromPoints([P(38, 1.5, 4.2), P(31, 2.5, 7), P(25.8, 5, 7.4)]),
-  new THREE.LineDashedMaterial({ color: 0xffd966, dashSize: 0.9, gapSize: 0.6 })
-);
-regen.computeLineDistances();
-scene.add(regen);
-
-// ---- Flujo de material ----
-const route = new THREE.CatmullRomCurve3([
-  P(4, 7, 3.2), P(12.5, 5.5, 3.8), P(15, 16.5, 2.5), P(25, 6, 7.8), P(38, 8, 4.3),
-]);
-scene.add(new THREE.Line(
-  new THREE.BufferGeometry().setFromPoints(route.getPoints(120)),
-  new THREE.LineBasicMaterial({ color: 0x5b7cff, transparent: true, opacity: 0.32 })
-));
-const flow = [];
-for (let i = 0; i < 26; i++) {
-  const s = new THREE.Mesh(
-    new THREE.SphereGeometry(0.22, 12, 12),
-    new THREE.MeshStandardMaterial({ color: 0x9db8ff, emissive: 0x2a44a8, emissiveIntensity: 0.7 })
-  );
-  scene.add(s);
-  flow.push({ mesh: s, t: i / 26 });
+// Camión: avanza hacia +Z en su espacio local, para poder usar lookAt.
+const truck = new THREE.Group();
+truck.add(new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.4, 7.6), stdMat(0x3a4149)).translateY(0.95));
+truck.add(new THREE.Mesh(new THREE.BoxGeometry(2.3, 2.1, 1.9), stdMat(0xc98a2e, { roughness: 0.5, metalness: 0.2 })).translateY(1.9).translateZ(2.7));
+truck.add(new THREE.Mesh(new THREE.BoxGeometry(2.1, 0.9, 0.12), stdMat(0x9fd0e6, { transparent: true, opacity: 0.55, roughness: 0.15 })).translateY(2.3).translateZ(3.64));
+truck.add(new THREE.Mesh(new THREE.BoxGeometry(2.5, 0.3, 4.8), stdMat(0x4a5560)).translateY(1.28).translateZ(-1.1));
+for (const z of [-2.4, -0.9, 0.6]) {
+  truck.add(new THREE.Mesh(new THREE.BoxGeometry(2.2, 1.0, 1.25), stdMat(0xa08d55, { roughness: 0.95 })).translateY(1.95).translateZ(z));
 }
-
-// ================= Etiquetas con explicacion al pasar el cursor =================
-const tipBox = document.getElementById('tip');
-function showTip(anchor, text, flag, warn) {
-  tipBox.textContent = text;
-  if (flag) {
-    const f = document.createElement('span');
-    f.className = 'flag';
-    f.textContent = flag;
-    tipBox.appendChild(f);
-  }
-  tipBox.classList.toggle('warn', !!warn);
-  tipBox.classList.add('show');
-  const r = anchor.getBoundingClientRect();
-  const w = tipBox.offsetWidth || 300, gap = 10;
-  let left = r.left;
-  if (left + w > innerWidth - 12) left = innerWidth - w - 12; // no salirse por la derecha
-  let top = r.bottom + gap;
-  if (top + tipBox.offsetHeight > innerHeight - 12) top = r.top - tipBox.offsetHeight - gap;
-  tipBox.style.left = Math.max(12, left) + 'px';
-  tipBox.style.top = Math.max(12, top) + 'px';
+for (const [x, z] of [[-1.15, -2.7], [1.15, -2.7], [-1.15, 0.7], [1.15, 0.7], [-1.15, 2.6], [1.15, 2.6]]) {
+  const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.45, 14), stdMat(0x15181c, { roughness: 0.9 }));
+  wheel.rotation.z = Math.PI / 2;
+  wheel.position.set(x, 0.62, z);
+  truck.add(wheel);
 }
-function hideTip() {
-  tipBox.classList.remove('show');
-}
+scene.add(truck);
 
 // ================= Idiomas =================
 // Misma clave de localStorage que la app React: el idioma elegido en la landing o el
 // dashboard se respeta aquí, y viceversa (el evento 'storage' sincroniza otras pestañas).
 const LANG_KEY = 'pyrocell.lang';
 const LANGS = ['es', 'en', 'fr', 'pt'];
-const LOCALES = { es: 'es-MX', en: 'en-US', fr: 'fr-FR', pt: 'pt-BR' };
 const NAMES = { es: 'Español', en: 'English', fr: 'Français', pt: 'Português' };
-
-// Cifras del plano: mismas que calcula el dashboard para 1,500 kg/día a 500 °C.
-// Se guardan como número y se formatean con Intl según el idioma.
-const FIG = {
-  recv: [['p', 82], ['p', 60], ['n', 825]],
-  pv: [['n', 8.3, 1], ['n', 45.83, 2]],
-  green: [['n', 35], ['p', 60], ['p', 20]],
-  coll: [['n', 89.4, 1], ['n', 295]],
-  reactor: [['n', 161.3, 1]],
-  csp: [],
-  filters: [],
-  buffer: [['n', 16.5, 1], ['n', 82.7, 1], ['n', 49]],
-  regen: [],
-};
 
 const T = {
   es: {
-    doc: 'PYRO-CELL — Planta de procesamiento 3D',
-    title: 'PYRO-CELL — Planta de procesamiento',
-    subtitle: 'Layout 3D · huella 45 × 25 m · geometría de plano.m',
+    doc: 'PYRO-CELL — Planta modular 3D',
+    title: 'PYRO-CELL — Planta modular',
+    subtitle: 'Piloto · 1 módulo de cada tipo · diseño modular · ADR-001 rev. 2',
+    zonesMobile: 'Zona abierta al oeste (A, S, R) · lote industrial al este',
     langLabel: 'Idioma', labelsOn: 'Etiquetas: on', labelsOff: 'Etiquetas: off',
     dashboard: 'Dashboard', home: 'Inicio',
     hintA: 'Arrastra para girar · rueda para acercar ·', hintB: 'pasa el cursor sobre una etiqueta', hintC: 'para ver qué hace',
-    stage: 'Etapa',
-    legend: ['recepción y centrifugado', 'invernadero + colectores', 'reactor de pirólisis', 'filtros de biochar'],
-    L: {
-      recv: ['Recepción y centrifugado', '{0} → {1} humedad · {2} kg agua/día',
-        'Una centrífuga decantadora exprime el agua libre del sargazo recién cosechado por fuerza mecánica, sin gastar calor. Procesa lotes de 100 kg cada 10 minutos. El licor salino que sale se envasa como bioestimulante agrícola en vez de tirarse.'],
-      pv: ['Arreglo fotovoltaico', '{0} kWp · {1} kWh/día',
-        'Alimenta la centrífuga durante su ventana de operación (08:00 a 10:00). Un banco de baterías se carga en los minutos de reposo entre lotes y descarga en la ráfaga de centrifugado, que pide mucha más potencia de la que el arreglo entrega en promedio.'],
-      green: ['Invernadero solar pasivo', '{0} m² · {1} → {2} humedad',
-        'Camas perforadas donde la radiación solar evapora el agua intracelular que la centrífuga no puede sacar. Se modela con 50% de eficiencia real, no con la captura teórica pura: un invernadero pierde energía por transmisión del plástico, re-irradiación y convección.'],
-      coll: ['Colectores térmicos', '{0} m² · cubren {1} kWh/día',
-        'Tubos evacuados que cierran el déficit energético del invernadero sin ampliarlo ni alargar la jornada. Se eligieron térmicos y no fotovoltaicos porque alcanzan más del 60% de utilización, contra ~15% de un sistema PV con resistencia eléctrica.'],
-      reactor: ['Reactor de pirólisis', '400–600 °C · {0} kg biochar/día',
-        'Descompone térmicamente el sargazo seco en biochar, syngas y bio-aceite. Arquitectura híbrida: el campo CSP aporta el calor cuando hay sol directo, y el propio syngas se recircula y quema cuando no lo hay, sin interrumpir la producción. Punto de diseño: 500 °C.'],
-      csp: ['Campo CSP', 'calor solar concentrado',
-        'Espejos que concentran radiación solar para aportar el calor primario al reactor en modo alotérmico, evitando quemar el syngas cuando hay sol disponible.',
-        'Dimensiones ilustrativas: el campo todavía no está dimensionado.'],
-      filters: ['Banco de filtros de biochar', 'tratamiento de agua',
-        'El biochar producido se reutiliza como medio adsorbente. Hay literatura que valida la adsorción de cobre, mercurio y arsénico con biochar de sargazo.',
-        'Ningún estudio revisado prueba si el arsénico bioacumulado del propio sargazo se lixivia de vuelta al agua filtrada. Requiere prueba de lixiviación antes de operar.'],
-      buffer: ['Bodega de colchón sellada', '{0} t · {1} m³ · {2} días',
-        'Almacena sargazo acondicionado y sellado contra la humedad costera. Cubre el núcleo duro de la escasez (enero-febrero) para que el reactor opere a ritmo reducido en vez de detenerse por completo.'],
-      regen: ['Regeneración térmica', '600–800 °C',
-        'El filtro saturado vuelve al reactor y se regenera a 600–800 °C, el método estándar de la industria para carbón activado saturado, sin necesidad de equipo adicional.',
-        'Los gases de escape necesitarían tratamiento: algunos metales pueden volatilizarse a esa temperatura.'],
+    legend: ['zona abierta · puerto', 'lote industrial', 'camión de pacas', 'tubería corta'],
+    zones: {
+      open: 'Zona abierta · puerto',
+      ind: 'Lote industrial',
+      port: 'Puerto',
+    },
+    flows: {
+      fresh: 'sargazo fresco',
+      cake: 'torta 72 %',
+      bale: 'paca 15 % · camión',
+      approved: 'paca aprobada',
+      alginate: 'alginato',
+      liquids: 'líquidos',
+      biogas: 'biogás · calor',
+    },
+    nodes: {
+      A: ['Recepción, lavado y prensa', '10 t/día fresco',
+        'Recibe el sargazo fresco del puerto, lo lava y lo prensa en tornillo. Entra al 80 % de humedad y sale como torta al 72 %. La unidad de diseño es de 10 t/día fresco; el ADR no fija su área.',
+        null],
+      S: ['Secado a paca 15 %', '5 t/día · 798.3 m²',
+        'Seca la torta hasta la paca del 15 %, la interfaz entre las dos zonas. Un módulo procesa 5 t/día y ocupa 798.3 m² de secado: es el cuello de botella de la planta.',
+        'Superficie calculada con 3 kg de agua por m² y día (supuesto).'],
+      L: ['Control de calidad', 'por lote · arsénico, sales, arena',
+        'Control por lote: arsénico, sales y arena. La paca se aprueba o se desvía. Va antes de X porque el arsénico decide qué corrientes se pueden vender.',
+        null],
+      X: ['Extracción alginato y fucoidano', '4 t MS/día',
+        'Extrae alginato y fucoidano de la paca aprobada. Un tren procesa 4 t de materia seca al día y entrega alginato, fucoidano, residuo y líquidos.',
+        'Supone que X acepta biomasa seca; falta probarlo (acción 3 del ADR).'],
+      R: ['Secado del residuo', '5 t/día · 324.9 m²',
+        'Seca el residuo húmedo que sale de X. Un módulo procesa 5 t/día y ocupa 324.9 m². El ADR lo sitúa en la zona abierta, junto a A y S.',
+        'El ADR no define cómo cruza el residuo entre zonas: el único enlace documentado es el camión de pacas. Por eso no se dibuja ese flujo.'],
+      F: ['Película de alginato', 'sin dimensionar',
+        'Convierte el alginato de X en película de alga. El ADR no lo dimensiona: no hay rendimiento ni especificación.',
+        'Sin dimensionar: tamaño simbólico.'],
+      D: ['Digestión anaerobia', 'sin dimensionar',
+        'Digiere los licores de X y produce biogás y digestato. Su metano cubre el calor que le falta a P.',
+        'Sin dimensionar. El rendimiento de metano de nuestros licores está pendiente (BMP).'],
+      P: ['Pirólisis lenta', '1 t residuo seco/día',
+        'Pirólisis lenta del residuo seco con el biogás de D. Un módulo procesa 1 t de residuo seco al día y produce biochar y gas. El gas de pirólisis cubre cerca del 71 % de su calor.',
+        'Rendimiento de biochar pendiente de medir (acción 5 del ADR).'],
+      W: ['Recuperación de agua', 'sin dimensionar',
+        'Recupera agua del condensado para reutilizarla. El ADR no lo dimensiona ni define el origen del condensado.',
+        'Sin dimensionar: tamaño simbólico. Origen del condensado, pendiente.'],
     },
   },
   en: {
-    doc: 'PYRO-CELL — 3D processing plant',
-    title: 'PYRO-CELL — Processing plant',
-    subtitle: '3D layout · 45 × 25 m footprint · geometry from plano.m',
+    doc: 'PYRO-CELL — Modular plant 3D',
+    title: 'PYRO-CELL — Modular plant',
+    subtitle: 'Pilot · 1 module of each type · modular design · ADR-001 rev. 2',
+    zonesMobile: 'Open zone to the west (A, S, R) · industrial lot to the east',
     langLabel: 'Language', labelsOn: 'Labels: on', labelsOff: 'Labels: off',
     dashboard: 'Dashboard', home: 'Home',
     hintA: 'Drag to rotate · scroll to zoom ·', hintB: 'hover over a label', hintC: 'to see what it does',
-    stage: 'Stage',
-    legend: ['intake and centrifuge', 'greenhouse + collectors', 'pyrolysis reactor', 'biochar filters'],
-    L: {
-      recv: ['Intake and centrifuge', '{0} → {1} moisture · {2} kg water/day',
-        'A decanter centrifuge squeezes the free water out of freshly harvested sargassum by mechanical force, without spending heat. It processes 100 kg batches every 10 minutes. The saline liquor it releases is bottled as an agricultural biostimulant instead of being discarded.'],
-      pv: ['Photovoltaic array', '{0} kWp · {1} kWh/day',
-        'Powers the centrifuge during its operating window (08:00 to 10:00). A battery bank charges during the idle minutes between batches and discharges during the centrifuge burst, which draws far more power than the array delivers on average.'],
-      green: ['Passive solar greenhouse', '{0} m² · {1} → {2} moisture',
-        'Perforated beds where solar radiation evaporates the intracellular water the centrifuge cannot remove. It is modeled at 50% real efficiency, not pure theoretical capture: a greenhouse loses energy through plastic transmission, re-radiation and convection.'],
-      coll: ['Thermal collectors', '{0} m² · cover {1} kWh/day',
-        'Evacuated tubes that close the greenhouse energy deficit without enlarging it or extending the working day. Thermal was chosen over photovoltaic because it reaches more than 60% utilization, versus ~15% for a PV system with an electric heater.'],
-      reactor: ['Pyrolysis reactor', '400–600 °C · {0} kg biochar/day',
-        'Thermally decomposes dry sargassum into biochar, syngas and bio-oil. Hybrid architecture: the CSP field supplies the heat when there is direct sun, and the syngas itself is recirculated and burned when there is not, without interrupting production. Design point: 500 °C.'],
-      csp: ['CSP field', 'concentrated solar heat',
-        'Mirrors that concentrate solar radiation to supply the reactor’s primary heat in allothermal mode, avoiding burning syngas while sunlight is available.',
-        'Illustrative dimensions: the field has not been sized yet.'],
-      filters: ['Biochar filter bank', 'water treatment',
-        'The biochar produced is reused as an adsorbent medium. Published literature supports the adsorption of copper, mercury and arsenic with sargassum biochar.',
-        'No reviewed study tests whether the arsenic bioaccumulated in the sargassum itself leaches back into the filtered water. A leaching test is required before operation.'],
-      buffer: ['Sealed buffer storage', '{0} t · {1} m³ · {2} days',
-        'Stores conditioned sargassum sealed against coastal humidity. It covers the hard core of the shortage (January–February) so the reactor runs at a reduced rate instead of stopping entirely.'],
-      regen: ['Thermal regeneration', '600–800 °C',
-        'The saturated filter returns to the reactor and is regenerated at 600–800 °C, the industry-standard method for saturated activated carbon, with no additional equipment.',
-        'Exhaust gases would need treatment: some metals can volatilize at that temperature.'],
+    legend: ['open zone · port', 'industrial lot', 'bale truck', 'short pipe'],
+    zones: {
+      open: 'Open zone · port',
+      ind: 'Industrial lot',
+      port: 'Port',
+    },
+    flows: {
+      fresh: 'fresh sargassum',
+      cake: 'press cake 72 %',
+      bale: 'bale 15 % · truck',
+      approved: 'approved bale',
+      alginate: 'alginate',
+      liquids: 'liquors',
+      biogas: 'biogas · heat',
+    },
+    nodes: {
+      A: ['Reception, washing and press', '10 t/day fresh',
+        'Receives fresh sargassum from the port, washes it and presses it in a screw press. It enters at 80 % moisture and leaves as press cake at 72 %. The design unit is 10 t/day fresh; the ADR does not fix its area.',
+        null],
+      S: ['Drying to 15 % bale', '5 t/day · 798.3 m²',
+        'Dries the press cake to the 15 % bale, the interface between the two zones. One module processes 5 t/day and takes 798.3 m² of drying area: it is the plant bottleneck.',
+        'Area calculated with 3 kg of water per m² per day (assumption).'],
+      L: ['Quality control', 'per batch · arsenic, salts, sand',
+        'Batch control: arsenic, salts and sand. The bale is approved or diverted. It runs before X because arsenic decides which streams can be sold.',
+        null],
+      X: ['Alginate and fucoidan extraction', '4 t dry matter/day',
+        'Extracts alginate and fucoidan from the approved bale. One train processes 4 t of dry matter per day and delivers alginate, fucoidan, residue and liquors.',
+        'Assumes X accepts dry biomass; this is still to be tested (ADR action 3).'],
+      R: ['Residue drying', '5 t/day · 324.9 m²',
+        'Dries the wet residue leaving X. One module processes 5 t/day and takes 324.9 m². The ADR places it in the open zone, next to A and S.',
+        'The ADR does not define how the residue crosses between zones: the only documented link is the bale truck. That flow is therefore not drawn.'],
+      F: ['Alginate film', 'not sized',
+        'Turns the alginate from X into algae film. The ADR does not size it: there is no yield or specification yet.',
+        'Not sized: symbolic size.'],
+      D: ['Anaerobic digestion', 'not sized',
+        'Digests the liquors from X and produces biogas and digestate. Its methane covers the heat that P is missing.',
+        'Not sized. The methane yield of our liquors is pending (BMP).'],
+      P: ['Slow pyrolysis', '1 t dry residue/day',
+        'Slow pyrolysis of the dry residue with biogas from D. One module processes 1 t of dry residue per day and produces biochar and gas. Pyrolysis gas covers about 71 % of its heat.',
+        'Biochar yield pending measurement (ADR action 5).'],
+      W: ['Water recovery', 'not sized',
+        'Recovers water from the condensate for reuse. The ADR does not size it or define where the condensate comes from.',
+        'Not sized: symbolic size. Condensate source pending.'],
     },
   },
   fr: {
-    doc: 'PYRO-CELL — Usine de traitement 3D',
-    title: 'PYRO-CELL — Usine de traitement',
-    subtitle: 'Implantation 3D · emprise 45 × 25 m · géométrie de plano.m',
+    doc: 'PYRO-CELL — Usine modulaire 3D',
+    title: 'PYRO-CELL — Usine modulaire',
+    subtitle: 'Pilote · 1 module de chaque type · conception modulaire · ADR-001 rév. 2',
+    zonesMobile: 'Zone ouverte à l’ouest (A, S, R) · lot industriel à l’est',
     langLabel: 'Langue', labelsOn: 'Étiquettes : on', labelsOff: 'Étiquettes : off',
     dashboard: 'Tableau de bord', home: 'Accueil',
     hintA: 'Glissez pour pivoter · molette pour zoomer ·', hintB: 'survolez une étiquette', hintC: 'pour voir son rôle',
-    stage: 'Étape',
-    legend: ['réception et centrifugation', 'serre + capteurs', 'réacteur de pyrolyse', 'filtres à biochar'],
-    L: {
-      recv: ['Réception et centrifugation', '{0} → {1} d’humidité · {2} kg d’eau/jour',
-        'Une centrifugeuse décanteuse extrait mécaniquement l’eau libre des sargasses fraîchement récoltées, sans consommer de chaleur. Elle traite des lots de 100 kg toutes les 10 minutes. La liqueur saline qui en sort est conditionnée comme biostimulant agricole au lieu d’être jetée.'],
-      pv: ['Champ photovoltaïque', '{0} kWc · {1} kWh/jour',
-        'Alimente la centrifugeuse pendant sa plage de fonctionnement (08:00 à 10:00). Un banc de batteries se charge pendant les minutes de repos entre les lots et se décharge lors de la centrifugation, qui exige bien plus de puissance que le champ n’en fournit en moyenne.'],
-      green: ['Serre solaire passive', '{0} m² · {1} → {2} d’humidité',
-        'Lits perforés où le rayonnement solaire évapore l’eau intracellulaire que la centrifugeuse ne peut pas extraire. Elle est modélisée avec un rendement réel de 50 %, et non avec le captage théorique pur : une serre perd de l’énergie par transmission du plastique, rerayonnement et convection.'],
-      coll: ['Capteurs thermiques', '{0} m² · couvrent {1} kWh/jour',
-        'Tubes sous vide qui comblent le déficit énergétique de la serre sans l’agrandir ni allonger la journée. Le thermique a été préféré au photovoltaïque car il dépasse 60 % d’utilisation, contre ~15 % pour un système PV avec résistance électrique.'],
-      reactor: ['Réacteur de pyrolyse', '400–600 °C · {0} kg de biochar/jour',
-        'Décompose thermiquement les sargasses sèches en biochar, syngaz et bio-huile. Architecture hybride : le champ CSP fournit la chaleur en plein soleil, et le syngaz lui-même est recirculé et brûlé en son absence, sans interrompre la production. Point de conception : 500 °C.'],
-      csp: ['Champ CSP', 'chaleur solaire concentrée',
-        'Miroirs qui concentrent le rayonnement solaire pour fournir la chaleur primaire du réacteur en mode allothermique, ce qui évite de brûler le syngaz quand le soleil est disponible.',
-        'Dimensions indicatives : le champ n’est pas encore dimensionné.'],
-      filters: ['Batterie de filtres à biochar', 'traitement de l’eau',
-        'Le biochar produit est réutilisé comme milieu adsorbant. La littérature confirme l’adsorption du cuivre, du mercure et de l’arsenic par le biochar de sargasses.',
-        'Aucune étude examinée ne vérifie si l’arsenic bioaccumulé dans les sargasses elles-mêmes est relargué dans l’eau filtrée. Un test de lixiviation est requis avant la mise en service.'],
-      buffer: ['Stockage tampon étanche', '{0} t · {1} m³ · {2} jours',
-        'Stocke les sargasses conditionnées, à l’abri de l’humidité côtière. Il couvre le cœur de la pénurie (janvier-février) pour que le réacteur tourne à régime réduit au lieu de s’arrêter complètement.'],
-      regen: ['Régénération thermique', '600–800 °C',
-        'Le filtre saturé retourne au réacteur et se régénère à 600–800 °C, la méthode standard de l’industrie pour le charbon actif saturé, sans équipement supplémentaire.',
-        'Les gaz d’échappement devraient être traités : certains métaux peuvent se volatiliser à cette température.'],
+    legend: ['zone ouverte · port', 'lot industriel', 'camion de balles', 'conduite courte'],
+    zones: {
+      open: 'Zone ouverte · port',
+      ind: 'Lot industriel',
+      port: 'Port',
+    },
+    flows: {
+      fresh: 'sargasses fraîches',
+      cake: 'gâteau de presse 72 %',
+      bale: 'ballot 15 % · camion',
+      approved: 'ballot approuvé',
+      alginate: 'alginate',
+      liquids: 'liqueurs',
+      biogas: 'biogaz · chaleur',
+    },
+    nodes: {
+      A: ['Réception, lavage et presse', '10 t/jour frais',
+        'Reçoit les sargasses fraîches du port, les lave et les presse dans une presse à vis. Elles entrent à 80 % d’humidité et sortent en gâteau de presse à 72 %. L’unité de conception est de 10 t/jour frais ; l’ADR ne fixe pas sa surface.',
+        null],
+      S: ['Séchage en ballot à 15 %', '5 t/jour · 798,3 m²',
+        'Sèche le gâteau de presse jusqu’au ballot à 15 %, l’interface entre les deux zones. Un module traite 5 t/jour et occupe 798,3 m² de séchage : c’est le goulot d’étranglement de l’usine.',
+        'Surface calculée avec 3 kg d’eau par m² et par jour (hypothèse).'],
+      L: ['Contrôle qualité', 'par lot · arsenic, sels, sable',
+        'Contrôle par lot : arsenic, sels et sable. Le ballot est approuvé ou écarté. Il passe avant X car l’arsenic décide quels flux peuvent être vendus.',
+        null],
+      X: ['Extraction alginate et fucoïdane', '4 t de matière sèche/jour',
+        'Extrait l’alginate et le fucoïdane du ballot approuvé. Une ligne traite 4 t de matière sèche par jour et fournit alginate, fucoïdane, résidu et liqueurs.',
+        'Suppose que X accepte la biomasse sèche ; reste à tester (action 3 de l’ADR).'],
+      R: ['Séchage du résidu', '5 t/jour · 324,9 m²',
+        'Sèche le résidu humide qui sort de X. Un module traite 5 t/jour et occupe 324,9 m². L’ADR le place dans la zone ouverte, à côté de A et S.',
+        'L’ADR ne définit pas comment le résidu traverse les zones : le seul lien documenté est le camion de balles. Ce flux n’est donc pas dessiné.'],
+      F: ['Film d’alginate', 'non dimensionné',
+        'Transforme l’alginate de X en film d’algue. L’ADR ne le dimensionne pas : il n’y a ni rendement ni spécification.',
+        'Non dimensionné : taille symbolique.'],
+      D: ['Digestion anaérobie', 'non dimensionné',
+        'Digère les liqueurs de X et produit du biogaz et du digestat. Son méthane couvre la chaleur qui manque à P.',
+        'Non dimensionné. Le rendement en méthane de nos liqueurs est en attente (BMP).'],
+      P: ['Pyrolyse lente', '1 t de résidu sec/jour',
+        'Pyrolyse lente du résidu sec avec le biogaz de D. Un module traite 1 t de résidu sec par jour et produit biochar et gaz. Le gaz de pyrolyse couvre environ 71 % de sa chaleur.',
+        'Rendement en biochar à mesurer (action 5 de l’ADR).'],
+      W: ['Récupération d’eau', 'non dimensionné',
+        'Récupère l’eau du condensat pour la réutiliser. L’ADR ne le dimensionne pas et ne définit pas l’origine du condensat.',
+        'Non dimensionné : taille symbolique. Origine du condensat en attente.'],
     },
   },
   pt: {
-    doc: 'PYRO-CELL — Usina de processamento 3D',
-    title: 'PYRO-CELL — Usina de processamento',
-    subtitle: 'Layout 3D · área de 45 × 25 m · geometria de plano.m',
+    doc: 'PYRO-CELL — Usina modular 3D',
+    title: 'PYRO-CELL — Usina modular',
+    subtitle: 'Piloto · 1 módulo de cada tipo · projeto modular · ADR-001 rev. 2',
+    zonesMobile: 'Zona aberta a oeste (A, S, R) · lote industrial a leste',
     langLabel: 'Idioma', labelsOn: 'Rótulos: on', labelsOff: 'Rótulos: off',
     dashboard: 'Painel', home: 'Início',
     hintA: 'Arraste para girar · role para aproximar ·', hintB: 'passe o cursor sobre um rótulo', hintC: 'para ver o que ele faz',
-    stage: 'Etapa',
-    legend: ['recepção e centrifugação', 'estufa + coletores', 'reator de pirólise', 'filtros de biochar'],
-    L: {
-      recv: ['Recepção e centrifugação', '{0} → {1} de umidade · {2} kg de água/dia',
-        'Uma centrífuga decantadora extrai mecanicamente a água livre do sargaço recém-colhido, sem gastar calor. Processa lotes de 100 kg a cada 10 minutos. O licor salino resultante é envasado como bioestimulante agrícola em vez de ser descartado.'],
-      pv: ['Arranjo fotovoltaico', '{0} kWp · {1} kWh/dia',
-        'Alimenta a centrífuga durante sua janela de operação (08:00 às 10:00). Um banco de baterias carrega nos minutos de pausa entre lotes e descarrega no pico da centrifugação, que exige muito mais potência do que o arranjo entrega em média.'],
-      green: ['Estufa solar passiva', '{0} m² · {1} → {2} de umidade',
-        'Leitos perfurados onde a radiação solar evapora a água intracelular que a centrífuga não consegue retirar. É modelada com 50% de eficiência real, não com a captação teórica pura: uma estufa perde energia por transmissão do plástico, reirradiação e convecção.'],
-      coll: ['Coletores térmicos', '{0} m² · cobrem {1} kWh/dia',
-        'Tubos evacuados que fecham o déficit energético da estufa sem ampliá-la nem estender a jornada. Optou-se por térmicos e não fotovoltaicos porque alcançam mais de 60% de utilização, contra ~15% de um sistema PV com resistência elétrica.'],
-      reactor: ['Reator de pirólise', '400–600 °C · {0} kg de biochar/dia',
-        'Decompõe termicamente o sargaço seco em biochar, syngas e bio-óleo. Arquitetura híbrida: o campo CSP fornece o calor quando há sol direto, e o próprio syngas é recirculado e queimado quando não há, sem interromper a produção. Ponto de projeto: 500 °C.'],
-      csp: ['Campo CSP', 'calor solar concentrado',
-        'Espelhos que concentram a radiação solar para fornecer o calor primário ao reator em modo alotérmico, evitando queimar o syngas quando há sol disponível.',
-        'Dimensões ilustrativas: o campo ainda não foi dimensionado.'],
-      filters: ['Banco de filtros de biochar', 'tratamento de água',
-        'O biochar produzido é reutilizado como meio adsorvente. A literatura valida a adsorção de cobre, mercúrio e arsênio com biochar de sargaço.',
-        'Nenhum estudo revisado testa se o arsênio bioacumulado no próprio sargaço é lixiviado de volta para a água filtrada. É necessário um teste de lixiviação antes de operar.'],
-      buffer: ['Depósito de reserva vedado', '{0} t · {1} m³ · {2} dias',
-        'Armazena sargaço condicionado e vedado contra a umidade costeira. Cobre o núcleo da escassez (janeiro-fevereiro) para que o reator opere em ritmo reduzido em vez de parar por completo.'],
-      regen: ['Regeneração térmica', '600–800 °C',
-        'O filtro saturado volta ao reator e é regenerado a 600–800 °C, o método padrão da indústria para carvão ativado saturado, sem necessidade de equipamento adicional.',
-        'Os gases de exaustão precisariam de tratamento: alguns metais podem se volatilizar nessa temperatura.'],
+    legend: ['zona aberta · porto', 'lote industrial', 'caminhão de fardos', 'tubulação curta'],
+    zones: {
+      open: 'Zona aberta · porto',
+      ind: 'Lote industrial',
+      port: 'Porto',
+    },
+    flows: {
+      fresh: 'sargaço fresco',
+      cake: 'torta 72 %',
+      bale: 'fardo 15 % · caminhão',
+      approved: 'fardo aprovado',
+      alginate: 'alginato',
+      liquids: 'licores',
+      biogas: 'biogás · calor',
+    },
+    nodes: {
+      A: ['Recepção, lavagem e prensa', '10 t/dia fresco',
+        'Recebe o sargaço fresco do porto, lava e prensa em prensa de parafuso. Entra com 80 % de umidade e sai como torta a 72 %. A unidade de projeto é de 10 t/dia fresco; o ADR não fixa sua área.',
+        null],
+      S: ['Secagem a fardo 15 %', '5 t/dia · 798,3 m²',
+        'Seca a torta até o fardo a 15 %, a interface entre as duas zonas. Um módulo processa 5 t/dia e ocupa 798,3 m² de secagem: é o gargalo da usina.',
+        'Área calculada com 3 kg de água por m² e dia (suposição).'],
+      L: ['Controle de qualidade', 'por lote · arsênio, sais, areia',
+        'Controle por lote: arsênio, sais e areia. O fardo é aprovado ou desviado. Vem antes de X porque o arsênio decide quais correntes podem ser vendidas.',
+        null],
+      X: ['Extração de alginato e fucoidano', '4 t de matéria seca/dia',
+        'Extrai alginato e fucoidano do fardo aprovado. Um trem processa 4 t de matéria seca por dia e entrega alginato, fucoidano, resíduo e licores.',
+        'Supõe que X aceita biomassa seca; falta testar (ação 3 do ADR).'],
+      R: ['Secagem do resíduo', '5 t/dia · 324,9 m²',
+        'Seca o resíduo úmido que sai de X. Um módulo processa 5 t/dia e ocupa 324,9 m². O ADR o coloca na zona aberta, junto de A e S.',
+        'O ADR não define como o resíduo cruza as zonas: o único elo documentado é o caminhão de fardos. Por isso esse fluxo não é desenhado.'],
+      F: ['Filme de alginato', 'sem dimensionamento',
+        'Transforma o alginato de X em filme de alga. O ADR não o dimensiona: não há rendimento nem especificação.',
+        'Sem dimensionamento: tamanho simbólico.'],
+      D: ['Digestão anaeróbia', 'sem dimensionamento',
+        'Digere os licores de X e produz biogás e digestato. Seu metano cobre o calor que falta a P.',
+        'Sem dimensionamento. O rendimento de metano dos nossos licores está pendente (BMP).'],
+      P: ['Pirólise lenta', '1 t de resíduo seco/dia',
+        'Pirólise lenta do resíduo seco com o biogás de D. Um módulo processa 1 t de resíduo seco por dia e produz biochar e gás. O gás de pirólise cobre cerca de 71 % do seu calor.',
+        'Rendimento de biochar pendente de medição (ação 5 do ADR).'],
+      W: ['Recuperação de água', 'sem dimensionamento',
+        'Recupera água do condensado para reutilizar. O ADR não o dimensiona nem define a origem do condensado.',
+        'Sem dimensionamento: tamanho simbólico. Origem do condensado, pendente.'],
     },
   },
 };
@@ -521,58 +845,119 @@ function initialLang() {
 }
 let lang = initialLang();
 
-function fmt(spec) {
-  const [kind, v, d = 0] = spec;
-  const o = { minimumFractionDigits: d, maximumFractionDigits: d };
-  return kind === 'p'
-    ? new Intl.NumberFormat(LOCALES[lang], { style: 'percent', ...o }).format(v / 100)
-    : new Intl.NumberFormat(LOCALES[lang], o).format(v);
+const tipBox = document.getElementById('tip');
+function showTip(anchor, text, flag, warn) {
+  tipBox.textContent = text;
+  if (flag) {
+    const f = document.createElement('span');
+    f.className = 'flag';
+    f.textContent = flag;
+    tipBox.appendChild(f);
+  }
+  tipBox.classList.toggle('warn', !!warn);
+  tipBox.classList.add('show');
+  const r = anchor.getBoundingClientRect();
+  const w = tipBox.offsetWidth || 310, gap = 10;
+  let left = r.left;
+  if (left + w > innerWidth - 12) left = innerWidth - w - 12; // no salirse por la derecha
+  let top = r.bottom + gap;
+  if (top + tipBox.offsetHeight > innerHeight - 12) top = r.top - tipBox.offsetHeight - gap;
+  tipBox.style.left = Math.max(12, left) + 'px';
+  tipBox.style.top = Math.max(12, top) + 'px';
 }
-const fillTpl = (tpl, vals) => tpl.replace(/\{(\d+)\}/g, (w, i) => (vals[i] === undefined ? w : vals[i]));
+function hideTip() {
+  tipBox.classList.remove('show');
+}
 
-// ================= Etiquetas con explicación al pasar el cursor =================
+// ================= Etiquetas =================
 const LABELS = [];
-function label(id, n, x, y, z, warn) {
-  const d = document.createElement('div');
-  d.className = 'lbl' + (warn ? ' warn' : '');
-  d.tabIndex = 0; // accesible con teclado: el foco muestra la misma explicación
-  const num = document.createElement('span');
-  num.className = 'n';
-  num.textContent = n;
-  const title = document.createTextNode('');
-  const sm = document.createElement('small');
-  d.append(num, title, sm);
-  const L = { id, el: d, title, sm, warn };
-  const show = () => {
-    const [, , tip, flag] = T[lang].L[id];
-    showTip(d, tip, flag, warn);
-  };
-  d.addEventListener('mouseenter', show);
-  d.addEventListener('focus', show);
-  d.addEventListener('mouseleave', hideTip);
-  d.addEventListener('blur', hideTip);
-  const o = new CSS2DObject(d);
-  o.position.set(x, z, y);
-  scene.add(o);
-  L.obj = o;
-  LABELS.push(L);
-}
+const PINS = [];
+const PIN_LIFT = { A: 8, S: 6, R: 6, L: 8, X: 14, F: 22, D: 8, P: 18, W: 12 };
+const NODE_LABEL_POS = {
+  A: [14, 8.4, 43],
+  S: [46, 5.8, 44],
+  L: [98, 2.2, 44.5],
+  X: [119, 14.2, 36],
+  R: [34, 4.6, 16],
+  F: [122, 7.0, 53],
+  D: [139, 2.2, 44.5],
+  P: [157, 12.4, 36],
+  W: [170, 2.2, 44.5],
+};
 
-label('recv', '1', 4, 7, 4.4);
-label('pv', '2', 4, 18.7, 3.0);
-label('green', '3', 12.5, 5.5, 5.0);
-label('coll', '4', 15, 16.5, 3.4);
-label('reactor', '5', 25, 6, 9.2);
-label('csp', '6', 28, 19.5, 2.6, true);
-label('filters', '7', 40, 15.5, 6.6, true);
-label('buffer', '8', 39, 22.25, 4.4);
-label('regen', '–', 33, 1.0, 5.2);
+Object.entries(NODE_LABEL_POS).forEach(([id, [x, y, z]]) => {
+  const el = document.createElement('div');
+  el.className = 'lbl';
+  el.tabIndex = 0; // accesible con teclado: el foco muestra la misma explicación
+  const n = document.createElement('span');
+  n.className = 'n';
+  n.textContent = id;
+  const title = document.createElement('span');
+  title.className = 't';
+  const sm = document.createElement('small');
+  el.append(n, title, sm);
+  const obj = new CSS2DObject(el);
+  // Etiqueta en un "alfiler" a altura escalonada: los nodos del lote industrial están juntos.
+  const hy = y + PIN_LIFT[id];
+  obj.position.set(x, hy, z);
+  scene.add(obj);
+  const pin = new THREE.Line(
+    new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(x, y, z), new THREE.Vector3(x, hy, z)]),
+    new THREE.LineBasicMaterial({ color: 0x8fa6ff, transparent: true, opacity: 0.45 })
+  );
+  scene.add(pin);
+  PINS.push(pin);
+  const show = () => {
+    const node = T[lang].nodes[id];
+    showTip(el, node[2], node[3], !!node[3]);
+  };
+  el.addEventListener('mouseenter', show);
+  el.addEventListener('focus', show);
+  el.addEventListener('mouseleave', hideTip);
+  el.addEventListener('blur', hideTip);
+  LABELS.push({ id, el, title, sm, obj });
+});
+
+const UI_TEXT = [];
+function addZone(cls, key, x, y, z) {
+  const el = document.createElement('div');
+  el.className = `zone ${cls}`;
+  const obj = new CSS2DObject(el);
+  obj.position.set(x, y, z);
+  scene.add(obj);
+  UI_TEXT.push({ kind: 'zones', key, el });
+}
+addZone('open', 'open', 56, 1.6, 12);
+addZone('ind', 'ind', 93, 1.6, 14);
+addZone('port', 'port', 56, 1.2, 65);
+
+function addTag(key, color, x, y, z) {
+  const el = document.createElement('span');
+  el.className = 'tag';
+  const dot = document.createElement('span');
+  dot.className = 'dot';
+  dot.style.background = `#${color.toString(16).padStart(6, '0')}`;
+  const txt = document.createTextNode('');
+  el.append(dot, txt);
+  const obj = new CSS2DObject(el);
+  obj.position.set(x, y, z);
+  scene.add(obj);
+  UI_TEXT.push({ kind: 'flows', key, el, txt });
+}
+addTag('fresh', C_SOLID, 14, 2.6, 56);
+addTag('cake', C_SOLID, 25, 2.6, 41);
+addTag('bale', 0xf0b64a, 79, 3.2, 52);
+addTag('approved', C_SOLID, 107.5, 3, 36);
+addTag('alginate', C_SOLID, 112.5, 3.2, 45.2);
+addTag('liquids', C_LIQUID, 129.2, 4.4, 32.4);
+addTag('biogas', C_GAS, 148.5, 4.4, 32.4);
 
 let labelsOn = true;
 const btnLabels = document.getElementById('btn-labels');
 btnLabels.onclick = () => {
   labelsOn = !labelsOn;
   labelRenderer.domElement.style.display = labelsOn ? '' : 'none';
+  PINS.forEach((p) => (p.visible = labelsOn));
   if (!labelsOn) hideTip();
   btnLabels.textContent = labelsOn ? T[lang].labelsOn : T[lang].labelsOff;
   btnLabels.setAttribute('aria-pressed', String(labelsOn));
@@ -597,15 +982,19 @@ function applyLang() {
   document.documentElement.lang = lang;
   document.title = t.doc;
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = t[el.dataset.i18n]; });
-  document.querySelectorAll('[data-stage]').forEach((el) => { el.textContent = `${t.stage} ${+el.dataset.stage + 1}`; });
   document.querySelectorAll('[data-legend]').forEach((el) => { el.textContent = t.legend[+el.dataset.legend]; });
   langBox.setAttribute('aria-label', t.langLabel);
   langBtns.forEach((b) => b.setAttribute('aria-pressed', String(b.lang === lang)));
   btnLabels.textContent = labelsOn ? t.labelsOn : t.labelsOff;
-  LABELS.forEach((L) => {
-    const [title, figs] = t.L[L.id];
-    L.title.textContent = title;
-    L.sm.textContent = fillTpl(figs, FIG[L.id].map(fmt));
+  LABELS.forEach(({ id, el, title, sm }) => {
+    const [nodeTitle, figs, , flag] = t.nodes[id];
+    title.textContent = nodeTitle;
+    sm.textContent = figs;
+    el.classList.toggle('warn', !!flag);
+  });
+  UI_TEXT.forEach(({ kind, key, el, txt }) => {
+    if (kind === 'zones') el.textContent = t.zones[key];
+    else txt.textContent = t.flows[key];
   });
   hideTip();
 }
@@ -624,19 +1013,34 @@ addEventListener('storage', (e) => {
 });
 applyLang();
 
-// ---- Loop ----
+// ================= Loop =================
 const clock = new THREE.Clock();
 function animate() {
   requestAnimationFrame(animate);
   const dt = clock.getDelta();
-  flow.forEach((p) => {
-    p.t = (p.t + dt * 0.035) % 1;
-    p.mesh.position.copy(route.getPointAt(p.t));
+  const et = clock.elapsedTime;
+
+  FLOW_DOTS.forEach((d) => {
+    d.t = (d.t + dt * d.speed) % 1;
+    d.mesh.position.copy(d.curve.getPointAt(d.t));
   });
-  reactor.material.emissive = new THREE.Color(0x4a1206);
-  reactor.material.emissiveIntensity = 0.5 + Math.sin(clock.elapsedTime * 2) * 0.22;
+
+  // El camión hace el único recorrido entre zonas: se detiene a cargar en S y a
+  // descargar en L antes de repetir el ciclo.
+  const cycle = 26;
+  const raw = (et % cycle) / cycle;
+  const u = Math.min(1, Math.max(0, (raw - 0.08) / 0.8));
+  const p = truckCurve.getPointAt(u);
+  const tan = truckCurve.getTangentAt(Math.min(0.999, u));
+  truck.position.set(p.x, 0.06, p.z);
+  truck.lookAt(p.x + tan.x, 0.06, p.z + tan.z);
+
+  retortBand.material.emissiveIntensity = 1.05 + Math.sin(et * 2.1) * 0.35;
+
+  const near = camera.position.distanceTo(controls.target) < 120;
+  UI_TEXT.forEach((u) => { if (u.kind === 'flows') u.el.style.visibility = near ? '' : 'hidden'; });
   LABELS.forEach((L) => {
-    L.el.classList.toggle('compact', camera.position.distanceTo(L.obj.position) > 34);
+    L.el.classList.toggle('compact', camera.position.distanceTo(L.obj.position) > 150);
   });
   controls.update();
   renderer.render(scene, camera);
@@ -649,6 +1053,7 @@ addEventListener('resize', () => {
   camera.updateProjectionMatrix();
   renderer.setSize(innerWidth, innerHeight);
   labelRenderer.setSize(innerWidth, innerHeight);
+  if (!userMoved) fitView();
 });
 </script>
 </body>

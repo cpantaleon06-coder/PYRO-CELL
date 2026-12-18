@@ -35,3 +35,7 @@ dist-ssr
 *.sw?
 
 CC-Session-Logs
+
+# FreeCAD
+*.FCBak
+__pycache__
