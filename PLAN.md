@@ -5,7 +5,7 @@ Master Plan mapping: M1 = Phase 1-2 (design basis, alternatives), M2 = Phase 3 (
 Task format: `ID | owner agent | output | check`.
 
 ## M0 Baseline (one session)
-- [ ] M0.1 | modeler | branch `engine/loop`; environment installed per `pyrocell/README.md`; if BioSTEAM/QSDsan fails on this OS, log it in DECISIONS.md and use another machine (do not change dependencies) | `python -m pytest -q pyrocell/tests` passes
+- [x] M0.1 | modeler | branch `engine/loop`; environment installed per `pyrocell/README.md`; if BioSTEAM/QSDsan fails on this OS, log it in DECISIONS.md and use another machine (do not change dependencies) | `python -m pytest -q pyrocell/tests` passes
 - [ ] M0.2 | modeler | run `scripts/phase1.py`, then `unit_200`, `unit_400`, `plant_60` (use `--mc 500` first) | `out/*/summary.json` exist
 - [ ] M0.3 | scribe | baseline numbers into STATE.md: break-even scale, P(NPV>0), top 5 Sobol, count of V/E/S/P/M | numbers match `summary.json`
 - [ ] M0.4 | scribe | `python tools/local_llm.py ping`; result in STATE.md | row N1 stays open in NEEDS_CARLO.md if exit 2
@@ -13,11 +13,22 @@ Task format: `ID | owner agent | output | check`.
 GATE M0: `python tools/verify.py` exits 0.
 
 ## M1 Align the model to the Master Plan
-- [ ] M1.1 | auditor | `docs/engine/GAP.md`: one table, Master Plan item vs code status (done, partial, missing) vs file. Items: 5.1 preprocessing, 5.2 wash alternatives W0-W3, 5.3 water recirculation with salt build-up, 5.6 digestion A-E, 5.7 arsenic closure error, 5.8 energy (CPV and CSP separate, no free hydro), 8.1 lot traceability, 9.4 three scenarios | table has no empty cells
+- [x] M1.1 | auditor | `docs/engine/GAP.md`: one table, Master Plan item vs code status (done, partial, missing) vs file. Items: 5.1 preprocessing, 5.2 wash alternatives W0-W3, 5.3 water recirculation with salt build-up, 5.6 digestion A-E, 5.7 arsenic closure error, 5.8 energy (CPV and CSP separate, no free hydro), 8.1 lot traceability, 9.4 three scenarios | table has no empty cells
 - [ ] M1.2 | modeler | implement the missing items in this order: (a) arsenic closure error in every report, (b) water balance with salt accumulation, (c) conservative/base/optimized scenarios, (d) lot id in outputs, (e) wash W0-W3, (f) digestion A-E | each item has a test; closure within 1e-6
 - [ ] M1.3 | data-curator | add tag M to the registry loader, ledger and tests; add the 7 new parameters of Parameter Register v1 if not present (`docs/plan-maestro/registro-parametros-conciliacion.md`) | `pyrocell ledger` shows V/E/S/P/M counts
 - [ ] M1.4 | data-curator | for each P parameter: owner, test that closes it (PC-01..04, BMP A-E in `docs/plan-maestro/test-plan-PC01-PC04.md`), cheapest source option | column added to ledger
 GATE M1: verify OK; auditor confirms no balance leaks and no tag was raised without a source.
+
+## M1.5 MATLAB to C++ (stack change approved by Carlo, 2026-12-18)
+Inventory, findings and the parity rule: `docs/engine/MATLAB_PORT.md`. Python stays the reference. C++17, CMake, standard library plus pybind11. Order follows measured cost.
+- [x] M1.5.1 | modeler | inventory, `engine/` skeleton with the balance closure kernel, engine step in `tools/verify.py` (skips with a message if there is no toolchain) | `python tools/verify.py` prints `100% tests passed` for ctest
+- [ ] M1.5.2 | modeler | pybind11 module `pyrocell_native`, `PYROCELL_ENGINE=python` (default) or `cpp`, parity test file; add pybind11 to `pyrocell/pyproject.toml` and `requirements.lock` | `python -m pytest -q pyrocell/tests/test_engine_parity.py` passes, and skips with a message when the module is not built
+- [ ] M1.5.3 | modeler | drying yard kernel (`dryer.step_lumped`, `dryer.yard_year`), the slowest part | `python -m pytest -q pyrocell/tests/test_engine_parity.py -k yard` within 1e-9 on the 3 scenarios; Phase 1 time before and after in STATE.md
+- [ ] M1.5.4 | modeler | steady flowsheet units (press, extraction, pyrolysis ODE, digestion) and the loop that evaluates a Monte Carlo or Sobol sample matrix; sampling stays in Python; the parity test runs the Python ODE at rtol 1e-12 | `python -m pytest -q pyrocell/tests/test_engine_parity.py -k "flowsheet or sampling"` within 1e-9 on the 3 scenarios, same `mc.csv` inputs
+- [ ] M1.5.5 | modeler | MATLAB route model (`cadena`, `pirolisis`, `grado`, `planta`, 140-route ranking, six business cases); inputs in a data file marked UNVERIFIED; not used by `pyrocell decide` | needs N9: `ctest --test-dir engine/build -C Release -R matlab_route` matches the golden run within 1e-9
+- [ ] M1.5.6 | modeler | `git mv` the 6 MATLAB files together to `legacy/matlab/`, fix links in `README.md` (after M1.5.5, or earlier if Carlo drops the route model) | `git ls-files "*.m" ":!legacy/matlab"` prints nothing
+- [ ] M1.5.7 | auditor | confirm parity numbers, no Python kernel deleted, no untagged MATLAB value in a decision output | PASS
+GATE M1.5: verify OK with the engine step run (not skipped) on this machine; parity test green on `unit_200`, `unit_400`, `plant_60`.
 
 ## M2 Lab loop (the core of the product)
 - [ ] M2.1 | modeler | `pyrocell ingest`: reads `data/lab/inbox/*.csv` (schema in `data/lab/schema.csv`), validates units and ids, requires `report_file` that exists in `data/lab/reports/`, writes a proposal to `data/lab/proposals/`, never edits the registry | test with a synthetic fixture under `pyrocell/tests/fixtures/` (lot ids start with `SYN`; ingest rejects `SYN` outside tests)
