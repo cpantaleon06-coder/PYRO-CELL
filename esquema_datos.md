@@ -2,9 +2,13 @@
 
 Define la estructura de datos para los cuatro módulos del dashboard. Todo corre del lado del cliente excepto el módulo de IA (Track 3), que necesita una función ligera en Vercel. Cada constante está anclada a su fuente en el documento de investigación.
 
+> **Estado (dic 2026).** Este esquema es del diseño de la hackathon (sept 2026). La sección 1 (módulo energético: centrífuga, invernadero, torre) ya no describe la app ni la planta: el dashboard lee los resultados del modelo Python (`src/data/results.generated.json` y `src/data/params.generated.json`, generados desde `pyrocell/params/registry.yaml`). La planta vigente es la línea modular v4 de 200/400 m² (`docs/adr/ADR-001-arquitectura-modular-pyrocell.md`, `cad/`). Las secciones 2 a 5 (economía, estacionalidad, validación IA, monitoreo) siguen en uso en `src/lib/constants.ts`.
+
 ---
 
 ## 1. Módulo Energético (Milledge et al. 2015)
+
+> **Obsoleto.** Esta sección describe el diseño anterior. Las cifras vigentes están en `pyrocell/params/registry.yaml` y `pyrocell/docs/LEDGER.md`.
 
 ```typescript
 interface EnergyConstants {
