@@ -152,14 +152,3 @@ plot3(ax3, [3 15 15], [10 10 5], [2.5 2.5 4.5], 'LineWidth', 3, 'Color', [0.8 0.
 plot3(ax3, [20 27], [10 10], [1 1], 'LineWidth', 3.5, 'Color', [0.2 0.8 1]);
 
 camlight(ax3, 'headlight'); lighting(ax3, 'gouraud');
-
-
-function draw_box(ax, x, y, z, dx, dy, dz, color, label_text)
-    vertices = [x y z; x+dx y z; x+dx y+dy z; x y+dy z; ...
-                x y z+dz; x+dx y z+dz; x+dx y+dy z+dz; x y+dy z+dz];
-    faces = [1 2 6 5; 2 3 7 6; 3 4 8 7; 4 1 5 8; 1 2 3 4; 5 6 7 8];
-    patch('Parent', ax, 'Vertices', vertices, 'Faces', faces, ...
-          'FaceColor', color, 'EdgeColor', 'w', 'FaceAlpha', 0.7);
-    text(ax, x + dx/2, y + dy/2, z + dz + 0.8, label_text, ...
-         'Color', 'w', 'FontWeight', 'bold', 'HorizontalAlignment', 'center', 'FontSize', 8);
-end

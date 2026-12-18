@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>PyroCell: una planta modular que convierte sargazo en biochar, alginato y energía</title>
+<style>
+@page { size: A4; }
+* { box-sizing: border-box; }
+body { font-family: "DejaVu Serif", Georgia, serif; font-size: 10pt; line-height: 1.45; color: #1a1a1a; margin: 0; }
+h1 { font-size: 18pt; line-height: 1.2; margin: 0 0 6px; text-align: center; }
+.sub { text-align:center; font-size: 10.5pt; color:#333; margin-bottom: 4px; }
+.meta { text-align:center; font-size: 9pt; color:#555; margin-bottom: 14px; }
+h2 { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 12pt; margin: 18px 0 6px; border-bottom: 1px solid #bbb; padding-bottom: 2px; break-after: avoid; }
+h3 { font-family: "DejaVu Sans", Arial, sans-serif; font-size: 10.5pt; margin: 12px 0 4px; break-after: avoid; }
+p { margin: 0 0 7px; text-align: justify; hyphens: auto; }
+.abstract { border: 1px solid #999; background: #f6f6f3; padding: 10px 14px; margin: 0 0 12px; }
+.abstract p { margin-bottom: 5px; }
+.kw { font-size: 9pt; }
+figure { margin: 10px 0 12px; text-align: center; break-inside: avoid; }
+figure img { max-width: 100%; border: 1px solid #ddd; }
+figure.half img { max-height: 78mm; }
+figure.wide img { max-height: 82mm; }
+figcaption { font-size: 8.8pt; color: #333; text-align: left; margin-top: 4px; line-height: 1.35; }
+figcaption b { color:#000; }
+.pair { display: flex; gap: 8px; break-inside: avoid; }
+.pair figure { flex: 1; margin: 6px 0; }
+table { border-collapse: collapse; width: 100%; font-size: 8.8pt; margin: 6px 0 10px; break-inside: avoid; font-family: "DejaVu Sans", Arial, sans-serif; }
+caption { caption-side: top; text-align: left; font-size: 8.8pt; margin-bottom: 3px; font-family: "DejaVu Serif", serif; }
+th, td { border: 1px solid #bbb; padding: 3px 5px; vertical-align: top; text-align: left; }
+th { background: #e9edf0; }
+td.n, th.n { text-align: right; white-space: nowrap; }
+.tag { display:inline-block; font: bold 7.5pt "DejaVu Sans"; padding: 0 3px; border-radius: 2px; color: #fff; }
+.V { background:#3f8f5a; } .E { background:#1f5f8b; } .S { background:#d98c1f; } .P { background:#b8463a; }
+.box { border-left: 4px solid #1f5f8b; background: #f1f5f8; padding: 6px 10px; margin: 8px 0 10px; break-inside: avoid; }
+.warn { border-left-color: #b8463a; background: #fbf1ef; }
+.flow { display:flex; flex-wrap: wrap; align-items:center; justify-content:center; gap: 4px; font: 8.3pt "DejaVu Sans"; margin: 8px 0 4px; }
+.node { border: 1.5px solid #1f5f8b; border-radius: 4px; padding: 4px 6px; text-align:center; background:#fff; min-width: 70px; }
+.node b { display:block; font-size: 10pt; color:#1f5f8b; }
+.arr { color:#666; font-size: 12pt; }
+ol, ul { margin: 0 0 8px 18px; padding: 0; }
+li { margin-bottom: 3px; }
+.refs li { font-size: 8.8pt; margin-bottom: 4px; }
+.small { font-size: 8.8pt; }
+.pb { break-before: page; }
+</style>
+</head>
+<body>
+
+<h1>PyroCell: una planta modular que convierte sargazo en biochar, alginato y energía</h1>
+<div class="sub">Descripción de la planta de 200 m² y de 400 m², con balances, gráficas y límites del diseño</div>
+<div class="meta">Equipo PyroCell · Borrador técnico v1 · 13 de diciembre de 2026 · Quintana Roo, México<br>
+Documento de trabajo. No tiene revisión de pares. No tiene pruebas de laboratorio propias ni cotizaciones de equipo.</div>
+
+<div class="abstract">
+<p><b>Resumen.</b> El sargazo llega en grandes cantidades a las costas de Quintana Roo. PyroCell propone una planta pequeña que convierte ese sargazo en productos útiles. Los productos son biochar, alginato, fucoidano, biogás, calor y agua condensada. Este documento explica la planta para cualquier lector.</p>
+<p>Diseñamos dos variantes de edificio: una de 200 m² y una de 400 m² de superficie construida total. Cada variante tiene dos pisos. Hicimos un modelo 3D de cada variante en FreeCAD. Calculamos los balances de masa y de energía con datos publicados y con supuestos que declaramos.</p>
+<p>El resultado principal es claro. El secado limita la capacidad de la planta. La variante de 200 m² procesa 1.20 t de sargazo fresco por día. La variante de 400 m² procesa 4.10 t por día: 3.4 veces más con el doble de superficie. Con 1.20 t por día, la planta produce unos 35 kg de alginato y de 29 a 54 kg de biochar por día. Estas cifras son estimaciones. Antes de construir, hay que medir el arsénico, la velocidad de secado y el metano de los líquidos.</p>
+<p class="kw"><b>Palabras clave:</b> sargazo, <i>Sargassum</i>, biochar, pirólisis, alginato, secado, planta modular, Quintana Roo.</p>
+</div>
+
+<h2>1. Introducción</h2>
+<p>El sargazo es un alga parda que flota en el mar Caribe. Grandes masas de esta alga llegan a las playas de Quintana Roo. En 2025, Quintana Roo recolectó unas 96,000 t de sargazo [11]. El alga en la playa se pudre, huele mal y afecta al turismo y a la vida marina.</p>
+<p>Hoy, la mayor parte del sargazo recolectado es un residuo. PyroCell propone otro camino: tratar el sargazo como materia prima. La planta no cobra por retirar el sargazo. El dinero viene de los productos [ADR-001].</p>
+<p>Este documento tiene tres objetivos:</p>
+<ol>
+<li>Explicar qué hace la planta, paso a paso, con palabras simples.</li>
+<li>Mostrar el diseño físico de las variantes de 200 m² y de 400 m².</li>
+<li>Dar los números del diseño y decir qué tan seguros son.</li>
+</ol>
+
+<h2>2. Cómo leer este documento</h2>
+<h3>2.1 Lenguaje simple (ASD-STE100)</h3>
+<p>ASD-STE100 es una norma de "inglés técnico simplificado" [13]. Su objetivo es un texto técnico que cualquier lector entienda sin errores. La norma es para inglés. En este documento aplicamos sus reglas principales al español:</p>
+<ul>
+<li>Una idea en cada oración.</li>
+<li>Oraciones cortas: 20 palabras como máximo en instrucciones, 25 en descripciones.</li>
+<li>Voz activa: "la prensa quita el agua", no "el agua es quitada por la prensa".</li>
+<li>Un término para cada cosa. Por ejemplo, siempre decimos "torta" para el sargazo prensado.</li>
+<li>Los términos técnicos están en el glosario (sección 9).</li>
+</ul>
+<h3>2.2 Etiquetas de confianza</h3>
+<p>Cada cifra importante tiene una etiqueta. La etiqueta dice de dónde viene la cifra.</p>
+<table>
+<caption><b>Tabla 1.</b> Etiquetas de confianza de las cifras.</caption>
+<tr><th>Etiqueta</th><th>Significado</th><th>Ejemplo</th></tr>
+<tr><td><span class="tag V">V</span> Verificado</td><td>La cifra está en una fuente publicada que el equipo leyó. Nadie la repitió en un laboratorio propio.</td><td>145 g de alginato por kg de materia seca [1]</td></tr>
+<tr><td><span class="tag E">E</span> Estimado</td><td>La cifra es un cálculo a partir de cifras verificadas y de supuestos.</td><td>479 kg de agua por evaporar por tonelada</td></tr>
+<tr><td><span class="tag S">S</span> Supuesto</td><td>El equipo eligió el valor. No viene de una fuente ni de una cotización.</td><td>5 kg de agua evaporada por m² por día</td></tr>
+<tr><td><span class="tag P">P</span> Pendiente</td><td>Falta el dato. Solo una prueba de laboratorio o una cotización lo da.</td><td>Arsénico en nuestros productos</td></tr>
+</table>
+<div class="box warn"><b>Importante.</b> Ninguna cifra de este documento viene de una prueba propia. Todas las cifras de diseño son <span class="tag E">E</span> o <span class="tag S">S</span>. Use las cifras para comparar opciones. No las use como promesa de producción o de ganancia.</div>
+
+<h2>3. Materiales y métodos</h2>
+<h3>3.1 Fuentes de datos</h3>
+<p>Usamos cuatro grupos de datos:</p>
+<ul>
+<li><b>Composición y rendimientos del sargazo:</b> humedad [4], rendimientos de extracción [1], cinética de pirólisis [2] y propiedades del biochar [3].</li>
+<li><b>Clima del sitio:</b> datos horarios de NASA POWER de 2014 a 2023 [12].</li>
+<li><b>Decisiones de diseño del equipo:</b> el registro de decisión ADR-001 y la base de diseño EDB v1.</li>
+<li><b>Modelo 3D:</b> un script de Python para FreeCAD genera cada variante y revisa choques, pasillos y balances.</li>
+</ul>
+<h3>3.2 Base de cálculo</h3>
+<p>Todos los cálculos usan una tonelada (1,000 kg) de sargazo fresco como base. La Tabla 2 da las cifras de partida.</p>
+<table>
+<caption><b>Tabla 2.</b> Cifras de partida del diseño.</caption>
+<tr><th>Parámetro</th><th class="n">Valor</th><th>Etiqueta y fuente</th></tr>
+<tr><td>Humedad del sargazo fresco</td><td class="n">80 %</td><td><span class="tag V">V</span> en la fuente (80.3 %) [4]. Otras fuentes dan 70 a 84 %. <span class="tag P">P</span> en nuestra biomasa.</td></tr>
+<tr><td>Materia seca por tonelada fresca</td><td class="n">200 kg</td><td><span class="tag E">E</span> = 1,000 × 0.20</td></tr>
+<tr><td>Humedad de la torta después de la prensa</td><td class="n">72 %</td><td><span class="tag V">V</span> débil: prueba de un fabricante, 71 a 74 % [6]</td></tr>
+<tr><td>Humedad de la paca seca</td><td class="n">15 %</td><td><span class="tag S">S</span> (ADR-001)</td></tr>
+<tr><td>Alginato / fucoidano crudo / residuo sólido</td><td class="n">0.145 / 0.043 / 0.407 kg por kg seco</td><td><span class="tag V">V</span> TNO 2026 [1]</td></tr>
+<tr><td>Velocidad de secado en bandejas con aire caliente</td><td class="n">5 kg/m²/día</td><td><span class="tag S">S</span> (EDB-07). La base sin aire forzado es 3 kg/m²/día.</td></tr>
+<tr><td>Calor para evaporar agua en el secado</td><td class="n">2.6 MJ/kg</td><td><span class="tag S">S</span></td></tr>
+<tr><td>Calor que pide la pirólisis</td><td class="n">1.44 MJ por kg seco de residuo</td><td><span class="tag S">S</span> del modelo</td></tr>
+<tr><td>Fracción de ese calor que da el gas de pirólisis</td><td class="n">70.8 %</td><td><span class="tag E">E</span></td></tr>
+<tr><td>Rendimiento de biochar</td><td class="n">30 a 55 % del residuo seco</td><td><span class="tag E">E</span> 30 % de TGA; 55 % <span class="tag S">S</span></td></tr>
+<tr><td>Días de operación</td><td class="n">330 por año</td><td><span class="tag S">S</span></td></tr>
+</table>
+<h3>3.3 Método del modelo 3D</h3>
+<p>El script crea el edificio, el equipo, las tuberías, los instrumentos y las personas. Después, el script revisa tres cosas: que no haya choques entre objetos, que todo esté dentro del edificio y que los pasillos estén libres. Las dos variantes pasaron las tres revisiones. Todas las medidas de equipo y de arquitectura son <span class="tag S">S</span>. No hay proyecto ejecutivo ni cálculo estructural <span class="tag P">P</span>.</p>
+<p>El script calcula dos capacidades. La primera es la capacidad de la maquinaria. La segunda es la capacidad del secadero con su espacio real. El caudal de operación es el menor de los dos valores.</p>
+
+<h2>4. Descripción de la planta</h2>
+<h3>4.1 El proceso en nueve pasos (nodos)</h3>
+<p>La planta usa nodos. Un nodo es una unidad que hace una tarea. Cada nodo tiene una entrada y una salida definidas. Así, el equipo puede cambiar o copiar un nodo sin tocar los demás [ADR-001].</p>
+<div style="break-inside:avoid"><div class="flow">
+<div class="node"><b>A</b>Acopio, lavado<br>y prensa</div><span class="arr">→</span>
+<div class="node"><b>S</b>Secado de<br>la torta</div><span class="arr">→</span>
+<div class="node"><b>L</b>Control de<br>calidad</div><span class="arr">→</span>
+<div class="node"><b>X</b>Extracción de<br>alginato</div><span class="arr">→</span>
+<div class="node"><b>R</b>Secado del<br>residuo</div><span class="arr">→</span>
+<div class="node"><b>P</b>Pirólisis<br>(biochar)</div>
+</div>
+<div class="flow">
+<div class="node"><b>F</b>Película de<br>alginato</div><span class="arr">←</span><span class="small">alginato de X</span>
+&nbsp;&nbsp;&nbsp;
+<span class="small">líquidos de A y X</span><span class="arr">→</span><div class="node"><b>D</b>Digestor<br>(biogás)</div><span class="arr">→</span><div class="node"><b>V</b>Caldera y<br>motor de vapor</div><span class="arr">→</span><span class="small">calor a S y R</span>
+&nbsp;&nbsp;&nbsp;
+<div class="node"><b>W</b>Agua<br>condensada</div>
+</div>
+<p class="small" style="text-align:center"><b>Figura 1.</b> Diagrama simple del proceso. Los sólidos van por la línea de arriba. Los líquidos, el gas y el calor van por la línea de abajo.</p></div>
+
+<table>
+<caption><b>Tabla 3.</b> Función de cada nodo.</caption>
+<tr><th>Nodo</th><th>Qué hace</th><th>Qué entra</th><th>Qué sale</th></tr>
+<tr><td>A</td><td>Recibe el sargazo, lo lava y lo aprieta en una prensa de tornillo.</td><td>Sargazo fresco</td><td>Torta con 72 % de agua; licor de prensa</td></tr>
+<tr><td>S</td><td>Seca la torta en carros de bandejas con aire caliente.</td><td>Torta</td><td>Paca con 15 % de agua</td></tr>
+<tr><td>L</td><td>Mide arsénico, sal y arena en cada lote.</td><td>Paca</td><td>Paca aprobada o desviada</td></tr>
+<tr><td>X</td><td>Saca alginato y fucoidano con agua, ácido y álcali.</td><td>Paca aprobada</td><td>Alginato, fucoidano, residuo sólido, líquidos</td></tr>
+<tr><td>R</td><td>Seca el residuo sólido de la extracción.</td><td>Residuo húmedo</td><td>Residuo seco</td></tr>
+<tr><td>P</td><td>Calienta el residuo sin aire (pirólisis lenta, unos 500 °C).</td><td>Residuo seco</td><td>Biochar, gas, aceite</td></tr>
+<tr><td>D</td><td>Bacterias sin aire convierten los líquidos en biogás (metano).</td><td>Líquidos de A y X</td><td>Biogás, digestato</td></tr>
+<tr><td>V</td><td>Quema biogás y gas para hacer vapor. Un motor de vapor da electricidad. El vapor de escape calienta el secadero.</td><td>Biogás, gas</td><td>Electricidad, calor</td></tr>
+<tr><td>F</td><td>Hace película de alginato (escala de mesa).</td><td>Alginato</td><td>Película</td></tr>
+<tr><td>W</td><td>Junta el agua condensada. Esta agua alimenta la caldera.</td><td>Vapor condensado</td><td>Agua</td></tr>
+</table>
+
+<p>Una regla guía el diseño: <b>los sólidos secos viajan; los líquidos y el calor no viajan</b>. La paca seca pesa 4.25 veces menos que el sargazo fresco (1,000 ÷ 235.3) <span class="tag E">E</span>. Por eso la paca es la unión entre la zona de la costa y la zona industrial. En las variantes de 200 y 400 m², todos los nodos están en un solo edificio.</p>
+
+<h3>4.2 Variante de 200 m²</h3>
+<p>La variante de 200 m² tiene dos pisos de 10 × 10 m. La planta baja tiene la recepción, la prensa, la extracción y una "sala caliente" con la caldera, el motor de vapor y el horno de pirólisis. La planta alta tiene el secadero, el almacén de pacas, el laboratorio y la sala de control. Un montacargas de 1,000 kg sube la torta y baja las pacas. El digestor de biogás está afuera, junto al edificio.</p>
+
+<figure class="wide"><img src="fig/f_corte200.jpg"><figcaption><b>Figura 2.</b> Variante de 200 m², vista isométrica con los muros transparentes. Arriba: carros de bandejas del secadero (amarillo y naranja). Abajo: tolva de recepción, extracción y sala caliente. Afuera: camión de sargazo y escalera de emergencia. Modelo FreeCAD; medidas <span class="tag S">S</span>.</figcaption></figure>
+
+<div class="pair">
+<figure class="half"><img src="fig/f_pb200.jpg"><figcaption><b>Figura 3a.</b> Planta baja de 200 m²: escalera, montacargas, sanitario, línea A (prensa), reactores X y sala caliente (derecha). El tanque verde es el digestor.</figcaption></figure>
+<figure class="half"><img src="fig/f_pa200.jpg"><figcaption><b>Figura 3b.</b> Planta alta de 200 m²: secadero con 6 carros S (amarillo) y 3 carros R (naranja), pacas, control y laboratorio.</figcaption></figure>
+</div>
+
+<table>
+<caption><b>Tabla 4.</b> Datos clave de las dos variantes. Fuente: objeto "Supuestos" de cada modelo FreeCAD.</caption>
+<tr><th>Dato</th><th class="n">200 m²</th><th class="n">400 m²</th><th>Etiqueta</th></tr>
+<tr><td>Pisos y medidas</td><td class="n">2 × (10 × 10 m)</td><td class="n">2 × (20 × 10 m)</td><td><span class="tag S">S</span></td></tr>
+<tr><td>Carros de secado (20 m² de cama cada uno)</td><td class="n">9 (S 6, R 3)</td><td class="n">28 (S 20, R 8)</td><td><span class="tag S">S</span></td></tr>
+<tr><td>Superficie de cama de secado</td><td class="n">180 m²</td><td class="n">560 m²</td><td><span class="tag E">E</span></td></tr>
+<tr><td>Capacidad de la maquinaria (t frescas/día)</td><td class="n">1.20</td><td class="n">7.31</td><td><span class="tag S">S</span></td></tr>
+<tr><td>Capacidad del secadero (t frescas/día)</td><td class="n">1.25</td><td class="n">4.10</td><td><span class="tag E">E</span></td></tr>
+<tr><td><b>Caudal de operación (t frescas/día)</b></td><td class="n"><b>1.20</b></td><td class="n"><b>4.10</b></td><td><span class="tag E">E</span></td></tr>
+<tr><td>Puestos de trabajo por turno</td><td class="n">6</td><td class="n">9</td><td><span class="tag S">S</span></td></tr>
+<tr><td>Instrumentos y sensores</td><td class="n">36</td><td class="n">44</td><td><span class="tag S">S</span></td></tr>
+</table>
+
+<h3>4.3 Variante de 400 m²</h3>
+<p>La variante de 400 m² tiene dos pisos de 20 × 10 m. El objetivo de esta variante es una producción mayor, no una copia del piloto. Por eso tiene 4 reactores de extracción, en lugar de 2, y 28 carros de secado, en lugar de 9. También tiene sanitarios separados para hombres y mujeres, un cuarto eléctrico separado y un pasillo de servicio de 1.3 m en la sala caliente.</p>
+<div class="pair">
+<figure class="half"><img src="fig/f_ext400.jpg"><figcaption><b>Figura 4a.</b> Variante de 400 m², vista exterior. Se ven el digestor (cúpula verde), las chimeneas, las rejillas de ventilación y el patio de maniobras.</figcaption></figure>
+<figure class="half"><img src="fig/f_corte400.jpg"><figcaption><b>Figura 4b.</b> Variante de 400 m², vista con muros transparentes. El secadero ocupa casi toda la planta alta.</figcaption></figure>
+</div>
+<figure class="wide"><img src="fig/f_pb400.jpg"><figcaption><b>Figura 5.</b> Planta baja de la variante de 400 m². Modelo FreeCAD; medidas <span class="tag S">S</span>.</figcaption></figure>
+
+<h3>4.4 Equipos principales</h3>
+<figure class="wide"><img src="fig/f_lin200.jpg"><figcaption><b>Figura 6.</b> Línea A y X (200 m²). El camión descarga en la tolva. La prensa de tornillo quita agua. Los reactores X extraen el alginato. Colores de tubería: verde para agua y licores; amarillo y naranja para vapor y gases (según NOM-026-STPS, <span class="tag S">S</span>, por verificar).</figcaption></figure>
+<figure class="wide"><img src="fig/f_sec200.jpg"><figcaption><b>Figura 7.</b> Secadero (200 m²). Cada carro tiene 10 bandejas de 2 × 1 m. Los aerotermos de vapor (rojo) calientan el aire. Los ventiladores (arriba) mueven el aire. Los sensores miden temperatura y humedad.</figcaption></figure>
+<figure class="wide"><img src="fig/f_cal400.jpg"><figcaption><b>Figura 8.</b> Sala caliente (400 m²). Caldera pirotubular (blanca, quemador rojo), motor de vapor con generador, horno de pirólisis (cobre), ciclón y condensador. Un muro cortafuego separa esta sala del resto.</figcaption></figure>
+
+<h3>4.5 Seguridad y servicios</h3>
+<p>Ambas variantes tienen estos elementos de seguridad <span class="tag S">S</span>:</p>
+<ul>
+<li>Muro cortafuego de 15 cm y acceso exterior propio en la sala caliente.</li>
+<li>Detectores de metano (CH<sub>4</sub>) y de monóxido de carbono (CO) en la sala caliente.</li>
+<li>Detector de humo en el secadero.</li>
+<li>Botones de paro de emergencia en cada línea.</li>
+<li>Escalera interior y salida de emergencia con escalera metálica exterior en el piso alto.</li>
+<li>Antorcha para quemar el biogás que sobra.</li>
+</ul>
+<p>Las normas citadas en el modelo (NOM-001-STPS, NOM-020-STPS, NOM-026-STPS, NOM-001-SEDE y el reglamento municipal) no están verificadas <span class="tag P">P</span>.</p>
+
+<h2>5. Resultados</h2>
+<h3>5.1 Balance de masa</h3>
+<p>Una tonelada de sargazo fresco tiene 200 kg de materia seca y 800 kg de agua. La prensa quita 285.7 kg de agua. El secado quita 479.0 kg más. Al final queda una paca de 235.3 kg <span class="tag E">E</span>.</p>
+<figure><img src="fig/g1_masa.png" style="max-width:92%"><figcaption><b>Figura 9.</b> Masa en cada paso por tonelada de sargazo fresco. La materia seca no cambia (200 kg). Solo baja el agua. Cálculo: torta = 200 ÷ 0.28 = 714.3 kg; paca = 200 ÷ 0.85 = 235.3 kg.</figcaption></figure>
+<p>La extracción da 29 kg de alginato y 8.6 kg de fucoidano crudo por tonelada fresca <span class="tag E">E</span> (200 kg × 0.145 y 200 kg × 0.043). Queda un residuo sólido de 81.4 kg de materia seca. La pirólisis convierte ese residuo en 24 a 45 kg de biochar <span class="tag E">E</span>.</p>
+<figure><img src="fig/g2_productos.png" style="max-width:92%"><figcaption><b>Figura 10.</b> Productos de una tonelada de sargazo fresco. La barra del biochar muestra el rango: 30 % a 55 % de 81.4 kg. Rendimientos de extracción: TNO 2026 [1].</figcaption></figure>
+
+<h3>5.2 El secado es el cuello de botella</h3>
+<p>El secado necesita mucha superficie. Para secar la torta de 1 t fresca hay que evaporar 479 kg de agua. Para secar el residuo de esa tonelada hay que evaporar 194.9 kg más <span class="tag E">E</span>. La superficie depende de la velocidad de secado. Esa velocidad es un supuesto <span class="tag S">S</span>.</p>
+<figure><img src="fig/g3_area.png" style="max-width:92%"><figcaption><b>Figura 11.</b> Superficie de cama por cada t/día de sargazo fresco. Cálculo: (agua por evaporar) ÷ (velocidad de secado). Ejemplo: (479 + 194.9) ÷ 3 = 224.6 m². Opción B: secar toda la torta y después el residuo. Opción C: extraer en húmedo y secar solo el residuo. La opción C solo es posible si la extracción acepta biomasa húmeda <span class="tag P">P</span>.</figcaption></figure>
+<p>En las dos variantes, el secadero limita el caudal. En la variante de 400 m², la maquinaria puede procesar 7.31 t por día. Pero el secadero, con sus pasillos, solo seca 4.10 t por día. El cálculo es: 8 carros R × 20 m² × 5 kg/m²/día = 800 kg de agua por día; 800 ÷ 194.9 = 4.10 t por día <span class="tag E">E</span>.</p>
+<figure><img src="fig/g4_capacidad.png" style="max-width:92%"><figcaption><b>Figura 12.</b> Capacidad de la maquinaria, del secadero y caudal de operación. El caudal de operación es el menor valor de los dos primeros.</figcaption></figure>
+
+<h3>5.3 Producción por día</h3>
+<p>La variante de 400 m² produce 3.4 veces más que la de 200 m² (4.10 ÷ 1.20). La superficie construida solo es 2 veces mayor. Por eso la variante de 400 m² usa mejor el espacio.</p>
+<figure><img src="fig/g5_productos_dia.png" style="max-width:92%"><figcaption><b>Figura 13.</b> Productos por día. Alginato = caudal × 29 kg/t. Fucoidano crudo = caudal × 8.6 kg/t. Biochar y agua condensada: balance del modelo FreeCAD. El eje vertical es logarítmico.</figcaption></figure>
+<table>
+<caption><b>Tabla 5.</b> Producción anual con 330 días de operación <span class="tag E">E</span>.</caption>
+<tr><th>Producto</th><th class="n">200 m² (1.20 t/d)</th><th class="n">400 m² (4.10 t/d)</th></tr>
+<tr><td>Alginato (t/año)</td><td class="n">11.5</td><td class="n">39</td></tr>
+<tr><td>Fucoidano crudo (t/año)</td><td class="n">3.4</td><td class="n">12</td></tr>
+<tr><td>Biochar (t/año)</td><td class="n">9.6 a 17.8</td><td class="n">33 a 61</td></tr>
+<tr><td>Agua condensada (m³/día, máximo)</td><td class="n">0.6</td><td class="n">2.0</td></tr>
+</table>
+<p class="small">Cálculo del biochar anual: (kg/día) × 330 ÷ 1,000. Ejemplo: 29 × 330 ÷ 1,000 = 9.6 t.</p>
+
+<h3>5.4 Energía</h3>
+<p><b>Pirólisis.</b> En la variante de 200 m², el residuo seco es 98 kg por día. La pirólisis pide 141 MJ por día (98 × 1.44). El gas de la propia pirólisis da el 70.8 %. Faltan 41 MJ por día, o sea 1.1 m³ de metano <span class="tag E">E</span>. Los líquidos podrían dar hasta 10 m³ de metano por día. Esta cifra usa el mejor dato de TNO y no está medida en nuestros líquidos <span class="tag P">P</span>.</p>
+<p><b>Secado.</b> El secado pide mucho más calor. A 1.20 t por día hay que evaporar 809 kg de agua. Eso pide 584 kWh térmicos por día (809 × 2.6 MJ ÷ 3.6) <span class="tag E">E</span>. El vapor de escape del motor da cerca del 26 % [EDB-11]. Pero el metano que sobra solo alcanza para el 12 % en la caldera. Por eso la planta necesita otro combustible o más calor de otra fuente.</p>
+<figure><img src="fig/g6_energia.png" style="max-width:92%"><figcaption><b>Figura 14.</b> Calor de secado en la variante de 200 m². El escape del motor (26 %) supone un combustible extra. El metano sobrante solo cubre el 12 %. La barra gris es el calor que falta si solo hay escape y metano sobrante.</figcaption></figure>
+<p><b>Electricidad.</b> El motor de vapor da unos 9 kWh por día (0.4 kW medios) en la variante de 200 m² y unos 30 kWh por día (1.2 kW medios) en la de 400 m² <span class="tag E">E</span>. Es poca energía. A esta escala, el vapor sirve más como calor de secado que como electricidad [EDB v1, §5].</p>
+
+<h3>5.5 Economía</h3>
+<p>La extracción de alginato solo da ganancia a gran escala. La Figura 15 muestra cuánto sargazo necesita la planta para no perder dinero. El cálculo usa costos de un estudio publicado [5], escalados con el exponente 0.6 <span class="tag S">S</span>.</p>
+<figure><img src="fig/g7_equilibrio.png" style="max-width:92%"><figcaption><b>Figura 15.</b> Punto de equilibrio de la extracción. Las líneas punteadas son los caudales de las variantes de 200 y 400 m². Con alginato a 1.65 USD/kg no hay punto de equilibrio. El cálculo no incluye pirólisis, digestor, película, impuestos ni control de arsénico.</figcaption></figure>
+<p>Las dos variantes están por debajo del punto de equilibrio en casi todos los casos. Solo con alginato a 20 USD/kg y costos del estudio, la variante de 400 m² (4.10 t/d) supera el equilibrio (3.2 t/d). Por eso estas variantes son plantas de demostración, no plantas de ganancia. El objetivo comercial es un complejo de unas 60 t por día [ADR-001].</p>
+
+<h2>6. Discusión</h2>
+<h3>6.1 Qué dicen los resultados</h3>
+<ul>
+<li>El secado define el tamaño de la planta. Cada mejora de la velocidad de secado aumenta la producción en el mismo edificio.</li>
+<li>Una planta más grande usa mejor el espacio. La variante de 400 m² da 3.4 veces más producto con 2 veces más superficie.</li>
+<li>El calor de secado es el mayor uso de energía. El biogás y el gas de pirólisis no alcanzan para secar.</li>
+</ul>
+<h3>6.2 Límites del estudio</h3>
+<div class="box warn">
+<p>Estos límites pueden cambiar los resultados:</p>
+<ol>
+<li><b>Velocidad de secado <span class="tag S">S</span>.</b> El valor de 5 kg/m²/día no está medido. Un estudio del Caribe mexicano secó sargazo de 57.9 % a 18.1 % de humedad en 36 h de sol, con 74 a 82 % de humedad del aire [7]. El estudio no dio el espesor de la capa.</li>
+<li><b>Arsénico <span class="tag P">P</span>.</b> El sargazo del Caribe mexicano tiene en promedio unos 74 mg/kg de arsénico (dato de una lectura previa, por revisar). El arsénico puede impedir la venta de extractos y de digestato.</li>
+<li><b>Metano de los líquidos <span class="tag P">P</span>.</b> Nadie midió el metano de los líquidos de extracción a baja temperatura. El sodio de los líquidos (unos 6 g/L) puede frenar a las bacterias.</li>
+<li><b>Prensa <span class="tag V">V</span> débil.</b> La humedad de la torta (72 %) viene de una sola página de un fabricante [6].</li>
+<li><b>Cinética de pirólisis.</b> Las fuentes no coinciden. Un estudio da energías de activación de 22 a 27 kJ/mol [2]. Otro da 186 kJ/mol.</li>
+<li><b>Sin cotizaciones.</b> Las medidas del equipo y del edificio son supuestos. No hay cálculo estructural.</li>
+</ol>
+</div>
+<h3>6.3 Abasto de sargazo</h3>
+<p>La variante de 400 m² usa unas 1,350 t de sargazo por año (4.10 × 330). Esa cantidad es 1.4 % de lo que Quintana Roo recolectó en 2025 <span class="tag E">E</span>. Pero recolectar no es lo mismo que tener abasto. La red de monitoreo reporta un pico de llegada en junio y julio y una baja desde octubre [8]. La planta necesita un almacén de pacas para los meses sin sargazo.</p>
+
+<h2>7. Conclusiones</h2>
+<ol>
+<li>PyroCell es una planta de nueve nodos que convierte sargazo en biochar, alginato, fucoidano, biogás y agua.</li>
+<li>La variante de 200 m² procesa 1.20 t de sargazo fresco por día. La variante de 400 m² procesa 4.10 t por día <span class="tag E">E</span>.</li>
+<li>El secado limita la capacidad en las dos variantes.</li>
+<li>La variante de 400 m² produce 3.4 veces más con el doble de superficie. Es la mejor opción para producir más.</li>
+<li>Las dos variantes son de demostración. No llegan al punto de equilibrio económico en los casos base.</li>
+<li>Tres datos deciden el futuro del proyecto: el arsénico, la velocidad de secado y el metano de los líquidos.</li>
+</ol>
+
+<h2>8. Trabajo siguiente</h2>
+<ol>
+<li>Medir arsénico total e inorgánico en el sargazo, la paca, cada corriente de extracción y el agua de lavado.</li>
+<li>Medir una curva de secado de torta prensada con carga real de cama.</li>
+<li>Medir el potencial de metano (BMP) de los líquidos de extracción.</li>
+<li>Probar la extracción con biomasa seca y con biomasa húmeda prensada.</li>
+<li>Pedir cotizaciones de la prensa, el secador, el horno de pirólisis y el motor de vapor u ORC.</li>
+<li>Verificar las normas mexicanas citadas en el diseño.</li>
+</ol>
+
+<h2>9. Glosario</h2>
+<table>
+<tr><th>Término</th><th>Definición simple</th></tr>
+<tr><td>Alginato</td><td>Sustancia del alga que forma geles. La industria la usa en alimentos, medicinas y películas.</td></tr>
+<tr><td>Biochar</td><td>Carbón que sale de calentar biomasa sin aire. Se usa para mejorar suelos y guardar carbono.</td></tr>
+<tr><td>Biogás</td><td>Gas que hacen bacterias sin aire. Su parte útil es el metano.</td></tr>
+<tr><td>Digestor</td><td>Tanque cerrado donde las bacterias hacen biogás.</td></tr>
+<tr><td>Fucoidano</td><td>Otra sustancia del alga parda. Tiene usos en salud y cosmética.</td></tr>
+<tr><td>Materia seca</td><td>Lo que queda de una biomasa si se quita toda el agua.</td></tr>
+<tr><td>Paca</td><td>Bloque de sargazo seco con 15 % de agua. Es fácil de guardar y mover.</td></tr>
+<tr><td>Pirólisis</td><td>Calentar biomasa a unos 500 °C sin aire. Da biochar, gas y aceite.</td></tr>
+<tr><td>Punto de equilibrio</td><td>Cantidad de sargazo por día con la que los ingresos igualan los costos.</td></tr>
+<tr><td>Torta</td><td>Sargazo después de la prensa. Todavía tiene 72 % de agua.</td></tr>
+<tr><td>t/d</td><td>Toneladas por día.</td></tr>
+<tr><td>kWh térmico</td><td>Cantidad de calor. 1 kWh = 3.6 MJ.</td></tr>
+</table>
+
+<h2>Referencias</h2>
+<p class="small">Las referencias [1] a [12] se citan como están en los documentos internos del proyecto (ADR-001 y "Pyro-Cell: hallazgos y diseño de planta", dic. 2026). Este documento no volvió a abrir cada fuente. Los documentos internos marcan algunas lecturas como "por revisar".</p>
+<ol class="refs">
+<li>Dussan, K. et al. (TNO), 2026. Cascada de alginato, fucoidano y biogás a partir de sargazo. publications.tno.nl.</li>
+<li>Pirólisis lenta de <i>Sargassum</i> sp. (cinética). RSC Advances, 2022. PMC8985117.</li>
+<li>Sargazo pelágico como biocombustible sólido. Applied Sciences, 2020, 10:8706. mdpi.com.</li>
+<li>Salgado et al., 2022. Potencial de biometano del sargazo del Caribe mexicano. PMC9819324.</li>
+<li>Flores-Mendoza y López-Arenas, 2025. Processes 13:1916. (Costos de referencia; los documentos internos piden revisar esta fuente de nuevo.)</li>
+<li>Vincent Corporation. Nota sobre prensado de sargazo. vincentcorp.com.</li>
+<li>Lavado y secado solar de <i>Sargassum</i>. Revista Internacional de Contaminación Ambiental 42, 2026. scielo.org.mx.</li>
+<li>Uribe-Martínez et al., 2022. Frontiers in Marine Science. frontiersin.org.</li>
+<li>Biochar de sargazo a 450 °C. PMC4391317.</li>
+<li>Mexico News Daily. Reporte de sargazo, octubre de 2026. mexiconewsdaily.com.</li>
+<li>N+. Temporada 2026 de sargazo en Quintana Roo (recolección de 2025). nmas.com.mx.</li>
+<li>NASA POWER, API horaria, comunidad RE, 2014 a 2023. power.larc.nasa.gov.</li>
+<li>ASD-STE100, Simplified Technical English. AeroSpace, Security and Defence Industries Association of Europe. asd-ste100.org.</li>
+</ol>
+<p class="small"><b>Documentos internos:</b> ADR-001 "Arquitectura modular por nodos" (10-dic-2026); EDB v1 borrador (12-dic-2026); modelos FreeCAD <i>PyroCell_planta_200m2</i> y <i>PyroCell_planta_400m2</i> (versión 3, 12-dic-2026); MODEL.md y VALIDATION.md del simulador Python.</p>
+
+</body>
+</html>

@@ -1,6 +1,13 @@
-import { useEffect, useState } from "react";
-import { Dashboard } from "./components/Dashboard";
-import { Landing } from "./components/Landing";
+import { lazy, Suspense, useEffect, useState } from "react";
+
+/** Cada vista se carga en su propio chunk: la landing no descarga Recharts ni
+ *  los paneles del dashboard, y el bundle inicial queda bajo el límite de 500 kB. */
+const Dashboard = lazy(() =>
+  import("./components/Dashboard").then((m) => ({ default: m.Dashboard })),
+);
+const Landing = lazy(() =>
+  import("./components/Landing").then((m) => ({ default: m.Landing })),
+);
 
 /** Ruteo mínimo por hash, sin dependencias: la landing da contexto en `/` y el
  *  dashboard vive en `#/dashboard`, de modo que ambos son enlazables y el botón
@@ -24,10 +31,14 @@ function App() {
     window.scrollTo(0, 0);
   }, [isDashboard]);
 
-  return isDashboard ? (
-    <Dashboard onBack={() => (window.location.hash = "")} />
-  ) : (
-    <Landing onEnter={() => (window.location.hash = "#/dashboard")} />
+  return (
+    <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
+      {isDashboard ? (
+        <Dashboard onBack={() => (window.location.hash = "")} />
+      ) : (
+        <Landing onEnter={() => (window.location.hash = "#/dashboard")} />
+      )}
+    </Suspense>
   );
 }
 

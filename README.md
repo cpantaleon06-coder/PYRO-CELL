@@ -34,12 +34,13 @@ Pelagic Sargassum is intercepted on the Quintana Roo shoreline and converted int
 
 | Figure | Value | Basis |
 | --- | --- | --- |
-| Fresh Sargassum processed | 1,500 kg/day at 82 % moisture | Cheatham et al. (2026) |
-| Water removed, stage 1 | 825 kg/day | Mass balance |
-| Conditioned feedstock to reactor | 337.5 kg/day at 20 % moisture | Mass balance |
-| Biochar produced | 161.3 kg/day | **Own interpolation** between Milledge (67.6 % at 400 °C) and Cheatham (51.91 % at 600 °C) |
-| Pyrolysis energy surplus | +2.30 MJ/kg | Milledge et al. (2015), extrapolated from 400 °C |
-| Seasonal buffer | 16.5 t / 82.7 m³ / 49 days | **Own design decision** |
+| Plant line (updated 2026-12-15; the dashboard reads the Python model results) | **PyroCell modular**: one process and one machine set (2.0 t/day), two building options. **400 m²** (default): 2,000 kg/day fresh [S, design decision]. **200 m²**: 693 kg/day fresh [E], the drying capacity of its carts | `pyrocell/params/line_pyrocell.yaml`, computed by `pyrocell.line` from the CAD drying area and the registry drying rate (3 kg/m²/day base, 5 sensitivity) |
+| Fresh Sargassum processed (400 m²) | 2,000 kg/day at 80 % moisture (77–83 %) | Parameter Register (`fresh_moisture_wb`) |
+| Water removed, screw press (400 m²) | 635 kg/day | Python model (`results.generated.json`), E |
+| Dry bales (400 m²) | 459.6 kg/day at 15 % moisture | Python model, E |
+| Biochar (400 m²) | route B 47.7–87.4 kg/day; route T 154.7–267.2 kg/day (mode 203.1) | Python model, E. Range = ends of the pyrolysis char yield (B residue 0.30–0.55; T bale 0.396–0.684) |
+| Energy self-sufficiency (400 m²) | route B 21–28 %; route T 35–66 % (the rest is external fuel) | Python model, E |
+| Seasonal buffer | 22.5 t / 112.6 m³ / 49 days (400 m²); 7.8 t (200 m², route B) | **Own design decision** (49 days of the model's bale output) |
 
 Plant layout: [`plano.m`](./plano.m), rendered interactively at `/planta-3d.html`.
 
@@ -72,13 +73,17 @@ Anaerobic digestion and composting for the organic fraction that currently ends 
 
 Frontend is React + Vite + TypeScript + Tailwind v4 + Recharts, deployed to Vercel. All physical and economic constants live in one typed module (`src/lib/constants.ts`), each with a source comment, so the UI can never silently drift from the research behind it.
 
-Independent of the web app, we modeled the physical process and plant layout in MATLAB: a mass and energy balance script (`sargazo.m`, `constantes.mlx`) and a 3D plant layout (`plano.m`) covering intake and centrifuging, the solar drying stage, the pyrolysis reactor with a CSP/syngas hybrid heating architecture, and a biochar filter bank for water treatment, including a thermal regeneration loop back into the reactor for spent filter media.
+Independent of the web app, we modeled the original single-tower plant (1,500 kg/day at 82% moisture) in MATLAB. [`sargazo.m`](./sargazo.m) is the mass and energy balance, with its constants in [`constantes.m`](./constantes.m). The original `sargazo.m` and `constantes.mlx` were never published in this repository; the versions here are reconstructions (December 2026) of the first web model. [`plano.m`](./plano.m) is a 3D plant layout covering intake and centrifuging, the solar drying stage, the pyrolysis reactor with a CSP/syngas hybrid heating architecture, and a biochar filter bank for water treatment, including a thermal regeneration loop back into the reactor for spent filter media. [`rio-limpieza.m`](./rio-limpieza.m) models stream 2: a river interceptor feeding an on-shore processing plant. The shared helper [`draw_box.m`](./draw_box.m) lets both layouts run in MATLAB and Octave.
+
+The current plant is the PyroCell modular line: its process model is the Python package in [`pyrocell/`](./pyrocell/README.md), its FreeCAD layout is in [`cad/`](./cad/), and its design documents are in [`docs/`](./docs/README.md). The MATLAB files describe the earlier design and do not follow it.
+
+`PyroCell_Completo_MATLAB.m` is a standalone MATLAB app (uses `uifigure` and `exportgraphics`, so MATLAB R2020a or later) with 8 tabs: mass balance and moisture stages, arsenic cleanup by stage, Atlantic drift routes, satellite arrival radar, machinery and CAPEX, six economic models, by-products per stage, and a downloads center for figures and code. Run it with `PyroCell_Completo_MATLAB` from the repo root.
 
 ## Challenges we ran into
 
 - **A unit mismatch that inflated our own syngas energy by roughly 6x.** An early MATLAB script multiplied a per-kg-of-syngas HHV directly by total dry mass without applying the syngas mass yield first. We caught it by recomputing independently and comparing against our own already-verified figures.
 - **A silent architectural gap between the energy and economic modules.** The economic model let a user slide reactor temperature from 400 to 800°C, but the energy module was hard-coded to Milledge et al.'s 400°C figures regardless. We only found this because a MATLAB plant sketch forced a single concrete biochar-yield number, which made the mismatch impossible to ignore. Fixed by making pyrolysis heat a function of temperature and reconciling both modules to a shared 400-600°C design range.
-- **A moisture-basis error that had been silently propagating for days.** We had been modeling the process at 80% initial moisture; the actual figure in Cheatham et al. (2026), and in our own team's MATLAB constants file, is 82%. That two-point difference cascades through every downstream number (water removed, energy required, collector area, buffer size). We traced and corrected it everywhere once it surfaced.
+- **A moisture-basis error that had been silently propagating for days.** We had been modeling the process at 80% initial moisture; the actual figure in Cheatham et al. (2026), and in our own team's original MATLAB constants file (not published here; see `constantes.m` for the reconstruction), is 82%. That two-point difference cascades through every downstream number (water removed, energy required, collector area, buffer size). We traced and corrected it everywhere once it surfaced.
 - **A plant sketch that would not even parse.** An early version of `plano.m` had an unclosed `for` loop that made the script fail before drawing anything, plus a cylinder with its height and radius axes accidentally swapped, rendering the pyrolysis furnace as a flattened disc instead of a vertical reactor. We installed Octave in our build environment specifically to execute and visually verify the fix rather than trust a code read.
 - **Realizing our own arsenic warning cuts both ways.** We had flagged that sargassum bioaccumulates arsenic, a risk for biochar used in soil or construction. Researching biochar as a water filter surfaced literature showing sargassum-derived biochar (particularly iron-oxide-modified) can adsorb arsenic from water, but no study we found tests whether *our* biochar's own bioaccumulated arsenic leaches back out under filtration conditions. We are treating that as an open safety question requiring a real leaching test, not an assumption either way.
 

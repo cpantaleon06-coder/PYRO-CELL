@@ -2,9 +2,13 @@
 
 Define la estructura de datos para los cuatro módulos del dashboard. Todo corre del lado del cliente excepto el módulo de IA (Track 3), que necesita una función ligera en Vercel. Cada constante está anclada a su fuente en el documento de investigación.
 
+> **Estado (dic 2026).** Este esquema es del diseño de la hackathon (sept 2026). La sección 1 (módulo energético: centrífuga, invernadero, torre) ya no describe la app ni la planta: el dashboard lee los resultados del modelo Python (`src/data/results.generated.json` y `src/data/params.generated.json`, generados desde `pyrocell/params/registry.yaml`). La planta vigente es la línea modular v4 de 200/400 m² (`docs/adr/ADR-001-arquitectura-modular-pyrocell.md`, `cad/`). Las secciones 2 a 5 (economía, estacionalidad, validación IA, monitoreo) siguen en uso en `src/lib/constants.ts`.
+
 ---
 
 ## 1. Módulo Energético (Milledge et al. 2015)
+
+> **Obsoleto.** Esta sección describe el diseño anterior. Las cifras vigentes están en `pyrocell/params/registry.yaml` y `pyrocell/docs/LEDGER.md`.
 
 ```typescript
 interface EnergyConstants {
@@ -40,18 +44,15 @@ function pyrolysisHeatAtDesignTemp(
 // A 500°C desde 40°C: 0.598 MJ/kg  <- valor de diseño actual
 // A 600°C desde 40°C: 0.728 MJ/kg
 
-// Rendimiento de biochar interpolado linealmente entre los dos únicos puntos medidos
-// (Milledge 67.6% a 400°C, Cheatham 51.91% a 600°C) — NO hay dato medido a 500°C
-function biocharYieldInterpolated(reactorTempC: number): number {
-  const Y400 = 0.676, Y600 = 0.5191;
-  const slope = (Y600 - Y400) / (600 - 400);
-  return Y400 + slope * (reactorTempC - 400);
-}
-// A 500°C: 59.76% -> 161.3 kg/día de biochar (270 kg materia seca). Estimación propia, no citada.
+// Rendimiento de biochar por tramos lineales sobre un solo estudio, Cheatham et al. 2026 (30 min):
+// 400°C 68.39%, 600°C 64.45%, 800°C 51.91% (V). Interpolación propia (E); fuera de 400-800°C se fija al extremo.
+// NO hay dato medido a 500°C. Código: src/lib/constants.ts
+// A 500°C: 66.42% -> 179.3 kg/día de biochar (270 kg materia seca); recalculado 2026-12-15.
+// La app hoy usa 240 kg materia seca nominal -> 159.4 kg/día.
 
 interface EnergyInput {
   freshSargassumKg: number;          // entrada, kg húmedos
-  initialMoisturePct: number;        // 82 (Cheatham et al. 2026, cifra oficial del proyecto, confirmada por constantes.mlx). 79.9 (Milledge et al. 2015) es de un estudio distinto, no usar como default
+  initialMoisturePct: number;        // 82 (Cheatham et al. 2026, cifra oficial del proyecto, confirmada por constantes.mlx, que no está en el repo). 79.9 (Milledge et al. 2015) es de un estudio distinto, no usar como default
   targetMoisturePctStage1: number;   // default 60, salida de centrifugado
   targetMoisturePctStage2: number;   // default 20, salida de invernadero
   dryingMode: "solar_passive" | "solar_passive_plus_thermal" | "manual_pedal";
@@ -264,4 +265,4 @@ interface MonitoringOutput {
 | breakevenPrice(x) cuadrática | a=0.150853, b=6.5296, c=86.1574 | **Ajuste propio** a los 3 puntos de Cheatham et al. 2026, no es la fórmula del paper |
 | getReactorStatus(month, buffer, yearType) | piso 20%, techo 100%, ±10 por yearType | **Heurística de diseño propia**, no validada en literatura |
 | greenhouseEfficiency, reactorDesignTempC, preheatedTempC | 0.50, 500, 40 | **Decisiones de diseño propias** adoptadas por Carlo, no citadas de ningún estudio |
-| biocharYieldInterpolated(500°C) = 59.76% | interpolación lineal | **Estimación propia**, entre Milledge (67.6% a 400°C) y Cheatham (51.91% a 600°C) — no hay dato medido a 500°C |
+| biocharYieldInterpolated(500°C) = 66.42% | interpolación lineal por tramos | **Estimación propia** (E) entre los puntos de Cheatham et al. 2026: 68.39% a 400°C, 64.45% a 600°C, 51.91% a 800°C (V) — no hay dato medido a 500°C |
