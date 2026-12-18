@@ -37,7 +37,7 @@ In Carlo's Downloads folder: `pyrocell_sargassum_sim.m`, `pyrocell_sargassum_sim
 
 ## Findings that shape the port (measured on this machine, 2026-12-18)
 
-1. **The MATLAB app is a different model, not an older copy.** Python cannot be its reference. Its gate needs a golden run from MATLAB or GNU Octave. Neither is installed here (N9).
+1. **The MATLAB app is a different model, not an older copy.** Python cannot be its reference. Its gate is a golden run from GNU Octave 11.3.0, which is installed here (not on PATH, under `AppData/Local/Programs/GNU Octave`). Tested 2026-12-18: the model functions run unchanged when copied out of the app file (the screen code cannot run in Octave). All 140 routes and the six business cases compute.
 2. **Its inputs have no tags.** Prices, yields and removal shares are typed in code. The port must not feed `out/DECISION.md` until each input is in the registry with a tag.
 3. **The slow part is the drying yard.** `dryer.yard_year` takes 2.0 s per simulated year, and Phase 1 runs 720 of them. One Monte Carlo draw takes 7.5 ms, and 6.6 ms of that is the pyrolysis ODE.
 4. **The Python reference is itself only good to about 1e-9.** Its ODE solver (LSODA, rtol 1e-9) differs from a 1e-13 solution by 9.2e-11 at central values, and by up to 8.9e-10 over 60 random draws. An exact C++ kernel could fail a 1e-9 test because of Python. The parity test must run the Python side at rtol 1e-12.

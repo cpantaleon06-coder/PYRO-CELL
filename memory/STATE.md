@@ -35,7 +35,7 @@ gate M0: passed. Simulated numbers below come from git 712cb2a, files `pyrocell/
 - `balances.check` also accepts NaN as closed (`nan > tol` is False). The C++ kernel does not. Fix in Python with M1.2(a).
 - Arsenic base: registry mode 61.2 mg/kg dry. Carlo's verbal figure is 74.07 mg/kg fresh (370 to 494 dry), high scenario only, no lab report.
 - GAP.md: 1 done, 17 partial, 27 missing. W0 to W3 have no definition in any document (N8).
-- MATLAB app is a different model with untagged prices. Port blocked by N9. See MATLAB_PORT.md.
+- MATLAB app is a different model with untagged prices. Octave 11.3.0 is installed and runs its model functions, so the port has a reference. See MATLAB_PORT.md.
 
 ## Next
 1. M1.2(a) arsenic closure error in every report, then (b), (c), (d)
@@ -43,4 +43,4 @@ gate M0: passed. Simulated numbers below come from git 712cb2a, files `pyrocell/
 3. M1.3 tag M, M1.4 owners of P parameters
 
 ## Blocked (see NEEDS_CARLO.md)
-- M1.2(e) wash W0 to W3: N8. M1.5.5 MATLAB route model: N9. Local AI: N1. Gates: N2 to N7.
+- M1.2(e) wash W0 to W3: N8. N9 blocks nothing. Local AI: N1. Gates: N2 to N7.

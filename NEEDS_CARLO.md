@@ -13,6 +13,6 @@ Regla: cada fila tiene un borrador listo. Tú lo envías o lo haces. Máximo 60 
 | N6 | Confirmar capacidad nominal de planta (EDB-21) | Define el tamaño de todos los cálculos | memory/DECISIONS.md | M3 |
 | N7 | Aprobar definiciones de sargazo limpio, sucio y sin lavar (L/U/N) | El plan de caracterización las necesita | docs/plan-maestro/ | Etapa 1 |
 | N8 | Decir qué significan los lavados W0, W1, W2 y W3. Propuesta: W0 sin lavar, W1 agua dulce, W2 agua caliente 90 °C, W3 agua caliente con ácido cítrico | El Plan Maestro no los define (lista 7 alternativas sin nombre). La propuesta sale de la prueba PC-03 | docs/engine/GAP.md (conflicto C1) | M1.2(e) |
-| N9 | Elegir qué hacer con el modelo de 140 rutas de MATLAB: (a) correrlo en MATLAB y guardar los resultados en un archivo, o (b) archivarlo sin portar. Decir también si agrego al repo 3 archivos de tu carpeta Descargas: pyrocell_sargassum_sim.m, pyrocell_sargassum_sim_v2.m y constantes.mlx | Es otro modelo, con precios sin fuente. Sin resultados de MATLAB no puedo probar que la copia en C++ es igual | docs/engine/MATLAB_PORT.md | M1.5.5 |
+| N9 | Decir si agrego al repo 3 archivos de tu carpeta Descargas: pyrocell_sargassum_sim.m, pyrocell_sargassum_sim_v2.m y constantes.mlx | Los documentos del plan dicen que el primero no se encontró. Sí existe | docs/engine/MATLAB_PORT.md | Cierra el hueco SRC-11. No detiene nada |
 
 Cuando termines algo: pon el resultado en `data/lab/inbox/` (datos de laboratorio, con su PDF en `data/lab/reports/`) o en `data/gates.yaml` (cartas). Luego escribe `/run`.
