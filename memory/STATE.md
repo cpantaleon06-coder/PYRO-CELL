@@ -1,7 +1,7 @@
 # STATE (rewrite, do not append; max 80 lines)
 updated: 2026-12-18, end of run 1 (6 tasks: M0.1, M0.2, M0.3, M0.4, M1.1, M1.5.1)
 branch: engine/loop (from 64325bd, never pushed)
-gate M0: passed. Simulated numbers below come from git 1865787 (stamped 712cb2a in the files, same content, author email changed before the push), files `pyrocell/out/*/summary.json` (not in git).
+gate M0: passed. Simulated numbers below come from git 04a4c61 (stamped 712cb2a in the files, same code, history rewritten later), files `pyrocell/out/*/summary.json` (not in git).
 
 ## Environment
 - Windows 11, Python 3.14.0, venv in `pyrocell/.venv`, 78 of 78 tests pass. numpoly must be compiled (see DECISIONS.md).
