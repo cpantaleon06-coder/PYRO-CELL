@@ -6,9 +6,9 @@ Task format: `ID | owner agent | output | check`.
 
 ## M0 Baseline (one session)
 - [x] M0.1 | modeler | branch `engine/loop`; environment installed per `pyrocell/README.md`; if BioSTEAM/QSDsan fails on this OS, log it in DECISIONS.md and use another machine (do not change dependencies) | `python -m pytest -q pyrocell/tests` passes
-- [ ] M0.2 | modeler | run `scripts/phase1.py`, then `unit_200`, `unit_400`, `plant_60` (use `--mc 500` first) | `out/*/summary.json` exist
-- [ ] M0.3 | scribe | baseline numbers into STATE.md: break-even scale, P(NPV>0), top 5 Sobol, count of V/E/S/P/M | numbers match `summary.json`
-- [ ] M0.4 | scribe | `python tools/local_llm.py ping`; result in STATE.md | row N1 stays open in NEEDS_CARLO.md if exit 2
+- [x] M0.2 | modeler | run `scripts/phase1.py`, then `unit_200`, `unit_400`, `plant_60` (use `--mc 500` first) | `out/*/summary.json` exist
+- [x] M0.3 | scribe | baseline numbers into STATE.md: break-even scale, P(NPV>0), top 5 Sobol, count of V/E/S/P/M | numbers match `summary.json`
+- [x] M0.4 | scribe | `python tools/local_llm.py ping`; result in STATE.md | row N1 stays open in NEEDS_CARLO.md if exit 2
 - [x] M0.5 | done by kit | Master Plan text is in `docs/engine/MASTER_PLAN_v1.0.md` | file exists
 GATE M0: `python tools/verify.py` exits 0.
 
