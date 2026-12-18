@@ -1,6 +1,6 @@
 # MATLAB to C++ port: inventory and design (milestone M1.5)
 
-Checked 2026-12-18 at commit 64325bd with `git ls-files | grep -Ei '\.(m|mlx|mat)$'`: 6 files, all `.m`. No `.mlx` or `.mat` in the repo.
+Checked 2026-12-18 at commit f56c54d with `git ls-files | grep -Ei '\.(m|mlx|mat)$'`: 6 files, all `.m`. No `.mlx` or `.mat` in the repo.
 Status words: `pending` (to port), `no port` (no model logic inside), `superseded` (Python already does it better).
 
 ## Files in the repo

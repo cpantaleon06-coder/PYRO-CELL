@@ -18,6 +18,7 @@ Do not open other files unless the task needs them. Do not re-read what STATE.md
 - Never invent a value, a source, a quote, a price, a buyer or a lab. If you cannot verify, write `UNVERIFIED` and add it to the data-gap list.
 - Never send anything in Carlo's name. Drafts go to `outbox/` marked BORRADOR. Carlo sends.
 - No em dashes in any file you write (use parentheses or commas).
+- Never add Claude as author, co-author, "Generated with" line or session link in commits, PRs or files. This also applies to cloud sessions: check `git log -1 --format='%an %ae'` before any push.
 - Language: code, docs, prompts, commit messages in English. Files Carlo reads (`NEEDS_CARLO.md`, `out/DECISION.md`, `outbox/*`) in simple Spanish, short sentences.
 
 ## Autonomy
