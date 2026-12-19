@@ -13,6 +13,9 @@ CONFIGS = (("Secador con combustible", {"dryer": "heated"}), ("Patio cubierto +1
 PV_YIELD = 1600          # S: kWh per kWp per year, Yucatan peninsula, NOT VERIFIED
 PV_CAPEX = 900           # S: USD per kWp installed, NOT VERIFIED
 PV_SELF_USE = 0.6        # S: share used on site; the rest exported at 0 USD (no net metering assumed)
+COLLECTOR = 0.45         # S: solar air collector efficiency on global irradiance, NOT VERIFIED
+COLLECTOR_CAPEX = 200    # S: USD per m2, NOT VERIFIED
+DAY_SHARE = 0.5          # S: share of the yard air heating needed in daylight hours (the yard model heats all hours)
 
 
 def bills(F, v, cfg):
@@ -30,7 +33,19 @@ def pv(F, v):
     return kwp, kwp * PV_YIELD * PV_SELF_USE * v["elec_price"] - CRF * kwp * PV_CAPEX
 
 
-def report(v, scales):
+def yard_variants():
+    """Evaporation per m2 of bed in the covered heated yard (dryer.e_pot, weather 2014-2023) when the roof lets
+    through less sun (PV panels on the roof, lower tiers of a rack): rate, solar share and area relative to today."""
+    import numpy as np
+    from pyrocell.site import weather as wm
+    from pyrocell.units import dryer as dr
+    w = wm.load(range(2014, 2024))
+    ev = lambda **k: float(np.maximum(np.asarray(dr.e_pot(w, dr.DryerConfig(**k))[0]), 0).mean() * 24)
+    out = {tau: (ev(mode="heated", heat_dT=15, tau_gh=tau), ev(mode="forced", tau_gh=tau)) for tau in (0.75, 0.6, 0.47, 0.3, 0.0)}
+    return out, float(w["SW_Wm2"].mean()) * 24 * 3.6e-3   # MJ/m2/d global irradiance
+
+
+def report(v, scales, yv=None):
     k = lambda x: f"{x / 1e3:,.1f}"
     out = ["# Calor de secado y energía propia, línea PyroCell (E, generado por `pyrocell/scripts/energy_options.py`)", "",
            "Valores centrales del registro: 90 kWh/t fresca a 0.14 USD/kWh, combustible externo 17.5 USD/GJ, 330 días, "
@@ -61,14 +76,51 @@ def report(v, scales):
             "- No se cuentan: gas y aceite de pirólisis en motor (el aceite crudo es ácido), el biochar (se vende), ni calor "
             "residual a electricidad (ORC), sin escala abajo de cientos de kW.",
             "- Los escenarios del Monte Carlo (`params/scenarios/*.yaml`) siguen con `dryer: heated`; la rentabilidad usa patio + motor."]
+    if yv:
+        out += yard_report(v, *yv)
     return "\n".join(out) + "\n"
+
+
+def yard_report(v, rates, sw):
+    k = lambda x: f"{x / 1e3:,.1f}"
+    h0 = rates[0.75][0]
+    out = ["", "## ¿El patio ahorra espacio, genera energía o da ingresos? (modelo de patio, clima 2014 a 2023)", "",
+           "| Luz que deja pasar el techo | Evaporación kg/m²/día | Parte que pone el sol y el aire | Área de patio contra hoy |", "|---|---|---|---|"]
+    for tau, (h, f) in rates.items():
+        out.append(f"| {tau:.2f} | {h:.2f} | {f / h:.0%} | x{h0 / h:.2f} |")
+    e = fs.run(5, v, dryer="yard", chp=True)["energy"]
+    area = v["yard_area_m2_per_tpd"] * 5
+    racks = (h0 + 2 * rates[0.0][0]) / h0
+    share3 = (h0 * rates[0.75][1] / rates[0.75][0] + 2 * rates[0.0][1]) / (h0 + 2 * rates[0.0][0])
+    kwp = v["elec_kwh_per_t_fresh"] * 5 * v["operating_days"] / PV_YIELD
+    col_mj = min(e["drying_MJ"] * DAY_SHARE, e["external_fuel_MJ"])
+    col_m2 = col_mj / (sw * COLLECTOR)
+    col_net = col_mj * v["operating_days"] * 1e-3 * v["external_fuel_price"] - CRF * col_m2 * COLLECTOR_CAPEX
+    out += ["", f"A 5 t/d el patio ocupa {area:,.0f} m². Opciones:",
+            f"- **Espacio, camas en 3 niveles**: abajo no llega el sol, así que esas camas secan solo con aire caliente. "
+            f"El terreno baja a {1 / racks:.0%} del actual, pero la parte que pone el sol cae de {rates[0.75][1] / h0:.0%} a {share3:.0%}: "
+            f"el combustible de secado sube {((1 - share3) / (1 - rates[0.75][1] / h0) - 1):.0%}. Conviene solo donde el terreno sea caro.",
+            f"- **Energía, paneles fotovoltaicos en el techo del patio**: para cubrir el consumo hacen falta {kwp:,.0f} kWp, unos "
+            f"{kwp * 5:,.0f} m² de panel opaco, {kwp * 5 / area:.0%} del techo. La luz baja y el patio tiene que crecer "
+            "casi lo mismo que ocuparían los paneles en otro lado: casi no ahorra terreno, y la fotovoltaica sigue sin pagarse (tabla de arriba). No conviene.",
+            f"- **Energía, colector solar de aire en el techo del edificio** (no del patio, para no quitarle sol): calienta los +15 K "
+            f"de día. Cubre unos {col_mj:,.0f} MJ/día con {col_m2:,.0f} m² de colector ({COLLECTOR:.0%} de eficiencia, "
+            f"{sw:.1f} MJ/m²/día de sol), ahorra {k(col_mj * v['operating_days'] * 1e-3 * v['external_fuel_price'])} kUSD/año de "
+            f"combustible y deja **{k(col_net)} kUSD/año** después de pagar el colector ({COLLECTOR_CAPEX} USD/m², S). Sí conviene, es poco.",
+            "- **Ingresos**: el patio no vende nada por sí solo. Su valor es de amortiguador: las pacas secas se guardan meses, "
+            "así que en temporada alta la planta puede recibir más sargazo del que procesa ese día. Si hoteles o municipios pagan "
+            "por recibirlo (cuota de recepción, P, sin confirmar), ese es el ingreso que el patio habilita. Falta el dato de la cuota "
+            "y modelar la temporada con `plant.run_year`."]
+    return out
 
 
 if __name__ == "__main__":
     v = values()
     a, b = bills(5, v, CONFIGS[0][1]), bills(5, v, CONFIGS[1][1])
     assert abs(b["dry"] / a["dry"] - (1 - v["yard_solar_evap_share"])) < 1e-9   # self-check: the yard cuts fuel heat by the solar share
-    md = report(v, (2, 5, 20, 60))
+    yv = yard_variants()
+    assert abs(yv[0][0.75][1] / yv[0][0.75][0] - v["yard_solar_evap_share"]) < 0.01   # registry value matches the yard model
+    md = report(v, (2, 5, 20, 60), yv)
     if len(sys.argv) > 1:
         open(sys.argv[1], "w").write(md)
     print(md)

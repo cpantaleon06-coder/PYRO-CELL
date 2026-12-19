@@ -32,3 +32,19 @@ Cómo leerlo:
 - Fotovoltaica: supone 1600 kWh/kWp/año, 900 USD/kWp y 60% de autoconsumo sin venta de excedentes. Se paga si se usa en sitio más de 71% de lo que produce, o con medición neta de CFE (VERIFICAR). Por eso no entra en la rentabilidad.
 - No se cuentan: gas y aceite de pirólisis en motor (el aceite crudo es ácido), el biochar (se vende), ni calor residual a electricidad (ORC), sin escala abajo de cientos de kW.
 - Los escenarios del Monte Carlo (`params/scenarios/*.yaml`) siguen con `dryer: heated`; la rentabilidad usa patio + motor.
+
+## ¿El patio ahorra espacio, genera energía o da ingresos? (modelo de patio, clima 2014 a 2023)
+
+| Luz que deja pasar el techo | Evaporación kg/m²/día | Parte que pone el sol y el aire | Área de patio contra hoy |
+|---|---|---|---|
+| 0.75 | 5.43 | 79% | x1.00 |
+| 0.60 | 4.53 | 78% | x1.20 |
+| 0.47 | 3.75 | 75% | x1.45 |
+| 0.30 | 2.73 | 71% | x1.99 |
+| 0.00 | 0.98 | 38% | x5.56 |
+
+A 5 t/d el patio ocupa 1,250 m². Opciones:
+- **Espacio, camas en 3 niveles**: abajo no llega el sol, así que esas camas secan solo con aire caliente. El terreno baja a 74% del actual, pero la parte que pone el sol cae de 79% a 68%: el combustible de secado sube 53%. Conviene solo donde el terreno sea caro.
+- **Energía, paneles fotovoltaicos en el techo del patio**: para cubrir el consumo hacen falta 93 kWp, unos 464 m² de panel opaco, 37% del techo. La luz baja y el patio tiene que crecer casi lo mismo que ocuparían los paneles en otro lado: casi no ahorra terreno, y la fotovoltaica sigue sin pagarse (tabla de arriba). No conviene.
+- **Energía, colector solar de aire en el techo del edificio** (no del patio, para no quitarle sol): calienta los +15 K de día. Cubre unos 1,872 MJ/día con 210 m² de colector (45% de eficiencia, 19.8 MJ/m²/día de sol), ahorra 10.8 kUSD/año de combustible y deja **3.4 kUSD/año** después de pagar el colector (200 USD/m², S). Sí conviene, es poco.
+- **Ingresos**: el patio no vende nada por sí solo. Su valor es de amortiguador: las pacas secas se guardan meses, así que en temporada alta la planta puede recibir más sargazo del que procesa ese día. Si hoteles o municipios pagan por recibirlo (cuota de recepción, P, sin confirmar), ese es el ingreso que el patio habilita. Falta el dato de la cuota y modelar la temporada con `plant.run_year`.
