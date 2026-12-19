@@ -3,6 +3,8 @@
  "M200": {
   "building_m2": 200,
   "modules": 1,
+  "levels": 2,
+  "footprint_m2": 100.0,
   "carts_S": 6,
   "carts_R": 3,
   "cart_bed_m2": 20.0,
@@ -22,6 +24,8 @@
  "M400": {
   "building_m2": 400,
   "modules": 2,
+  "levels": 2,
+  "footprint_m2": 200.0,
   "carts_S": 16,
   "carts_R": 9,
   "cart_bed_m2": 20.0,
@@ -38,9 +42,32 @@
   },
   "clash_problems": 0
  },
+ "M800": {
+  "building_m2": 800,
+  "modules": 2,
+  "levels": 4,
+  "footprint_m2": 200.0,
+  "carts_S": 53,
+  "carts_R": 30,
+  "cart_bed_m2": 20.0,
+  "drying_area_S_m2": 1060.0,
+  "drying_area_R_m2": 600.0,
+  "machinery_t_d": 5.0,
+  "cad_drying_cap_t_d": {
+   "3.0": 6.798,
+   "5.0": 11.331
+  },
+  "cad_water_kg_per_t": {
+   "cake_to_bale": 467.76,
+   "residue_to_bale": 259.8
+  },
+  "clash_problems": 0
+ },
  "M1000": {
   "building_m2": 1000,
   "modules": 5,
+  "levels": 2,
+  "footprint_m2": 500.0,
   "carts_S": 47,
   "carts_R": 26,
   "cart_bed_m2": 20.0,

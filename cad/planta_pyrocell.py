@@ -60,6 +60,15 @@ ESC_N = 23                  # contrahuellas de 4.05/23 = 0.176 m
 ESC_T = 0.28                # huella
 ESC_A = 1.2                 # ancho de tramo
 
+
+def zp(piso):
+    """Nivel de piso terminado: PB 0, PA Z1; los pisos 2.. (solo la opcion vertical) suben de H_PA + LOSA en H_PA + LOSA."""
+    return 0.0 if piso == 0 else Z1 + (piso - 1) * (H_PA + LOSA)
+
+
+def capa_piso(piso, base=""):
+    return {0: base + "bajo", 1: base + "alto"}.get(piso, base + "piso%d" % piso)
+
 T_LINEA = 2.0               # t/d frescas: maquinaria de la linea, igual en las dos opciones (S; decision de Carlo 2026-12-13)
 VARIANTES = {   # opcion: numero de modulos de 10 x 10 m
     200: dict(W=10.0, D=10.0, T_dis=T_LINEA, modulos=1, cols=(0.1, 5.0, 9.9)),
@@ -67,6 +76,9 @@ VARIANTES = {   # opcion: numero de modulos de 10 x 10 m
     # Ruta B a 5 t/d (Carlo 2026-12-18, tras docs/plan-maestro/rentabilidad-v0.md): modulo 1 + 4 modulos de secado.
     # 5 t/d x 727.6 kg/t = 3,638 kg agua/d -> 1,213 m2 de cama a 3 kg/m2/d -> 61 carros; 9 + 16 x 4 = 73 caben (E).
     1000: dict(W=50.0, D=10.0, T_dis=5.0, modulos=5, cols=(0.1,) + tuple(5.0 * i for i in range(1, 10)) + (49.9,)),
+    # Ruta B a 5 t/d hacia arriba (Carlo 2026-12-18, kaizen): la nave de 400 m2 (20 x 10 m) con 2 pisos de secado mas.
+    # PB + PA = opcion de 400 m2 sin cambios; pisos 2 y 3 identicos, solo secado. 4 niveles x 200 m2 = 800 m2.
+    800: dict(W=20.0, D=10.0, T_dis=5.0, modulos=2, pisos=3, cols=(0.1, 5.0, 10.0, 15.0, 19.9)),
 }
 OUT_V4 = os.path.join(OUT, "v4_linea")
 
@@ -172,6 +184,9 @@ class Planta:
     def __init__(s, v):
         p = VARIANTES[v]
         s.v, s.W, s.D, s.T_dis, s.cols, s.modulos = v, p["W"], p["D"], p["T_dis"], p["cols"], p["modulos"]
+        s.pisos = p.get("pisos", 1)              # pisos sobre la PB
+        s.ZTOP = zp(s.pisos) + H_PA              # lecho bajo de la azotea (= ZT con 1 piso)
+        s.bajante = None                         # (x0, y0, x1, y1) de la bajante de pacas, solo opcion vertical
         s.T = s.T_dis
         s.doc = App.newDocument("PyroCell_%d" % v)
         s.grupos, s.items, s.arq, s.libres, s.capas = {}, {}, [], [], {}
@@ -196,7 +211,7 @@ class Planta:
         if GUI:
             o.ViewObject.ShapeColor = color or COLOR.get(k, (0.7, 0.7, 0.7))
             o.ViewObject.Transparency = transp
-        capa = capa or ("exterior" if ext else ("alto" if piso == 1 else "bajo"))
+        capa = capa or ("exterior" if ext else capa_piso(piso))
         s.capas.setdefault(capa, []).append(o)
         if cat in ("equipo", "mueble", "persona"):
             it = s.items.setdefault(item or nombre, dict(sh=[], piso=piso, cat=cat, ext=ext))
@@ -210,7 +225,7 @@ class Planta:
         return o
 
     def libre(s, nombre, piso, x0, y0, x1, y1):
-        z0 = 0.0 if piso == 0 else Z1
+        z0 = zp(piso)
         s.libres.append((nombre, piso, cajab(x0, y0, x1, y1, z0 + 0.05, z0 + 2.0)))
 
     def rotulo(s, k, texto, x, y, z, piso=0, size=0.22):
@@ -222,7 +237,7 @@ class Planta:
         t.ViewObject.FontSize = size * M
         t.ViewObject.TextColor = (0.05, 0.05, 0.05)
         s.grupo(k).addObject(t)
-        s.capas.setdefault("rotulos_alto" if piso == 1 else "rotulos_bajo", []).append(t)
+        s.capas.setdefault(capa_piso(piso, "rotulos_"), []).append(t)
 
     def sensor(s, tag, desc, x, y, z, piso=0):
         sh = comp([cil(x, y, z, 0.03, 0.12), caja(x - 0.045, y - 0.045, z + 0.12, 0.09, 0.09, 0.08)])
@@ -230,7 +245,7 @@ class Planta:
         s.instr.append("%s  %s" % (tag, desc))
 
     def botonera(s, tag, x, y, piso=0):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         sh = comp([cil(x, y, z, 0.04, 1.1), caja(x - 0.12, y - 0.08, z + 1.1, 0.24, 0.16, 0.3)])
         s.add("AUT", tag, sh, (0.85, 0.85, 0.2), piso=piso, cat="instr")
         s.instr.append("%s  estacion local de botones con paro de emergencia" % tag)
@@ -250,10 +265,10 @@ class Planta:
             y0, y1 = sorted((a[1], b[1]))
             z0, z1 = sorted((a[2], b[2]))
             partes.append(cajab(x0 - 0.15, y0 - 0.15, x1 + 0.15, y1 + 0.15, z0 - 0.05, z1 + 0.05))
-        s.add("TUB", nombre, comp(partes), (0.70, 0.70, 0.72), cat="tuberia", capa="alto" if piso else "bajo")
+        s.add("TUB", nombre, comp(partes), (0.70, 0.70, 0.72), cat="tuberia", capa=capa_piso(piso))
 
     def persona(s, rol, x, y, ang=0, piso=0):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         ropa = comp([cil(-0.1, 0, z, 0.07, 0.85), cil(0.1, 0, z, 0.07, 0.85),
                      caja(-0.2, -0.12, z + 0.85, 0.4, 0.24, 0.6),
                      barra((-0.26, 0, z + 1.42), (-0.26, 0.05, z + 0.9), 0.05),
@@ -269,7 +284,7 @@ class Planta:
     # ---------------- Edificio ----------------
     def edificio(s, huecos, ventanas, rejillas, extractores):
         W, D, e = s.W, s.D, E_MURO
-        H = ZT + LOSA + PRETIL
+        H = s.ZTOP + LOSA + PRETIL
         pan = {"S": cajab(0, 0, W, e, 0, H), "N": cajab(0, D - e, W, D, 0, H),
                "W": cajab(0, e, e, D - e, 0, H), "E": cajab(W - e, e, W, D - e, 0, H)}
 
@@ -327,67 +342,84 @@ class Planta:
                 asp = comp([cajab(x + 0.08, a - 0.34, x + 0.1, a + 0.34, z - 0.05, z + 0.05),
                             cajab(x + 0.08, a - 0.05, x + 0.1, a + 0.05, z - 0.34, z + 0.34)])
             s.add("V", "Extractor de pared %s %.1f" % (cara, a), comp([aro, hub, asp]), C["acero"],
-                  piso=1 if z > Z1 else 0, cat="pared")
+                  piso=max(k for k in range(s.pisos + 1) if zp(k) <= z), cat="pared")
 
         # losas, estructura y azotea
         s.arqadd("Losa de piso PB", cajab(0, 0, W, D, -0.15, 0), C["concreto"], capa="exterior", pisos=(0,))
         hueco_esc = cajab(s.esc[0], s.esc[1], s.esc[0] + 4.0, s.esc[1] + 2.5, H_PB - 0.1, Z1 + 0.1)
         hueco_mc = cajab(*s.mc, H_PB - 0.1, Z1 + 0.1)
+        def hueco_baj(z0, z1):
+            return cajab(*s.bajante, z0 - 0.1, z1 + 0.1) if s.bajante else None
         losa = cajab(0, 0, W, D, H_PB, Z1).cut(hueco_esc).cut(hueco_mc)
+        if s.bajante:
+            losa = losa.cut(hueco_baj(H_PB, Z1))
         s.arqadd("Losa de entrepiso (losacero)", losa, C["concreto"], capa="losa_alta", pisos=(0, 1))
-        azotea = cajab(0, 0, W, D, ZT, ZT + LOSA).cut(cajab(*s.mc, ZT - 0.1, ZT + LOSA + 0.1))
-        s.arqadd("Losa de azotea", azotea, C["concreto"], capa="techo", pisos=(1,))
+        for k in range(2, s.pisos + 1):          # entrepisos de los pisos de secado (opcion vertical)
+            z = zp(k) - LOSA
+            lk = cajab(0, 0, W, D, z, zp(k)).cut(cajab(s.esc[0], s.esc[1], s.esc[0] + 4.0, s.esc[1] + 2.5, z - 0.1, zp(k) + 0.1))
+            lk = lk.cut(cajab(*s.mc, z - 0.1, zp(k) + 0.1)).cut(hueco_baj(z, zp(k)))
+            s.arqadd("Losa de entrepiso piso %d" % k, lk, C["concreto"], capa="losa_n%d" % k, pisos=(k - 1, k))
+        azotea = cajab(0, 0, W, D, s.ZTOP, s.ZTOP + LOSA).cut(cajab(*s.mc, s.ZTOP - 0.1, s.ZTOP + LOSA + 0.1))
+        s.arqadd("Losa de azotea", azotea, C["concreto"], capa="techo", pisos=(s.pisos,))
         for i, x in enumerate(s.cols):
             for y in (0.1, D - 0.1) + ((D / 2,) if x in (s.cols[0], s.cols[-1]) else ()):
-                s.arqadd("Columna", cajab(x - 0.15, y - 0.15, x + 0.15, y + 0.15, 0, ZT + LOSA), C["concreto"], capa="muros")
+                s.arqadd("Columna", cajab(x - 0.15, y - 0.15, x + 0.15, y + 0.15, 0, s.ZTOP + LOSA), C["concreto"], capa="muros")
             if 0 < i < len(s.cols) - 1:   # vigas de acero de 10 m de claro bajo cada losa
-                for z, capa, pis in ((H_PB, "vigas_pb", (0,)), (ZT, "vigas_pa", (1,))):
+                for z, capa, pis in ((H_PB, "vigas_pb", (0,)), (ZT, "vigas_pa", (1,))) + tuple(
+                        (zp(k) + H_PA, "vigas_n%d" % k, (k,)) for k in range(2, s.pisos + 1)):
                     vg = cajab(x - 0.1, E_MURO, x + 0.1, D - E_MURO, z - PERALTE_VIGA, z)
                     vg = vg.cut(cajab(s.mc[0] - 0.05, s.mc[1] - 0.05, s.mc[2] + 0.05, s.mc[3] + 0.05, 0, 99))
                     s.arqadd("Viga IPR", vg, C["acero"], capa=capa, pisos=pis)
         for i in range(int(s.W // 5)):
             x, y = 2.5 + 5 * i, s.D * 0.35
-            s.add("V", "Ventilador eolico", comp([cil(x, y, ZT + LOSA, 0.18, 0.4), cil(x, y, ZT + LOSA + 0.4, 0.3, 0.25),
-                                                  esfera(x, y, ZT + LOSA + 0.65, 0.3)]), C["inox"], cat="visual", capa="techo")
+            zr = s.ZTOP + LOSA
+            s.add("V", "Ventilador eolico", comp([cil(x, y, zr, 0.18, 0.4), cil(x, y, zr + 0.4, 0.3, 0.25),
+                                                  esfera(x, y, zr + 0.65, 0.3)]), C["inox"], cat="visual", capa="techo")
 
     def tabique(s, nombre, x0, y0, x1, y1, piso, puertas=(), fuego=False):
-        z0, z1 = (0.0, H_PB) if piso == 0 else (Z1, ZT)
+        z0, z1 = (0.0, H_PB) if piso == 0 else (zp(piso), zp(piso) + H_PA)
         sh = cajab(x0, y0, x1, y1, z0, z1)
         for px0, py0, px1, py1 in puertas:
             sh = sh.cut(cajab(px0, py0, px1, py1, z0 - 0.01, z0 + 2.1))
-        s.arqadd(nombre, sh, C["fuego"] if fuego else C["muro"], capa="alto" if piso else "bajo", pisos=(piso,))
+        s.arqadd(nombre, sh, C["fuego"] if fuego else C["muro"], capa=capa_piso(piso), pisos=(piso,))
 
-    def escalera_u(s):
-        """Escalera en U: 23 contrahuellas de 0.176 m, huella 0.28, tramos de 1.2 m."""
+    def escalera_u(s, z0=0.0, h=Z1, sufijo="", pisos=(0, 1)):
+        """Escalera en U de z0 a z0 + h: contrahuellas de ~0.176 m, huella 0.28, tramos de 1.2 m.
+        Con h = Z1 son 23 contrahuellas (PB-PA); los pisos de la opcion vertical repiten la misma U encima."""
         x0, y0 = s.esc
-        r = Z1 / ESC_N
+        n = int(round(h / 0.176))
+        r = h / n
+        n1 = (n - 1) // 2
         xa = x0 + 4.28
+        xl = xa - n1 * ESC_T
         pasos = []
-        for i in range(1, 12):                 # tramo 1, mitad norte, sube hacia el oeste
-            pasos.append(cajab(xa - i * ESC_T, y0 + 1.3, xa - (i - 1) * ESC_T, y0 + 2.5, i * r - 0.18, i * r))
-        zd = 12 * r
-        pasos.append(cajab(x0, y0, x0 + 1.2, y0 + 2.5, zd - 0.2, zd))      # descanso
-        for j in range(1, 11):                 # tramo 2, mitad sur, sube hacia el este
-            pasos.append(cajab(x0 + 1.2 + (j - 1) * ESC_T, y0, x0 + 1.2 + j * ESC_T, y0 + 1.2, zd + j * r - 0.18, zd + j * r))
-        s.arqadd("Escalera U (23 x 17.6 cm)", comp(pasos), C["concreto"], capa="escalera")
+        for i in range(1, n1 + 1):             # tramo 1, mitad norte, sube hacia el oeste
+            pasos.append(cajab(xa - i * ESC_T, y0 + 1.3, xa - (i - 1) * ESC_T, y0 + 2.5, z0 + i * r - 0.18, z0 + i * r))
+        zd = z0 + (n1 + 1) * r
+        pasos.append(cajab(x0, y0, xl, y0 + 2.5, zd - 0.2, zd))      # descanso
+        for j in range(1, n - n1 - 1):         # tramo 2, mitad sur, sube hacia el este
+            pasos.append(cajab(xl + (j - 1) * ESC_T, y0, xl + j * ESC_T, y0 + 1.2, zd + j * r - 0.18, zd + j * r))
+        s.arqadd("Escalera U (%d x %.1f cm)%s" % (n, r * 100, sufijo), comp(pasos), C["concreto"], capa="escalera", pisos=pisos)
         bar = []
-        for (xa_, xb_, ya_, za_, zb_) in ((xa, x0 + 1.2, y0 + 2.45, r + 0.9, zd + 0.9),
-                                          (x0 + 1.2, x0 + 4.0, y0 + 0.05, zd + 0.9, Z1 + 0.9),
-                                          (x0 + 1.2, xa, y0 + 1.25, zd + 0.9, r + 0.9)):
+        zt = z0 + h
+        for (xa_, xb_, ya_, za_, zb_) in ((xa, xl, y0 + 2.45, z0 + r + 0.9, zd + 0.9),
+                                          (xl, x0 + 4.0, y0 + 0.05, zd + 0.9, zt + 0.9),
+                                          (xl, xa, y0 + 1.25, zd + 0.9, z0 + r + 0.9)):
             bar.append(barra((xa_, ya_, za_), (xb_, ya_, zb_), 0.025))
-        for x in (x0 + 0.2, x0 + 2.0, x0 + 4.0):          # barandal en el borde del hueco en piso alto
-            bar.append(cil(x, y0 + 1.27, Z1, 0.025, 0.9))
-        bar.append(barra((x0 + 0.2, y0 + 1.27, Z1 + 0.9), (x0 + 4.0, y0 + 1.27, Z1 + 0.9), 0.025))
-        s.arqadd("Barandal escalera", comp(bar), C["acero"], capa="escalera", revisar=False)
-        s.notas_arq.append("Escalera en U: %d contrahuellas de %.3f m, huella %.2f m, tramos de %.1f m (S; revisar reglamento municipal)." % (ESC_N, r, ESC_T, ESC_A))
+        for x in (x0 + 0.2, x0 + 2.0, x0 + 4.0):          # barandal en el borde del hueco en el piso de llegada
+            bar.append(cil(x, y0 + 1.27, zt, 0.025, 0.9))
+        bar.append(barra((x0 + 0.2, y0 + 1.27, zt + 0.9), (x0 + 4.0, y0 + 1.27, zt + 0.9), 0.025))
+        s.arqadd("Barandal escalera" + sufijo, comp(bar), C["acero"], capa="escalera", revisar=False)
+        if not sufijo:
+            s.notas_arq.append("Escalera en U: %d contrahuellas de %.3f m, huella %.2f m, tramos de %.1f m (S; revisar reglamento municipal)." % (n, r, ESC_T, ESC_A))
 
     def montacargas(s):
         x0, y0, x1, y1 = s.mc
         t = 0.15
-        top = ZT + LOSA + 2.2
+        top = s.ZTOP + LOSA + 2.2
         cubo = cajab(x0, y0, x1, y1, 0, top).cut(cajab(x0 + t, y0 + t, x1 - t, y1 - t, -1, top - 0.2))
         xm = (x0 + x1) / 2
-        for z in (0.0, Z1):
+        for z in [zp(k) for k in range(s.pisos + 1)]:
             cubo = cubo.cut(cajab(xm - 0.65, y0 - 0.05, xm + 0.65, y0 + t + 0.05, z, z + 2.2))
         s.arqadd("Montacargas: cubo y cuarto de maquinas", cubo, C["concreto"], capa="montacargas")
         cab = cajab(x0 + 0.25, y0 + 0.25, x1 - 0.25, y1 - 0.25, 0.05, 2.35).cut(
@@ -422,6 +454,34 @@ class Planta:
                 p.append(cil(xx, y + 1.15, 0, 0.05, Z1 - k * 2.0 / ESC_T * r))
             p.append(barra((xs, y + 1.2, Z1 + 0.9), (xs + signo * 22 * ESC_T, y + 1.2, 0.9), 0.025))
         s.add("EXT", "Escalera de emergencia exterior (acero)", comp(p), C["acero"], ext=True, cat="visual")
+
+    def torre_emergencia(s, x, y):
+        """Escalera de emergencia exterior de la opcion vertical: dos carriles en ida y vuelta pegados a la
+        fachada este, descanso en cada nivel frente a la puerta (y a y+1.5) y descanso intermedio al norte."""
+        p = []
+        xa, xb = (x, x + 1.2), (x + 1.3, x + 2.5)
+        niveles = [zp(k) for k in range(s.pisos + 1)]
+        for z in niveles[1:]:
+            p.append(cajab(x, y, x + 2.5, y + 1.5, z - 0.15, z))
+        for zl, zh in zip(niveles, niveles[1:]):
+            n = int(round((zh - zl) / 0.176))
+            r = (zh - zl) / n
+            na = n // 2
+            ym = y + 1.5 + na * ESC_T                    # borde sur del descanso intermedio
+            zm = zh - na * r
+            for j in range(1, na):                       # carril oeste: baja hacia el norte
+                yy = y + 1.5 + (j - 1) * ESC_T
+                p.append(cajab(xa[0], yy, xa[1], yy + ESC_T, zh - j * r - 0.05, zh - j * r))
+            p.append(cajab(x, ym - ESC_T, x + 2.5, ym + 1.2, zm - 0.15, zm))
+            for j in range(1, n - na):                   # carril este: baja hacia el sur
+                yy = ym - ESC_T - j * ESC_T
+                p.append(cajab(xb[0], yy, xb[1], yy + ESC_T, zm - j * r - 0.05, zm - j * r))
+        ytop = y + 1.5 + (int(round((niveles[-1] - niveles[-2]) / 0.176)) // 2) * ESC_T + 1.2
+        for xx in (x + 0.05, x + 2.45):
+            for yy in (y + 0.05, ytop - 0.05):
+                p.append(cil(xx, yy, 0, 0.06, niveles[-1] + 1.0))
+        s.add("EXT", "Escalera de emergencia exterior (torre de acero)", comp(p), C["acero"], ext=True, cat="visual")
+        s.notas_arq.append("Escalera de emergencia exterior en ida y vuelta (torre de acero de 2.5 x %.1f m) con descanso en cada nivel (S: Proteccion Civil, verificar ancho y distancia de recorrido)." % (ytop - y))
 
     def exterior_comun(s, x):
         W = s.W
@@ -513,7 +573,7 @@ class Planta:
         return dict(licor=(x + pl / 2, pc, 0.5), agua=(x + nl / 2, ty0 + 0.15, 1.2), py1=py0 + pw)
 
     def carro(s, nombre, x, y, piso=0, l=0.8, w=0.6):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         sh = comp([cajab(x, y, x + l, y + w, z + 0.15, z + 0.85).cut(cajab(x + 0.04, y + 0.04, x + l - 0.04, y + w - 0.04, z + 0.2, z + 1)),
                    barra((x + l, y + 0.1, z + 0.8), (x + l + 0.12, y + 0.1, z + 1.0), 0.02)] +
                   [cil(xx, yy, z + 0.07, 0.07, 0.04, (0, 1, 0)) for xx in (x + 0.12, x + l - 0.12) for yy in (y, y + w - 0.04)])
@@ -670,13 +730,13 @@ class Planta:
         p += [cil(x + dx, y + dy - 0.02, z + 0.055, 0.05, 0.04, (0, 1, 0)) for dx in (0.12, L - 0.12) for dy in (0.12, Wd - 0.1)]
         return comp(p)
 
-    def aerotermo(s, nombre, x, y, z):
+    def aerotermo(s, nombre, x, y, z, piso=1):
         sh = comp([cajab(x - 0.35, y, x + 0.35, y + 0.38, z, z + 0.6), cil(x, y + 0.38, z + 0.3, 0.24, 0.04, (0, 1, 0))])
-        s.add("V", nombre, sh, (0.75, 0.35, 0.25), piso=1, cat="pared")
+        s.add("V", nombre, sh, (0.75, 0.35, 0.25), piso=piso, cat="pared")
 
     # ---------------- Mobiliario ----------------
     def gabinete(s, k, nombre, x0, y0, x1, y1, h, piso=0, color=None):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         sh = [cajab(x0, y0, x1, y1, z, z + h)]
         if (x1 - x0) > (y1 - y0):
             sh.append(cajab((x0 + x1) / 2 - 0.005, y0 - 0.01, (x0 + x1) / 2 + 0.005, y1 + 0.01, z + 0.1, z + h - 0.1))
@@ -685,14 +745,14 @@ class Planta:
         s.add(k, nombre, comp(sh), color or C["tablero"], piso=piso, cat="mueble")
 
     def mesa(s, k, nombre, x0, y0, x1, y1, h=0.9, piso=0, color=None):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         p = [cajab(x0, y0, x1, y1, z + h - 0.04, z + h)]
         p += [cajab(xx, yy, xx + 0.05, yy + 0.05, z, z + h - 0.04) for xx in (x0 + 0.03, x1 - 0.08) for yy in (y0 + 0.03, y1 - 0.08)]
         p.append(cajab(x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05, z + 0.15, z + 0.18))
         s.add(k, nombre, comp(p), color or C["mesa"], piso=piso, cat="mueble")
 
     def banco_lab(s, nombre, x0, y0, x1, y1, piso=0, tarja=False):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         top = cajab(x0, y0, x1, y1, z + 0.85, z + 0.9)
         if tarja:
             cx, cy = (x0 + x1) / 2, (y0 + y1) / 2
@@ -700,7 +760,7 @@ class Planta:
         s.add("L", nombre, comp([cajab(x0, y0, x1, y1, z, z + 0.85), top]), (0.9, 0.9, 0.92), piso=piso, cat="mueble")
 
     def campana(s, nombre, x0, y0, x1, y1, piso=0):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         top = z + (H_PB if piso == 0 else H_PA) - 0.05
         if (x1 - x0) > (y1 - y0):
             hueco = cajab(x0 + 0.05, y0 - 0.1, x1 - 0.05, y1 - 0.1, z + 0.9, z + 1.9)
@@ -711,17 +771,17 @@ class Planta:
         s.add("L", nombre, comp([cuerpo, cil(cx, cy, z + 2.3, 0.12, top - z - 2.3)]), (0.92, 0.92, 0.95), piso=piso, cat="mueble")
 
     def silla(s, nombre, x, y, piso=0, k="SERV"):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         sh = comp([cil(x, y, z, 0.28, 0.04), cil(x, y, z, 0.03, 0.45), cil(x, y, z + 0.45, 0.22, 0.06),
                    cajab(x - 0.2, y + 0.18, x + 0.2, y + 0.22, z + 0.55, z + 0.95)])
         s.add(k, nombre, sh, C["negro"], piso=piso, cat="mueble")
 
     def taburete(s, nombre, x, y, piso=0):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         s.add("L", nombre, comp([cil(x, y, z, 0.2, 0.03), cil(x, y, z, 0.025, 0.65), cil(x, y, z + 0.65, 0.17, 0.05)]), C["negro"], piso=piso, cat="mueble")
 
     def escritorio_hmi(s, nombre, x0, y0, x1, y1, piso=0, monitores=2):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         tabla = [cajab(x0, y0, x1, y1, z + 0.72, z + 0.75), cajab(x0, y0, x0 + 0.04, y1, z, z + 0.72),
                  cajab(x1 - 0.04, y0, x1, y1, z, z + 0.72)]
         s.add("SERV", nombre, comp(tabla), C["mesa"], piso=piso, cat="mueble")
@@ -735,7 +795,7 @@ class Planta:
     def sanitario(s, nombre, x0, y0, x1, y1, piso=0):
         """Cuarto con puerta al sur entre x0+0.2 y x0+1.0: lockers al sur-este, regadera al este,
         WC al noreste, lavabo al noroeste."""
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         wc = comp([cajab(x1 - 0.55, y1 - 0.75, x1 - 0.15, y1 - 0.2, z, z + 0.4), cil(x1 - 0.35, y1 - 0.65, z + 0.38, 0.19, 0.04),
                    cajab(x1 - 0.55, y1 - 0.2, x1 - 0.15, y1 - 0.02, z + 0.4, z + 0.8)])
         s.add("SERV", nombre + " WC", wc, C["blanco"], piso=piso, cat="mueble")
@@ -747,7 +807,7 @@ class Planta:
         s.add("SERV", nombre + " lockers", cajab(x0 + 1.1, y0 + 0.02, x1 - 0.02, y0 + 0.42, z, z + 1.8), (0.45, 0.55, 0.65), piso=piso, cat="mueble")
 
     def tarima_pacas(s, nombre, x, y, piso=0, niveles=3):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         p = [cajab(x, y, x + 1.2, y + 1.0, z, z + 0.14)]
         for n in range(niveles):
             for i in range(2):
@@ -757,7 +817,7 @@ class Planta:
         s.add("PACA", nombre, comp(p), C["sargazo"], piso=piso, cat="mueble")
 
     def mesa_pelicula(s, nombre, x0, y0, x1, y1, piso=0):
-        z = 0.0 if piso == 0 else Z1
+        z = zp(piso)
         tr = cajab(x0, y0, x1, y1, z + 0.85, z + 0.92).cut(cajab(x0 + 0.04, y0 + 0.04, x1 - 0.04, y1 - 0.04, z + 0.88, z + 1.0))
         p = [tr] + [cajab(xx, yy, xx + 0.05, yy + 0.05, z, z + 0.85) for xx in (x0 + 0.03, x1 - 0.08) for yy in (y0 + 0.03, y1 - 0.08)]
         p.append(cajab(x0 + 0.05, y0 + 0.05, x1 - 0.05, y1 - 0.05, z + 0.25, z + 0.28))
@@ -771,11 +831,13 @@ class Planta:
 
     # ---------------- Racks del secadero ----------------
     def colocar_racks(s, filas, piso=1):
-        """filas: (y, x0, x1). Recorre cada fila y descarta posiciones que chocan con pasillos,
+        """filas: (y, x0, x1) o (y, x0, x1, piso). Recorre cada fila y descarta posiciones que chocan con pasillos,
         muros, escalera o montacargas: la capacidad sale de lo que cabe de verdad."""
-        z = 0.0 if piso == 0 else Z1
         ok = []
-        for y, xa, xb in filas:
+        for f in filas:
+            y, xa, xb = f[:3]
+            piso = f[3] if len(f) > 3 else 1
+            z = zp(piso)
             x = xa
             while x + RACK[0] <= xb + 1e-9:
                 bb = cajab(x, y, x + RACK[0], y + RACK[1], z + 0.01, z + RACK[2])
@@ -785,22 +847,22 @@ class Planta:
                 if choca:
                     x += 0.1
                 else:
-                    ok.append((x, y, z))
+                    ok.append((x, y, z, piso))
                     x += RACK[0] + 0.1
         return ok
 
-    def poner_racks(s, posiciones, n_s, n_r, piso=1):
-        for i, (x, y, z) in enumerate(posiciones[:n_s + n_r]):
+    def poner_racks(s, posiciones, n_s, n_r):
+        for i, (x, y, z, piso) in enumerate(posiciones[:n_s + n_r]):
             k = "S" if i < n_s else "R"
             s.add(k, "%s Carro de %d bandejas %d" % (k, NIVELES, i + 1), s.rack_sh(x, y, z), COLOR[k], piso=piso)
-        for j, (x, y, z) in enumerate(posiciones[:n_s + n_r:4]):
+        for j, (x, y, z, piso) in enumerate(posiciones[:n_s + n_r:4]):
             s.sensor("TT/MT-2%02d" % (j + 1), "temperatura y humedad del aire en el secadero", x + 1.0, y + 0.5, z + RACK[2] + 0.02, piso)
 
     # ---------------- Revisiones ----------------
     def verificar(s):
         errores = []
-        Wb = App.BoundBox(0, 0, -1, s.W * M, s.D * M, (ZT + LOSA + PRETIL + 3) * M)
-        dentro = cajab(0, 0, s.W, s.D, 0, ZT)
+        Wb = App.BoundBox(0, 0, -1, s.W * M, s.D * M, (s.ZTOP + LOSA + PRETIL + 3) * M)
+        dentro = cajab(0, 0, s.W, s.D, 0, s.ZTOP)
         lista = list(s.items.items())
         for n, it in lista:
             for sh in it["sh"]:
@@ -826,7 +888,7 @@ class Planta:
                 if any(sa.BoundBox.intersect(sb.BoundBox) and sa.common(sb).Volume > 1e4 for sa in a["sh"] for sb in b["sh"]):
                     errores.append("choque: %s / %s" % (na, nb))
         s.errores = sorted(set(errores))
-        assert abs(2 * s.W * s.D - s.v) < 1e-6
+        assert abs((s.pisos + 1) * s.W * s.D - s.v) < 1e-6
         return s.errores
 
     # ---------------- Balance ----------------
@@ -887,7 +949,10 @@ class Planta:
         base = os.path.join(OUT_V4, "pyrocell_%dm2" % s.v)
         todas = list(s.capas)
         muros = s.capas.get("muros", [])
-        pb = ("techo", "vigas_pa", "losa_alta", "alto", "rotulos_alto", "vigas_pb", "montacargas")
+        def arriba(k):   # capas sobre el piso k (pisos de la opcion vertical)
+            return tuple(c for j in range(k + 1, s.pisos + 1)
+                         for c in ("piso%d" % j, "rotulos_piso%d" % j, "losa_n%d" % j, "vigas_n%d" % j))
+        pb = ("techo", "vigas_pa", "losa_alta", "alto", "rotulos_alto", "vigas_pb", "montacargas") + arriba(1)
         caliente = [o for g in ("V", "P", "W") for o in s.grupo(g).Group
                     if o.TypeId == "Part::Feature" and not o.Label.startswith(("Extractor", "Ventilador", "V Aerotermo"))]
 
@@ -907,10 +972,13 @@ class Planta:
                 o.ViewObject.Transparency = 0
 
         foto("exterior", "viewIsometric")
-        foto("iso_corte", "viewIsometric", ocultar=("techo", "vigas_pa"),
-             transp=[(o, 80) for o in muros] + [(o, 55) for o in s.capas.get("losa_alta", [])])
+        foto("iso_corte", "viewIsometric", ocultar=("techo", "vigas_pa") + tuple("vigas_n%d" % k for k in range(2, s.pisos + 1)),
+             transp=[(o, 80) for o in muros] + [(o, 55) for c in ["losa_alta"] + ["losa_n%d" % k for k in range(2, s.pisos + 1)]
+                                                for o in s.capas.get(c, [])])
         foto("planta_baja", "viewTop", ocultar=pb)
-        foto("planta_alta", "viewTop", ocultar=("techo", "vigas_pa", "rotulos_bajo"))
+        foto("planta_alta", "viewTop", ocultar=("techo", "vigas_pa", "rotulos_bajo") + arriba(1))
+        for k in range(2, s.pisos + 1):
+            foto("planta_piso%d" % k, "viewTop", ocultar=("techo", "vigas_n%d" % k, "rotulos_bajo", "rotulos_alto") + arriba(k))
         foto("zona_caliente", "viewIsometric", ocultar=pb + ("rotulos_bajo",),
              transp=[(o, 85) for o in muros], foco=caliente)
         foto("linea_A_y_X", "viewIsometric", ocultar=pb + ("rotulos_bajo",),
@@ -924,7 +992,8 @@ class Planta:
     # ---------------- Texto de supuestos ----------------
     def supuestos(s):
         t = s.doc.addObject("App::TextDocument", "Supuestos")
-        lin = ["PyroCell variante %d m2 construidos: 2 pisos de %.0f x %.0f m (PB %.0f + PA %.0f m2)." % (s.v, s.W, s.D, s.W * s.D, s.W * s.D),
+        lin = ["PyroCell variante %d m2 construidos: %d niveles de %.0f x %.0f m (%.0f m2 cada uno), altura a azotea %.2f m." % (
+                   s.v, s.pisos + 1, s.W, s.D, s.W * s.D, s.ZTOP + LOSA),
                "Etiquetas: V verificado, E estimado, S supuesto, P pendiente. Medidas de equipo y arquitectura: S.",
                "Linea PyroCell modular: %d modulo(s) de 10 x 10 m. Modulo 1 identico en las dos opciones (200 m2 = modulo 1; 400 m2 = modulo 1 + modulo 2)." % s.modulos,
                "Capacidad de la maquinaria (la misma en las dos opciones): %.2f t/d (S)." % s.T_dis,
@@ -1084,9 +1153,12 @@ class Planta:
         s.exterior_comun(0.9)
         s.digestor(-2.2, 5.0, 1.3, 2.7, (-1.4, 7.9))
         xe = s.W + 0.3   # las chimeneas salen por la fachada este (en 400 m2 cruzan el modulo 2 bajo la losa)
-        s.escalera_emergencia(s.W + 0.05, 5.95, "y", +1)
-        s.chimenea("Chimenea de caldera", [b["humos"], (6.75, b["humos"][1], 3.05), (6.75, 2.55, 3.05), (xe, 2.55, 3.05), (xe, 2.55, ZT + LOSA + PRETIL + 1.5)])
-        s.chimenea("Chimenea del horno", [h["humos"], (9.1, h["humos"][1], 3.05), (9.1, 2.0, 3.05), (xe, 2.0, 3.05), (xe, 2.0, ZT + LOSA + PRETIL + 1.5)])
+        if s.pisos == 1:
+            s.escalera_emergencia(s.W + 0.05, 5.95, "y", +1)
+        else:
+            s.torre_emergencia(s.W + 0.05, 5.95)
+        s.chimenea("Chimenea de caldera", [b["humos"], (6.75, b["humos"][1], 3.05), (6.75, 2.55, 3.05), (xe, 2.55, 3.05), (xe, 2.55, s.ZTOP + LOSA + PRETIL + 1.5)])
+        s.chimenea("Chimenea del horno", [h["humos"], (9.1, h["humos"][1], 3.05), (9.1, 2.0, 3.05), (xe, 2.0, 3.05), (xe, 2.0, s.ZTOP + LOSA + PRETIL + 1.5)])
 
         # ---- Tuberias
         s.tubo("Agua de lavado", [(-0.6, 2.75, 2.6), (1.6, 2.75, 2.6), (1.6, 2.75, 1.25)], 0.025, "agua")
@@ -1220,6 +1292,100 @@ class Planta:
                         "Las chimeneas cruzan %d m bajo la losa hasta la fachada este (P: mover salida al techo del modulo 1 o al sur)." % int(s.W - 9.8)]
         s.rotulo("S", "S/R secadero (%d+%d carros en %d modulos)" % (s.n_s, s.n_r, s.modulos), 0.4, 5.2, Z1 + 2.6, piso=1)
 
+    # ================================================================
+    #          OPCION VERTICAL (800 m2): pisos de secado apilados
+    # ================================================================
+    BAJANTE = (18.95, 8.5, 19.75, 9.3)   # bajante de pacas en la esquina noreste, igual en todos los pisos
+
+    def fachada_pisos(s):
+        """Huecos de los pisos 2.. : puerta de emergencia al este, ventilacion cruzada sur-norte, ventanas al norte."""
+        h, v, r, e = [], [], [], []
+        for k in range(2, s.pisos + 1):
+            z = zp(k)
+            h.append(("E", 6.2, 7.2, z, z + 2.1))
+            r += [("S", 0.6, 19.4, z + 2.75, z + 3.25), ("N", 0.6, 4.0, z + 2.75, z + 3.25), ("N", 8.5, 18.6, z + 2.75, z + 3.25)]
+            v += [("N", 10.5, 12.5, z + 1.4, z + 2.2), ("N", 14.5, 16.5, z + 1.4, z + 2.2)]
+            e += [("E", 2.4, z + 2.3), ("E", 4.6, z + 2.3)]
+        return h, v, r, e
+
+    def bajante_pacas(s):
+        """Bajante vertical de pacas secas (kaizen: la paca baja por gravedad; el montacargas solo sube torta y residuo)."""
+        x0, y0, x1, y1 = s.bajante
+        t = 0.04
+        for k in range(s.pisos + 1):
+            z0 = zp(k)
+            z1 = zp(k + 1) if k < s.pisos else zp(k) + 1.3
+            tubo = cajab(x0, y0, x1, y1, max(z0, 0.6), z1).cut(cajab(x0 + t, y0 + t, x1 - t, y1 - t, 0, 99))
+            partes = [tubo]
+            if k == 0:   # tolva de descarga con big bag / carro de pacas debajo
+                partes.append(cajab(x0, y0, x1, y1, 0.0, 0.55).cut(cajab(x0 + t, y0 + t, x1 - t, y1 + 1, 0.05, 0.6)))
+            else:        # compuerta de carga en cada piso de secado
+                partes.append(cajab(x0 + 0.1, y0 - 0.08, x1 - 0.1, y0, z0 + 0.8, z0 + 1.3))
+                s.libre("acceso a la bajante de pacas piso %d" % k, k, 18.5, 7.3, 19.8, 8.4)
+            s.add("PACA", "Bajante de pacas (nivel %d)" % k, comp(partes), C["inox"], piso=k, item="Bajante de pacas %d" % k)
+        s.notas_arq.append("Bajante de pacas de 0.8 x 0.8 m en la esquina noreste, del piso %d a la PB, con compuerta en cada piso de secado (S: frenos de caida y control de polvo, P)." % s.pisos)
+
+    def piso_secado(s, k):
+        """Piso de secado estandar (pisos 2..): mismos pasillos, carros y servicios en cada uno (kaizen: trabajo estandar)."""
+        z = zp(k)
+        s.libre("corredor piso %d" % k, k, 0.2, 6.1, 19.8, 7.3)
+        s.libre("pasillos entre carros 1 piso %d" % k, k, 0.2, 1.7, 19.8, 2.9)
+        s.libre("pasillos entre carros 2 piso %d" % k, k, 0.2, 4.9, 19.8, 6.1)
+        s.libre("pasillo transversal piso %d" % k, k, 9.4, 0.2, 10.6, 6.1)
+        s.libre("llegada de escalera piso %d" % k, k, 4.2, 7.3, 5.7, 9.8)
+        s.libre("vestibulo montacargas piso %d" % k, k, 5.85, 7.3, 8.05, 7.6)
+        s.escalera_u(zp(k - 1), z - zp(k - 1), " piso %d" % k, pisos=(k - 1, k))
+        xs = (1.6, 4.2, 12.0, 15.0, 18.0)
+        for x in xs:
+            s.aerotermo("V Aerotermo de vapor piso %d" % k, x, 0.2, z + 1.9, piso=k)
+        s.tubo("Vapor de escape al secadero piso %d" % k, [(19.3, 0.45, z + 2.65), (xs[0], 0.45, z + 2.65)], 0.05, "escape", capa=capa_piso(k))
+        for x in xs:
+            s.tubo("Bajante a aerotermo piso %d" % k, [(x, 0.45, z + 2.65), (x, 0.45, z + 2.5)], 0.03, "escape", capa=capa_piso(k))
+        s.tubo("Retorno de condensado piso %d" % k, [(xs[0], 0.4, z + 1.9), (xs[0], 0.3, z + 0.12), (19.5, 0.3, z + 0.12)], 0.02, "condensado", capa=capa_piso(k))
+        s.charola("Charola electrica piso %d" % k, [(7.98, 5.0, z + H_PA - 0.6), (0.5, 5.0, z + H_PA - 0.6), (19.4, 5.0, z + H_PA - 0.6)], piso=k)
+        s.persona("operador de secadero piso %d" % k, 10.0, 3.4, ang=180, piso=k)
+        s.sensor("AT-9%02d" % (10 + k), "detector de humo (secadero piso %d)" % k, 10.0, 4.4, z + H_PA - 0.2, k)
+        s.rotulo("S", "piso %d: secado S/R" % k, 0.5, 6.4, z + 2.6, piso=k)
+        return [(0.7, 0.4, 19.7, k), (2.9, 0.4, 19.7, k), (3.9, 0.4, 19.7, k), (7.35, 8.1, 19.7, k)]
+
+    def colectores_solares(s):
+        """Azotea (kaizen: usar el techo): dos filas de colectores solares termicos que precalientan el aire del secado."""
+        zr = s.ZTOP + LOSA
+        for y0 in (0.6, 5.0):
+            for x0 in (0.6, 10.6):
+                sh = cajab(x0, y0, x0 + 8.8, y0 + 1.6, zr + 0.3, zr + 0.4)
+                sh.rotate(V(x0, y0, zr + 0.3), App.Vector(1, 0, 0), 25)
+                patas = comp([cil(x0 + dx, y0 + 0.1, zr, 0.04, 0.35) for dx in (0.2, 4.4, 8.6)] +
+                             [cil(x0 + dx, y0 + 1.4, zr, 0.04, 1.0) for dx in (0.2, 4.4, 8.6)])
+                s.add("V", "Colector solar termico (techo)", comp([sh, patas]), (0.15, 0.2, 0.35), cat="visual", capa="techo")
+        s.notas_arq.append("Azotea: 4 bancos de colectores solares termicos (~%.0f m2, S) para precalentar el aire del secado; sin dimensionar ni modelar (P)." % (4 * 8.8 * 1.6))
+
+    def layout_800(s):
+        """Ruta B a 5 t/d hacia arriba: la opcion de 400 m2 (PB + PA) mas pisos de secado identicos."""
+        s.bajante = s.BAJANTE
+        f400, fup = s.fachada_m2(), s.fachada_pisos()
+        filas = s.modulo_1(tuple(a + b for a, b in zip(f400, fup)))
+        s.junta()
+        filas += s.modulo_2()
+        for k in range(2, s.pisos + 1):
+            filas += s.piso_secado(k)
+        s.bajante_pacas()
+        zt = zp(s.pisos) + 2.65
+        s.tubo("Montante de vapor de escape", [(18.0, 0.45, Z1 + 2.65), (19.3, 0.45, Z1 + 2.65), (19.3, 0.45, zt)], 0.06, "escape", capa="alto")
+        s.tubo("Montante de retorno de condensado", [(19.5, 0.3, zp(s.pisos) + 0.12), (19.5, 0.3, Z1 + 0.12), (18.0, 0.3, Z1 + 0.12)], 0.025, "condensado", capa="alto")
+        s.charola("Charola electrica montante", [(7.98, 5.0, ZT - 0.6), (7.98, 5.0, zp(s.pisos) + H_PA - 0.6)], piso=1)
+        s.colectores_solares()
+        s.secadero(filas)
+        viajes = 5.0 * (714 + 81.4 / 0.22) / 1000 / 0.9   # t/d de torta + residuo humedo (E) / 0.9 t por viaje
+        s.notas_arq += [
+            "OPCION VERTICAL (kaizen, 2026-12-18): huella de 20 x 10 m igual a la de 400 m2. PB y PA son la opcion de 400 m2 sin cambios; se agregan %d pisos de secado identicos." % (s.pisos - 1),
+            "Flujo: la torta y el residuo suben una vez por el montacargas (~%.0f viajes/d de 0.9 t, E); la paca seca baja por gravedad por la bajante. El montacargas no baja carga." % viajes,
+            "Calor: la sala caliente esta en PB y el montante de vapor de escape alimenta 5 aerotermos por piso; el aire humedo sale por rejillas sur-norte de cada piso (P: modelar el tiro).",
+            "Un solo montacargas es el cuello de botella: si falla, se para el secado de arriba (P: segundo montacargas o polipasto de respaldo).",
+            "Estructura de %d niveles (%.1f m a azotea) en zona de huracanes: P calculo estructural y de viento; pisos de secado sin muros interiores (P: compartimentacion contra fuego)." % (s.pisos + 1, s.ZTOP + LOSA),
+            "Maquinaria del modulo 1 dibujada con medidas de 2 t/d (S); a 5 t/d crece ~2.5x (P: cotizar)."]
+        s.rotulo("S", "S/R secadero (%d+%d carros en %d niveles)" % (s.n_s, s.n_r, s.pisos), 0.4, 5.2, Z1 + 2.6, piso=1)
+
 
 def main():
     import json
@@ -1228,7 +1394,7 @@ def main():
     for var in ([int(sel)] if sel else sorted(VARIANTES)):
         pl = Planta(var)
         errores = pl.construir()
-        resumen["M%d" % var] = dict(building_m2=var, modules=pl.modulos, carts_S=pl.n_s, carts_R=pl.n_r, cart_bed_m2=CAMA,
+        resumen["M%d" % var] = dict(building_m2=var, modules=pl.modulos, levels=pl.pisos + 1, footprint_m2=pl.W * pl.D, carts_S=pl.n_s, carts_R=pl.n_r, cart_bed_m2=CAMA,
                                     drying_area_S_m2=pl.n_s * CAMA, drying_area_R_m2=pl.n_r * CAMA, machinery_t_d=pl.T_dis,
                                     cad_drying_cap_t_d={str(TASA): round(pl.cap_sec, 3), str(TASA_SENS): round(pl.cap_sec_sens, 3)},
                                     cad_water_kg_per_t=dict(cake_to_bale=AGUA_TORTA_A_PACA, residue_to_bale=AGUA_RESIDUO),
