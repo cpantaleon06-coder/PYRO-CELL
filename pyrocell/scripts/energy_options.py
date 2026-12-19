@@ -1,82 +1,74 @@
-"""Own power generation options for the PyroCell line (E): which part of the plant could make electricity.
-
-Compares, per scale, the plant's own electricity bill with two options:
-  A. biogas to a CHP engine instead of the boiler: makes electricity, but the boiler heat it no longer gives
-     must be bought as external fuel (the heat balance is already short, self-sufficiency about 0.24);
-  B. rooftop / carport photovoltaic sized to the yearly electricity use.
-Pyro gas and bio-oil stay in the burner (raw bio-oil does not run engines without upgrading), and biochar is sold,
-so its heating value is never counted (M1.2 g). Usage: python scripts/energy_options.py [out.md]
+"""Drying heat and own power for the PyroCell line (E): heated dryer vs covered heated yard vs yard plus biogas engine,
+and rooftop photovoltaic on top. All three configurations come from steady/flowsheet.run and steady/tea, so the
+numbers here are the ones the profitability report uses. Usage: python scripts/energy_options.py [out.md]
 """
-import importlib.util
 import sys
 
-from pyrocell.registry import ROOT, values
+from pyrocell.registry import values
 from pyrocell.steady import flowsheet as fs
 from pyrocell.steady.tea import CRF
 
-_spec = importlib.util.spec_from_file_location("bp", ROOT / "scripts/biogas_plant.py")
-bp = importlib.util.module_from_spec(_spec)
-_spec.loader.exec_module(bp)
-
-BOILER = 0.85            # S, same value as the flowsheet boiler
-SMALL_CHP_FACTOR = 2.0   # S: engines under 50 kWe cost about twice the per-kWe price of the 250 kWe units in biogas_plant.yaml
+CONFIGS = (("Secador con combustible", {"dryer": "heated"}), ("Patio cubierto +15 K", {"dryer": "yard"}),
+           ("Patio + motor de biogás", {"dryer": "yard", "chp": True}))
 PV_YIELD = 1600          # S: kWh per kWp per year, Yucatan peninsula, NOT VERIFIED
 PV_CAPEX = 900           # S: USD per kWp installed, NOT VERIFIED
-PV_SELF_USE = 0.6        # S: share of PV energy used on site while the plant runs; the rest exported at 0 USD (no net metering assumed)
-PV_M2_PER_KWP = 5.0      # S: panel area per kWp
+PV_SELF_USE = 0.6        # S: share used on site; the rest exported at 0 USD (no net metering assumed)
 
 
-def options(F, v, b):
-    e = fs.run(F, v)["energy"]
-    days, pe, pf = v["operating_days"], v["elec_price"], v["external_fuel_price"] * 1e-3   # pf: USD per MJ
-    use = e["elec_kWh"] * days
-    ch4 = e["biogas_MJ"] * days
-    chp_kwh = ch4 * b["chp_eff_el"] / 3.6
-    heat_lost = ch4 * (BOILER - b["chp_eff_th"])                    # MJ/yr now bought as external fuel
-    kwe = chp_kwh / (days * 24)
-    chp_capex = kwe * b["chp_capex_usd_kwe"] * (SMALL_CHP_FACTOR if kwe < 50 else 1.0)
-    chp_net = min(chp_kwh, use) * pe - heat_lost * pf - chp_kwh * b["chp_om_usd_kwh"] - CRF * chp_capex
-    kwp = use / PV_YIELD
-    pv_net = kwp * PV_YIELD * PV_SELF_USE * pe - CRF * kwp * PV_CAPEX
-    return {"F": F, "use": use, "bill": use * pe, "heat_bill": e["external_fuel_MJ"] * days * pf,
-            "chp_kwh": chp_kwh, "kwe": kwe, "heat_lost": heat_lost, "chp_capex": chp_capex, "chp_net": chp_net,
-            "kwp": kwp, "pv_m2": kwp * PV_M2_PER_KWP, "pv_capex": kwp * PV_CAPEX, "pv_net": pv_net}
+def bills(F, v, cfg):
+    e = fs.run(F, v, **cfg)["energy"]
+    d = v["operating_days"]
+    heat = d * e["external_fuel_MJ"] * 1e-3 * v["external_fuel_price"]
+    elec = d * max(0.0, e["elec_kWh"] - e["elec_gen_kWh"]) * v["elec_price"]
+    chp = d * e["elec_gen_kWh"] * v["chp_om_usd_kwh"] + CRF * e["chp_kWe"] * v["chp_capex_usd_kwe"]
+    return {"dry": e["drying_MJ"] * d / 1e3, "self": e["self_sufficiency"], "gen": e["elec_gen_kWh"] / e["elec_kWh"],
+            "kwe": e["chp_kWe"], "heat": heat, "elec": elec, "chp": chp, "total": heat + elec + chp}
 
 
-def report(rows):
+def pv(F, v):
+    kwp = v["elec_kwh_per_t_fresh"] * F * v["operating_days"] / PV_YIELD
+    return kwp, kwp * PV_YIELD * PV_SELF_USE * v["elec_price"] - CRF * kwp * PV_CAPEX
+
+
+def report(v, scales):
     k = lambda x: f"{x / 1e3:,.1f}"
-    out = ["# Generación propia de electricidad, línea PyroCell (E, generado por `pyrocell/scripts/energy_options.py`)", "",
-           "Valores centrales del registro: 90 kWh/t fresca a 0.14 USD/kWh, combustible externo 17.5 USD/GJ, 330 días. "
-           "CHP con las eficiencias de `params/biogas_plant.yaml`. Todo S (supuesto), sin cotizaciones.", "",
-           "| t/d | Electricidad MWh/año | Recibo eléctrico kUSD/año | Recibo de calor externo kUSD/año | "
-           "A: CHP biogás kWe | A: cubre % | A: utilidad neta kUSD/año | B: FV kWp | B: m² paneles | B: CAPEX kUSD | B: utilidad neta kUSD/año |",
-           "|---|---|---|---|---|---|---|---|---|---|---|"]
-    for r in rows:
-        out.append(f"| {r['F']} | {r['use'] / 1e3:,.0f} | {k(r['bill'])} | {k(r['heat_bill'])} | {r['kwe']:.0f} | "
-                   f"{100 * min(1, r['chp_kwh'] / r['use']):.0f} | {k(r['chp_net'])} | {r['kwp']:.0f} | {r['pv_m2']:,.0f} | "
-                   f"{k(r['pv_capex'])} | {k(r['pv_net'])} |")
+    out = ["# Calor de secado y energía propia, línea PyroCell (E, generado por `pyrocell/scripts/energy_options.py`)", "",
+           "Valores centrales del registro: 90 kWh/t fresca a 0.14 USD/kWh, combustible externo 17.5 USD/GJ, 330 días, "
+           "eficiencia del secador 0.5. Motor de biogás: 38 % eléctrico, 43 % térmico, 2,000 USD/kWe (S).", "",
+           "| t/d | Configuración | Calor de secado GJ/año | Autosuficiencia térmica | Electricidad propia | Motor kWe | "
+           "Calor comprado kUSD/año | Electricidad comprada kUSD/año | Motor (CAPEX anual + O&M) kUSD/año | **Energía total kUSD/año** |",
+           "|---|---|---|---|---|---|---|---|---|---|"]
+    for F in scales:
+        for name, cfg in CONFIGS:
+            b = bills(F, v, cfg)
+            out.append(f"| {F} | {name} | {b['dry']:,.0f} | {b['self']:.2f} | {b['gen']:.0%} | {b['kwe']:.0f} | "
+                       f"{k(b['heat'])} | {k(b['elec'])} | {k(b['chp'])} | **{k(b['total'])}** |")
+    out += ["", "Fotovoltaica en techo, además del motor (no toca el balance de calor):", "",
+            "| t/d | kWp para cubrir el consumo | m² de paneles | Utilidad neta kUSD/año |", "|---|---|---|---|"]
+    for F in scales:
+        kwp, net = pv(F, v)
+        out.append(f"| {F} | {kwp:,.0f} | {kwp * 5:,.0f} | {k(net)} |")
     out += ["", "Cómo leerlo:",
-            "- El calor pesa más que la electricidad: el recibo de calor externo es unas 4 veces el eléctrico. El secado se lleva "
-            "86 % del calor. Quemar gas, aceite o biogás para hacer electricidad quita calor que luego se compra.",
-            "- A (CHP de biogás): genera alrededor de 40 % de la electricidad, pero cada MJ de biogás deja de dar "
-            f"{BOILER - 0.425:.2f} MJ de calor de caldera. Gana poco y solo a escala; abajo de 50 kWe el motor cuesta el doble por kWe (S).",
-            f"- B (fotovoltaica): no toca el balance de calor. Supone {PV_YIELD} kWh/kWp/año, {PV_CAPEX} USD/kWp y "
-            f"{PV_SELF_USE:.0%} de autoconsumo sin venta de excedentes: así pierde un poco. Se paga solo si se usa en sitio más de "
-            f"{CRF * PV_CAPEX / (PV_YIELD * 0.14):.0%} de lo que produce, o con medición neta de CFE (VERIFICAR reglas vigentes), "
-            f"que daría unos {(PV_YIELD * 0.14 - CRF * PV_CAPEX) / 1e3:.2f} kUSD/año por kWp.",
-            "- No se cuentan: gas y aceite de pirólisis en motor (el aceite crudo es ácido y necesita mejora), ni el biochar (se vende), "
-            "ni calor residual a electricidad (ORC), que no tiene escala abajo de cientos de kW.",
-            "- Lo que más baja el costo de energía no es generar electricidad sino reducir el calor de secado (patio solar, prensado más seco)."]
+            f"- Patio cubierto con aire calentado 15 K (modelo de patio de Fase 1, clima 2014 a 2023): el sol y el aire ambiente "
+            f"ponen {v['yard_solar_evap_share']:.0%} de la evaporación, el combustible solo el resto. Al aire libre o en invernadero "
+            f"sin calor no se llega a la humedad de paca en este clima. Necesita {v['yard_area_m2_per_tpd']:.0f} m² de patio por t/d fresca. "
+            "El costo del patio cubierto con ventiladores no está aparte: va dentro del CAPEX escalado (S).",
+            "- Motor de biogás: el calor de camisa y escape va al aire del patio (solo necesita +15 K). Gana poco porque cada MJ de "
+            "biogás que va al motor deja de dar 0.42 MJ de calor de caldera, que se compra. Sin venta de excedentes.",
+            f"- Fotovoltaica: supone {PV_YIELD} kWh/kWp/año, {PV_CAPEX} USD/kWp y {PV_SELF_USE:.0%} de autoconsumo sin venta "
+            f"de excedentes. Se paga si se usa en sitio más de {CRF * PV_CAPEX / (PV_YIELD * v['elec_price']):.0%} de lo que produce, "
+            "o con medición neta de CFE (VERIFICAR). Por eso no entra en la rentabilidad.",
+            "- No se cuentan: gas y aceite de pirólisis en motor (el aceite crudo es ácido), el biochar (se vende), ni calor "
+            "residual a electricidad (ORC), sin escala abajo de cientos de kW.",
+            "- Los escenarios del Monte Carlo (`params/scenarios/*.yaml`) siguen con `dryer: heated`; la rentabilidad usa patio + motor."]
     return "\n".join(out) + "\n"
 
 
 if __name__ == "__main__":
-    v, b = values(), bp.plant_values()
-    rows = [options(F, v, b) for F in (2, 5, 20, 60)]
-    r = rows[1]   # self-check: CHP heat bookkeeping and PV sizing
-    assert abs(r["heat_lost"] - r["chp_kwh"] * 3.6 / b["chp_eff_el"] * (BOILER - b["chp_eff_th"])) < 1e-6 * r["heat_lost"]
-    assert abs(r["kwp"] * PV_YIELD - r["use"]) < 1e-6 * r["use"]
-    md = report(rows)
+    v = values()
+    a, b = bills(5, v, CONFIGS[0][1]), bills(5, v, CONFIGS[1][1])
+    assert abs(b["dry"] / a["dry"] - (1 - v["yard_solar_evap_share"])) < 1e-9   # self-check: the yard cuts fuel heat by the solar share
+    md = report(v, (2, 5, 20, 60))
     if len(sys.argv) > 1:
         open(sys.argv[1], "w").write(md)
     print(md)

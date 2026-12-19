@@ -188,6 +188,12 @@ params:
   - {name: pyro_Ea_shift, dist: {type: triangular, low: -5, mode: 0, high: 20}, unit: kJ/mol, tag: S, source: "FAROBIE2022; LOPEZSOSA2020; MONG2020", how: "TGA Ea 19 to 186 kJ/mol conflict; shift on batch-fit Ea for sensitivity only"}
   - {name: digestion_hrt_d, dist: {type: uniform, low: 15, high: 30}, unit: d, tag: S, source: none}
   - {name: dryer_heat_eff, dist: {type: uniform, low: 0.3, high: 0.7}, unit: "-", tag: S, source: none, how: "share of supplied heat that evaporates water in heated-air dryer"}
+  - {name: yard_solar_evap_share, value: 0.79, unit: "-", tag: E, source: "out/phase1 weather 2014-2023", how: "covered yard with air heated 15 K: share of evaporation from sun and ambient air, potential evaporation forced (no heat) / heated15 with dryer.e_pot; yearly 0.755 to 0.814"}
+  - {name: yard_area_m2_per_tpd, value: 250, unit: m2 per t/d fresh, tag: E, source: "out/phase1/summary.json", how: "heated15 yard, central X_eq: area for 95 % reliability and 90 % baled"}
+  - {name: chp_eff_el, value: 0.38, unit: "-", tag: S, source: none, how: "biogas engine, small unit, NOT VERIFIED"}
+  - {name: chp_eff_th, value: 0.43, unit: "-", tag: S, source: none, how: "jacket and exhaust heat to the yard air heater, NOT VERIFIED"}
+  - {name: chp_capex_usd_kwe, value: 2000, unit: USD/kWe, tag: S, source: none, how: "engines under 100 kWe, about twice the 250 kWe price, NOT VERIFIED"}
+  - {name: chp_om_usd_kwh, value: 0.015, unit: USD/kWh e, tag: S, source: none}
   - {name: elec_kwh_per_t_fresh, dist: {type: uniform, low: 30, high: 150}, unit: kWh/t fresh, tag: P, source: none, how: "all nodes together"}
   - {name: elec_price, dist: {type: uniform, low: 0.08, high: 0.20}, unit: USD/kWh, tag: S, source: none}
   - {name: external_fuel_price, dist: {type: uniform, low: 10, high: 25}, unit: USD/GJ, tag: S, source: none, how: "LPG or diesel heat, NOT VERIFIED"}

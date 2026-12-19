@@ -45,6 +45,9 @@ def annual_profit(r, v, F, prices, k_capex=1.0):
     D = r["dm_t_d"] * days
     opex = D * OPEX_T * prices.get("k_opex", 1.0)
     fuel = days * r["energy"]["external_fuel_MJ"] * 1e-3 * v["external_fuel_price"]
-    elec = days * r["energy"]["elec_kWh"] * v["elec_price"]   # S: OPEX_T (old model) may already hold some utilities
+    e = r["energy"]
+    # S: OPEX_T (old model) may already hold some utilities. Own generation only offsets purchases, no export credit.
+    elec = days * max(0.0, e["elec_kWh"] - e.get("elec_gen_kWh", 0.0)) * v["elec_price"]
+    chp = days * e.get("elec_gen_kWh", 0.0) * v.get("chp_om_usd_kwh", 0.0) + CRF * e.get("chp_kWe", 0.0) * v.get("chp_capex_usd_kwe", 0.0)
     capex = k_capex * CAPEX_REF * (D / D_REF) ** v["capex_scale_exponent"]
-    return rev - opex - fuel - elec - CRF * capex - OVERHEAD, {"revenue": rev, "opex": opex, "fuel": fuel, "elec": elec, "capex": capex}
+    return rev - opex - fuel - elec - chp - CRF * capex - OVERHEAD, {"revenue": rev, "opex": opex, "fuel": fuel, "elec": elec, "chp": chp, "capex": capex}

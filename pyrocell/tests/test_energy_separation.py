@@ -34,3 +34,12 @@ def test_electricity_is_charged():
     p0, _ = tea.annual_profit(r, v | {"elec_price": 0.0}, 20, prices)
     assert parts["elec"] == pytest.approx(v["operating_days"] * v["elec_kwh_per_t_fresh"] * 20 * v["elec_price"])
     assert p0 - p1 == pytest.approx(parts["elec"])
+
+
+def test_yard_cuts_drying_fuel_and_chp_trades_heat_for_power():
+    v = values()
+    h, y, c = (fs.run(5, v, **k)["energy"] for k in ({"dryer": "heated"}, {"dryer": "yard"}, {"dryer": "yard", "chp": True}))
+    assert y["drying_MJ"] == pytest.approx(h["drying_MJ"] * (1 - v["yard_solar_evap_share"]), rel=1e-12)
+    assert c["elec_gen_kWh"] == pytest.approx(c["biogas_MJ"] * v["chp_eff_el"] / 3.6, rel=1e-12)
+    assert c["supply_MJ"] - y["supply_MJ"] == pytest.approx(c["biogas_MJ"] * (v["chp_eff_th"] - 0.85), rel=1e-12)
+    assert h["elec_gen_kWh"] == 0 and y["elec_gen_kWh"] == 0

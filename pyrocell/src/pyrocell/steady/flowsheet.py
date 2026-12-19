@@ -24,8 +24,10 @@ def to_moisture(s, wb):
     return out, vap
 
 
-def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_route="B", yield_mode="registry"):
-    """plant_route "B": press, dry, extract (route lowT/highT), dry residue, pyrolyse residue, digest liquors.
+def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_route="B", yield_mode="registry", chp=False):
+    """dryer "heated": all evaporation from fuel heat; "yard": covered yard with air heated 15 K, the sun and ambient air
+    give yard_solar_evap_share of it; anything else: no heat. chp: biogas to an engine (electricity plus engine heat).
+    plant_route "B": press, dry, extract (route lowT/highT), dry residue, pyrolyse residue, digest liquors.
     "T" (tower): the dried bale goes straight to pyrolysis; only the press liquor is digested."""
     if plant_route not in ("B", "T"):
         raise ValueError(f"plant_route {plant_route!r}")
@@ -63,17 +65,20 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
         S["film"] = f["film"]
 
     evap = S["vap_S"]["H2O"] + S["vap_R"]["H2O"]
-    q_dry = evap * LV / v["dryer_heat_eff"] if dryer == "heated" else 0.0
+    fuel_share = {"heated": 1.0, "yard": 1.0 - v["yard_solar_evap_share"]}.get(dryer, 0.0)
+    q_dry = evap * LV * fuel_share / v["dryer_heat_eff"]
+    ch4_heat_eff = v["chp_eff_th"] if chp else 0.85   # S boiler 0.85
+    elec_gen = dinfo["CH4_MJ"] * v["chp_eff_el"] / 3.6 if chp else 0.0
     # Recovered chemical energy: only streams burned on site (FUELS). Sold products (alginate, fucoidan,
     # biochar) never count as process heat; electricity is kept apart in kWh.
-    supply = (pinfo["gas_MJ"] + pinfo["oil_MJ"]) * pinfo["burner_eff"] + dinfo["CH4_MJ"] * 0.85   # S boiler 0.85
+    supply = (pinfo["gas_MJ"] + pinfo["oil_MJ"]) * pinfo["burner_eff"] + dinfo["CH4_MJ"] * ch4_heat_eff
     demand = pinfo["duty_MJ"] + xinfo["heat_MJ"] + q_dry + finfo["heat_MJ"]
     r["energy"] = {"supply_MJ": supply, "recovered_chemical_MJ": supply, "thermal_demand_MJ": demand, "demand_MJ": demand, "pyro_duty_MJ": pinfo["duty_MJ"],
                    "extraction_MJ": xinfo["heat_MJ"], "drying_MJ": q_dry, "film_MJ": finfo["heat_MJ"],
                    "biogas_MJ": dinfo["CH4_MJ"], "pyrogas_MJ": pinfo["gas_MJ"], "oil_MJ": pinfo["oil_MJ"],
                    "external_fuel_MJ": max(0.0, demand - supply),
                    "self_sufficiency": min(1.0, supply / demand) if demand else 1.0,
-                   "elec_kWh": v["elec_kwh_per_t_fresh"] * F}
+                   "elec_kWh": v["elec_kwh_per_t_fresh"] * F, "elec_gen_kWh": elec_gen, "chp_kWe": elec_gen / 24}
     r["info"] = {"pyro": pinfo, "dig": dinfo, "extr": xinfo, "evap_kg": evap}
     dm = lambda s: B.mass(s) - s["H2O"]
     r["products_kg"] = {"alginate": dm(S["alginate"]), "fucoidan": dm(S["fucoidan"]), "biochar": B.mass(S["biochar"]),

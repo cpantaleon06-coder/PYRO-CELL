@@ -14,6 +14,7 @@ from pyrocell.steady import tea
 
 YIELD = {"B": "biochar_yield_residue", "T": "biochar_yield_bale"}
 ENDS = {"B": (0.30, 0.55), "T": (0.396, 0.684)}
+PLANT = {"dryer": "yard", "chp": True}   # covered yard with air heated 15 K, biogas engine (docs/plan-maestro/energia-propia-v0.md)
 
 
 def prices_of(v):
@@ -38,7 +39,7 @@ def run():
         for route in ("B", "T"):
             F = line.option_summary(o, v, route)["nominal_t_d"]
             for y in ENDS[route]:
-                r = fs.run(F, v | {YIELD[route]: y}, plant_route=route)
+                r = fs.run(F, v | {YIELD[route]: y}, plant_route=route, **PLANT)
                 profit, parts = tea.annual_profit(r, v, F, p)
                 key = "alginate" if route == "B" else "biochar"
                 mp = min_price(r, v, F, p, key)
@@ -51,7 +52,7 @@ def run():
     sweep = []
     for route, y in (("B", 0.425), ("T", 0.52)):  # midpoint / mode of the char yield
         for F in (2, 5, 10, 20, 40, 60):
-            r = fs.run(F, v | {YIELD[route]: y}, plant_route=route)
+            r = fs.run(F, v | {YIELD[route]: y}, plant_route=route, **PLANT)
             profit, parts = tea.annual_profit(r, v, F, p)
             sweep.append({"route": route, "F": F, "profit": profit, "capex": parts["capex"]})
     return v, p, rows, sweep
@@ -79,7 +80,7 @@ def report(v, p, rows, sweep=()):
         for F in sorted({x["F"] for x in sweep}):
             b, t = by[("B", F)], by[("T", F)]
             out.append(f"| {F} | {k(b['profit'])} | {k(b['capex'])} | {k(t['profit'])} | {k(t['capex'])} |")
-    out += ["", "Incluye electricidad (`elec_kwh_per_t_fresh` × `elec_price`, centrales 90 kWh/t y 0.14 USD/kWh). No incluye: costo de recibir el sargazo, "
+    out += ["", "Secado en patio cubierto con aire calentado 15 K (el sol y el aire ponen 79 % de la evaporación, 250 m² por t/d) y biogás a motor generador. Incluye electricidad (`elec_kwh_per_t_fresh` × `elec_price`, centrales 90 kWh/t y 0.14 USD/kWh). No incluye: costo de recibir el sargazo, "
             "lavado y control de arsénico, impuestos, venta de biogás o bio-oil. El CAPEX es una extrapolación de una planta 150 veces "
             "mayor (S): solo cotizaciones (RFQ) lo cierran."]
     return "\n".join(out) + "\n"
