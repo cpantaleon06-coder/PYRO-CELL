@@ -7,6 +7,7 @@ Phase 1 reliability surrogate (`drying_area_m2`).
 import numpy as np
 
 from pyrocell import balances as B
+from pyrocell.steady import energy as en
 from pyrocell.units import digestion as dg, extraction as ex, film as fm, press as pr, pyrolysis as py
 
 LV = 2.45  # MJ/kg
@@ -132,6 +133,7 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
     if c["As_rel"] > AS_TOL:   # Master Plan 5.7: arsenic must not vanish
         raise AssertionError(f"whole plant: arsenic closure error {c['As_rel']:.2e}")
     r["checks"].append({"node": "whole plant", **c})
+    r["energy_breakdown"] = en.breakdown(r, v, F)
     return r
 
 

@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 56, E 1, S 54, P 32 (total 143).
+Counts: V 56, E 1, S 59, P 41 (total 157).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -40,6 +40,15 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | residue_moisture_wb | {'type': 'uniform', 'low': 0.7, 'high': 0.85} | kg/kg wet | P | none | wet residue after filtration |
 | gate_as_limit_food_mgkg | 3.0 | mg/kg | P | none | limit for total As in food additives NOT FOUND in sources opened; placeholder only, do not cite |
 | elec_kwh_per_t_fresh | {'type': 'uniform', 'low': 30, 'high': 150} | kWh/t fresh | P | none | all nodes together |
+| pump_wash_kwh_per_t | {'type': 'uniform', 'low': 0.2, 'high': 2} | kWh/t wash water | P | none | needs pump quote with head and flow |
+| pump_extraction_kwh_per_t | {'type': 'uniform', 'low': 0.2, 'high': 2} | kWh/t extraction liquid | P | none | slurry pumps; needs quote |
+| pump_digester_kwh_per_t | {'type': 'uniform', 'low': 0.3, 'high': 3} | kWh/t digester feed | P | none | feed and recirculation pumps; needs quote |
+| mixer_kwh_per_t | {'type': 'uniform', 'low': 0.5, 'high': 5} | kWh/t extraction liquid | P | none | extraction agitators; needs quote with motor rating |
+| conveyor_kwh_per_t | {'type': 'uniform', 'low': 0.5, 'high': 5} | kWh/t fresh | P | none | conveyors and augers; needs quote |
+| dryer_fan_kwh_per_t_evap | {'type': 'uniform', 'low': 10, 'high': 60} | kWh/t water evaporated | P | none | air fans of the heated-air dryer; needs quote |
+| digester_wall_loss_frac | {'type': 'uniform', 'low': 0.05, 'high': 0.4} | share of warm-up heat | P | none | tank wall loss, needs insulation design |
+| pyrogas_conditioning_loss | {'type': 'uniform', 'low': 0.02, 'high': 0.15} | share of pyrolysis gas and oil chemical energy | P | none | tar and condensate removal; needs pilot |
+| biogas_conditioning_loss | {'type': 'uniform', 'low': 0.01, 'high': 0.08} | share of CH4 energy | P | none | H2S and moisture removal (flare of purge, slip); needs quote |
 | site_lat | 20.85 | deg | S | user | user stated, Puerto Morelos area, NOT VERIFIED against a map |
 | site_lon | -86.88 | deg | S | user | user stated; 20.85N 86.88W is near Puerto Morelos coast, NOT VERIFIED |
 | operating_days | {'type': 'triangular', 'low': 300, 'mode': 330, 'high': 350} | d/yr | S | user |  |
@@ -89,6 +98,11 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | chp_eff_th | 0.43 | - | S | none | jacket and exhaust heat to hot water, NOT VERIFIED |
 | chp_capex_usd_kwe | 2000 | USD/kWe | S | none | engines under 100 kWe, about twice the 250 kWe price, NOT VERIFIED |
 | chp_om_usd_kwh | 0.015 | USD/kWh e | S | none |  |
+| press_operating_h_per_d | 20 | h/d | S | none | hours per day the press line can run (cleaning, shift changes); one press |
+| T_ambient_C | {'type': 'triangular', 'low': 24, 'mode': 27, 'high': 31} | C | S | none | Puerto Morelos feed temperature, NOT VERIFIED; 27 C is an assumed mean |
+| T_digester_C | {'type': 'uniform', 'low': 35, 'high': 40} | C | S | none | mesophilic range, design choice |
+| extraction_loss_frac | {'type': 'uniform', 'low': 0.05, 'high': 0.25} | share of extraction heat | S | none | tank and piping loss, NOT VERIFIED |
+| biogas_burner_eff | 0.85 | - | S | none | same as the boiler 0.85 hardcoded in flowsheet.py, NOT VERIFIED |
 | elec_price | {'type': 'uniform', 'low': 0.08, 'high': 0.2} | USD/kWh | S | none |  |
 | external_fuel_price | {'type': 'uniform', 'low': 10, 'high': 25} | USD/GJ | S | none | LPG or diesel heat, NOT VERIFIED |
 | eur_usd | 1.08 | USD/EUR | S | none | conversion for TNO prices, NOT VERIFIED for 2026 |
