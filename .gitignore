@@ -20,8 +20,9 @@ dist-ssr
 # Vercel
 .vercel
 
-# Herramientas locales
-.claude
+# Herramientas locales (Claude: carpeta y notas, no van al repo)
+.claude/
+CLAUDE.md
 
 # Editor directories and files
 .vscode/*
