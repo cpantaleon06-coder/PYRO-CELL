@@ -24,9 +24,11 @@ def to_moisture(s, wb):
     return out, vap
 
 
-def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_route="B", yield_mode="registry", chp=False):
+def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_route="B", yield_mode="registry", chp=False, heat_recovery=False, solar_air=False):
     """dryer "heated": all evaporation from fuel heat; "yard": covered yard with air heated 15 K, the sun and ambient air
     give yard_solar_evap_share of it; anything else: no heat. chp: biogas to an engine (electricity plus engine heat).
+    heat_recovery: burner flue loss, pyrolysis vapour condensation and biochar cooling heat the yard air.
+    solar_air: solar air collectors on the building roof give the daylight share of the remaining yard heat.
     plant_route "B": press, dry, extract (route lowT/highT), dry residue, pyrolyse residue, digest liquors.
     "T" (tower): the dried bale goes straight to pyrolysis; only the press liquor is digested."""
     if plant_route not in ("B", "T"):
@@ -68,6 +70,16 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
     fuel_share = {"heated": 1.0, "yard": 1.0 - v["yard_solar_evap_share"]}.get(dryer, 0.0)
     q_dry = evap * LV * fuel_share / v["dryer_heat_eff"]
     ch4_heat_eff = v["chp_eff_th"] if chp else 0.85   # S boiler 0.85
+    # Waste heat into the yard air: it only needs about +15 K, so low-grade heat that is otherwise lost is enough.
+    waste = 0.0
+    if heat_recovery and dryer == "yard":
+        burned = pinfo["gas_MJ"] + pinfo["oil_MJ"]
+        waste = (burned * (1 - pinfo["burner_eff"]) * v["flue_heat_recovery"]
+                 + S["vap_P"]["H2O"] * 2.26 + B.mass(S["biochar"]) * 1.0e-3 * (v["pyro_T_C"] - 50))
+    waste = min(waste, q_dry)
+    q_dry -= waste
+    sun = q_dry * v["yard_day_share"] if solar_air and dryer == "yard" else 0.0
+    q_dry -= sun
     elec_gen = dinfo["CH4_MJ"] * v["chp_eff_el"] / 3.6 if chp else 0.0
     # Recovered chemical energy: only streams burned on site (FUELS). Sold products (alginate, fucoidan,
     # biochar) never count as process heat; electricity is kept apart in kWh.
@@ -78,7 +90,9 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
                    "biogas_MJ": dinfo["CH4_MJ"], "pyrogas_MJ": pinfo["gas_MJ"], "oil_MJ": pinfo["oil_MJ"],
                    "external_fuel_MJ": max(0.0, demand - supply),
                    "self_sufficiency": min(1.0, supply / demand) if demand else 1.0,
-                   "elec_kWh": v["elec_kwh_per_t_fresh"] * F, "elec_gen_kWh": elec_gen, "chp_kWe": elec_gen / 24}
+                   "elec_kWh": v["elec_kwh_per_t_fresh"] * F, "elec_gen_kWh": elec_gen, "chp_kWe": elec_gen / 24,
+                   "waste_heat_MJ": waste, "solar_air_MJ": sun, "recovery_kW": waste / 86.4,
+                   "collector_m2": sun / (v["solar_MJ_m2_d"] * v["collector_eff"])}
     r["info"] = {"pyro": pinfo, "dig": dinfo, "extr": xinfo, "evap_kg": evap}
     dm = lambda s: B.mass(s) - s["H2O"]
     r["products_kg"] = {"alginate": dm(S["alginate"]), "fucoidan": dm(S["fucoidan"]), "biochar": B.mass(S["biochar"]),

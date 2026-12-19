@@ -43,3 +43,14 @@ def test_yard_cuts_drying_fuel_and_chp_trades_heat_for_power():
     assert c["elec_gen_kWh"] == pytest.approx(c["biogas_MJ"] * v["chp_eff_el"] / 3.6, rel=1e-12)
     assert c["supply_MJ"] - y["supply_MJ"] == pytest.approx(c["biogas_MJ"] * (v["chp_eff_th"] - 0.85), rel=1e-12)
     assert h["elec_gen_kWh"] == 0 and y["elec_gen_kWh"] == 0
+
+
+def test_waste_heat_and_solar_air_only_cover_yard_heat():
+    v = values()
+    y = fs.run(5, v, dryer="yard", chp=True)["energy"]
+    c = fs.run(5, v, dryer="yard", chp=True, heat_recovery=True, solar_air=True)["energy"]
+    assert 0 < c["waste_heat_MJ"] <= y["drying_MJ"]
+    assert c["drying_MJ"] + c["waste_heat_MJ"] + c["solar_air_MJ"] == pytest.approx(y["drying_MJ"], rel=1e-12)
+    assert c["supply_MJ"] == pytest.approx(y["supply_MJ"], rel=1e-12)   # recovered heat lowers demand, never counts as fuel
+    h = fs.run(5, v, dryer="heated", heat_recovery=True, solar_air=True)["energy"]
+    assert h["waste_heat_MJ"] == 0 and h["solar_air_MJ"] == 0          # only the yard can use +15 K air

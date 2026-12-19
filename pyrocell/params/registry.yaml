@@ -190,6 +190,12 @@ params:
   - {name: dryer_heat_eff, dist: {type: uniform, low: 0.3, high: 0.7}, unit: "-", tag: S, source: none, how: "share of supplied heat that evaporates water in heated-air dryer"}
   - {name: yard_solar_evap_share, value: 0.79, unit: "-", tag: E, source: "out/phase1 weather 2014-2023", how: "covered yard with air heated 15 K: share of evaporation from sun and ambient air, potential evaporation forced (no heat) / heated15 with dryer.e_pot; yearly 0.755 to 0.814"}
   - {name: yard_area_m2_per_tpd, value: 250, unit: m2 per t/d fresh, tag: E, source: "out/phase1/summary.json", how: "heated15 yard, central X_eq: area for 95 % reliability and 90 % baled"}
+  - {name: flue_heat_recovery, value: 0.6, unit: "-", tag: S, source: none, how: "share of burner flue loss recovered into yard air (flue cooled to about 60 C), NOT VERIFIED"}
+  - {name: recovery_capex_usd_kw, value: 150, unit: USD/kW, tag: S, source: none, how: "gas-air and water-air exchangers, NOT VERIFIED"}
+  - {name: solar_MJ_m2_d, value: 19.8, unit: MJ/m2/d, tag: E, source: "out/phase1 weather 2014-2023", how: "mean global irradiance SW_Wm2"}
+  - {name: collector_eff, value: 0.45, unit: "-", tag: S, source: none, how: "solar air collector on the building roof, NOT VERIFIED"}
+  - {name: collector_capex_usd_m2, value: 200, unit: USD/m2, tag: S, source: none, how: "NOT VERIFIED"}
+  - {name: yard_day_share, value: 0.5, unit: "-", tag: S, source: none, how: "share of yard air heating needed in daylight hours"}
   - {name: chp_eff_el, value: 0.38, unit: "-", tag: S, source: none, how: "biogas engine, small unit, NOT VERIFIED"}
   - {name: chp_eff_th, value: 0.43, unit: "-", tag: S, source: none, how: "jacket and exhaust heat to the yard air heater, NOT VERIFIED"}
   - {name: chp_capex_usd_kwe, value: 2000, unit: USD/kWe, tag: S, source: none, how: "engines under 100 kWe, about twice the 250 kWe price, NOT VERIFIED"}

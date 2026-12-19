@@ -9,13 +9,12 @@ from pyrocell.steady import flowsheet as fs
 from pyrocell.steady.tea import CRF
 
 CONFIGS = (("Secador con combustible", {"dryer": "heated"}), ("Patio cubierto +15 K", {"dryer": "yard"}),
-           ("Patio + motor de biogás", {"dryer": "yard", "chp": True}))
+           ("Patio + motor de biogás", {"dryer": "yard", "chp": True}),
+           ("+ calor residual", {"dryer": "yard", "chp": True, "heat_recovery": True}),
+           ("+ colector solar de aire", {"dryer": "yard", "chp": True, "heat_recovery": True, "solar_air": True}))
 PV_YIELD = 1600          # S: kWh per kWp per year, Yucatan peninsula, NOT VERIFIED
 PV_CAPEX = 900           # S: USD per kWp installed, NOT VERIFIED
 PV_SELF_USE = 0.6        # S: share used on site; the rest exported at 0 USD (no net metering assumed)
-COLLECTOR = 0.45         # S: solar air collector efficiency on global irradiance, NOT VERIFIED
-COLLECTOR_CAPEX = 200    # S: USD per m2, NOT VERIFIED
-DAY_SHARE = 0.5          # S: share of the yard air heating needed in daylight hours (the yard model heats all hours)
 
 
 def bills(F, v, cfg):
@@ -24,6 +23,7 @@ def bills(F, v, cfg):
     heat = d * e["external_fuel_MJ"] * 1e-3 * v["external_fuel_price"]
     elec = d * max(0.0, e["elec_kWh"] - e["elec_gen_kWh"]) * v["elec_price"]
     chp = d * e["elec_gen_kWh"] * v["chp_om_usd_kwh"] + CRF * e["chp_kWe"] * v["chp_capex_usd_kwe"]
+    chp += CRF * (e["recovery_kW"] * v["recovery_capex_usd_kw"] + e["collector_m2"] * v["collector_capex_usd_m2"])   # same as tea
     return {"dry": e["drying_MJ"] * d / 1e3, "self": e["self_sufficiency"], "gen": e["elec_gen_kWh"] / e["elec_kWh"],
             "kwe": e["chp_kWe"], "heat": heat, "elec": elec, "chp": chp, "total": heat + elec + chp}
 
@@ -51,7 +51,7 @@ def report(v, scales, yv=None):
            "Valores centrales del registro: 90 kWh/t fresca a 0.14 USD/kWh, combustible externo 17.5 USD/GJ, 330 días, "
            "eficiencia del secador 0.5. Motor de biogás: 38 % eléctrico, 43 % térmico, 2,000 USD/kWe (S).", "",
            "| t/d | Configuración | Calor de secado GJ/año | Autosuficiencia térmica | Electricidad propia | Motor kWe | "
-           "Calor comprado kUSD/año | Electricidad comprada kUSD/año | Motor (CAPEX anual + O&M) kUSD/año | **Energía total kUSD/año** |",
+           "Calor comprado kUSD/año | Electricidad comprada kUSD/año | Equipos: motor, intercambiadores, colector (CAPEX anual + O&M) kUSD/año | **Energía total kUSD/año** |",
            "|---|---|---|---|---|---|---|---|---|---|"]
     for F in scales:
         for name, cfg in CONFIGS:
@@ -93,9 +93,7 @@ def yard_report(v, rates, sw):
     racks = (h0 + 2 * rates[0.0][0]) / h0
     share3 = (h0 * rates[0.75][1] / rates[0.75][0] + 2 * rates[0.0][1]) / (h0 + 2 * rates[0.0][0])
     kwp = v["elec_kwh_per_t_fresh"] * 5 * v["operating_days"] / PV_YIELD
-    col_mj = min(e["drying_MJ"] * DAY_SHARE, e["external_fuel_MJ"])
-    col_m2 = col_mj / (sw * COLLECTOR)
-    col_net = col_mj * v["operating_days"] * 1e-3 * v["external_fuel_price"] - CRF * col_m2 * COLLECTOR_CAPEX
+    full = fs.run(5, v, dryer="yard", chp=True, heat_recovery=True, solar_air=True)["energy"]
     out += ["", f"A 5 t/d el patio ocupa {area:,.0f} m². Opciones:",
             f"- **Espacio, camas en 3 niveles**: abajo no llega el sol, así que esas camas secan solo con aire caliente. "
             f"El terreno baja a {1 / racks:.0%} del actual, pero la parte que pone el sol cae de {rates[0.75][1] / h0:.0%} a {share3:.0%}: "
@@ -103,10 +101,13 @@ def yard_report(v, rates, sw):
             f"- **Energía, paneles fotovoltaicos en el techo del patio**: para cubrir el consumo hacen falta {kwp:,.0f} kWp, unos "
             f"{kwp * 5:,.0f} m² de panel opaco, {kwp * 5 / area:.0%} del techo. La luz baja y el patio tiene que crecer "
             "casi lo mismo que ocuparían los paneles en otro lado: casi no ahorra terreno, y la fotovoltaica sigue sin pagarse (tabla de arriba). No conviene.",
-            f"- **Energía, colector solar de aire en el techo del edificio** (no del patio, para no quitarle sol): calienta los +15 K "
-            f"de día. Cubre unos {col_mj:,.0f} MJ/día con {col_m2:,.0f} m² de colector ({COLLECTOR:.0%} de eficiencia, "
-            f"{sw:.1f} MJ/m²/día de sol), ahorra {k(col_mj * v['operating_days'] * 1e-3 * v['external_fuel_price'])} kUSD/año de "
-            f"combustible y deja **{k(col_net)} kUSD/año** después de pagar el colector ({COLLECTOR_CAPEX} USD/m², S). Sí conviene, es poco.",
+            f"- **Circular, calor residual al aire del patio** (ya en la rentabilidad): el patio solo necesita +15 K, así que sirve "
+            f"calor que hoy se tira: gases de los quemadores ({v['flue_heat_recovery']:.0%} de su pérdida), vapor de agua de la pirólisis "
+            f"que se condensa y biochar que se enfría de {v['pyro_T_C']:.0f} a 50 °C. A 5 t/d son {full['waste_heat_MJ']:,.0f} MJ/día, "
+            f"de día y de noche, con intercambiadores de unos {full['recovery_kW']:.0f} kW y sin ocupar terreno.",
+            f"- **Colector solar de aire en el techo del edificio** (ya en la rentabilidad; no en el techo del patio, para no quitarle sol): "
+            f"da de día el resto del calor del patio, {full['solar_air_MJ']:,.0f} MJ/día con {full['collector_m2']:,.0f} m². "
+            f"Con las dos, la autosuficiencia térmica sube a {full['self_sufficiency']:.0%}.",
             "- **Ingresos**: el patio no vende nada por sí solo. Su valor es de amortiguador: las pacas secas se guardan meses, "
             "así que en temporada alta la planta puede recibir más sargazo del que procesa ese día. Si hoteles o municipios pagan "
             "por recibirlo (cuota de recepción, P, sin confirmar), ese es el ingreso que el patio habilita. Falta el dato de la cuota "

@@ -14,7 +14,7 @@ from pyrocell.steady import tea
 
 YIELD = {"B": "biochar_yield_residue", "T": "biochar_yield_bale"}
 ENDS = {"B": (0.30, 0.55), "T": (0.396, 0.684)}
-PLANT = {"dryer": "yard", "chp": True}   # covered yard with air heated 15 K, biogas engine (docs/plan-maestro/energia-propia-v0.md)
+PLANT = {"dryer": "yard", "chp": True, "heat_recovery": True, "solar_air": True}   # covered yard with air heated 15 K, biogas engine (docs/plan-maestro/energia-propia-v0.md)
 
 
 def prices_of(v):
@@ -80,7 +80,7 @@ def report(v, p, rows, sweep=()):
         for F in sorted({x["F"] for x in sweep}):
             b, t = by[("B", F)], by[("T", F)]
             out.append(f"| {F} | {k(b['profit'])} | {k(b['capex'])} | {k(t['profit'])} | {k(t['capex'])} |")
-    out += ["", "Secado en patio cubierto con aire calentado 15 K (el sol y el aire ponen 79 % de la evaporación, 250 m² por t/d) y biogás a motor generador. Incluye electricidad (`elec_kwh_per_t_fresh` × `elec_price`, centrales 90 kWh/t y 0.14 USD/kWh). No incluye: costo de recibir el sargazo, "
+    out += ["", "Secado en patio cubierto con aire calentado 15 K (el sol y el aire ponen 79 % de la evaporación, 250 m² por t/d) biogás a motor generador, calor residual de quemadores, vapores y biochar al aire del patio y colector solar de aire en el techo. Incluye electricidad (`elec_kwh_per_t_fresh` × `elec_price`, centrales 90 kWh/t y 0.14 USD/kWh). No incluye: costo de recibir el sargazo, "
             "lavado y control de arsénico, impuestos, venta de biogás o bio-oil. El CAPEX es una extrapolación de una planta 150 veces "
             "mayor (S): solo cotizaciones (RFQ) lo cierran."]
     return "\n".join(out) + "\n"
