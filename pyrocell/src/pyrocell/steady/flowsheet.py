@@ -7,7 +7,7 @@ Phase 1 reliability surrogate (`drying_area_m2`).
 import numpy as np
 
 from pyrocell import balances as B
-from pyrocell.units import digestion as dg, extraction as ex, film as fm, press as pr, pyrolysis as py
+from pyrocell.units import digestion as dg, extraction as ex, film as fm, press as pr, pyrolysis as py, water as wt
 
 LV = 2.45  # MJ/kg
 
@@ -119,6 +119,7 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
                      "in_extraction": (v["extraction_LS_acid"] + v["extraction_LS_alkali"]) * xinfo["dm_in"] / 1000,
                      "out_evap_drying": evap / 1000, "out_pyro_vapour": S["vap_P"]["H2O"] / 1000,
                      "out_digestate": S["digestate"]["H2O"] / 1000, "out_wash_effluent": S["wash_effluent"]["H2O"] / 1000}
+    r["water"] = wt.indicators(S, v, F, r["water_m3"]["in_extraction"])
     r["dm_t_d"] = dm(S["fresh"]) / 1000
     # whole plant closure: every input stream vs every terminal output stream
     ins = [S["fresh"], S["wash_in"], *chem_ins]
