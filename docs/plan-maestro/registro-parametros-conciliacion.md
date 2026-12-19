@@ -20,12 +20,27 @@ Etiquetas: V verificado en fuente · E estimado · S supuesto · P pendiente.
 | Secado | Invernadero 35 m² + colectores, eficiencia 0.5 | Modelo Penman-Monteith; base aire caliente; isoterma X_eq P | 3 kg agua/m²/día (S); 5 con aire forzado (S) | Balance simplificado | Usar el modelo Python como referencia | **S/P** | Curva de secado con torta real |
 
 ## Hallazgos que hay que corregir
-1. **ADR-001 marca 80 % y 72 % como "Verificado"**, pero el registro del modelo Python marca la humedad inicial como **S con conflicto** y la de la prensa como **V débil (prueba de un vendedor)**. Propuesta: cambiar el ADR a esas etiquetas.
-2. **La app usa 60 % de salida de "centrifugado"**, no de prensa de tornillo. Ninguna otra fuente usa 60 % como base. Propuesta: la app debe leer las cifras del registro del modelo Python, no tener las suyas.
+1. *(Resuelto: el ADR ya dice "conflicto" y "dato débil".)* **ADR-001 marca 80 % y 72 % como "Verificado"**, pero el registro del modelo Python marca la humedad inicial como **S con conflicto** y la de la prensa como **V débil (prueba de un vendedor)**. Propuesta: cambiar el ADR a esas etiquetas.
+2. *(Resuelto: la app lee `src/data/params.generated.json`; ya no tiene el 60 %.)* **La app usaba 60 % de salida de "centrifugado"**, no de prensa de tornillo. Ninguna otra fuente usa 60 % como base. Propuesta: la app debe leer las cifras del registro del modelo Python, no tener las suyas.
 3. **Tres capacidades distintas** (1.2, 1.5 y 2.0 t/d) se usan como "la planta". Propuesta: nombrar cada una como escenario (piloto, app, torre MATLAB) y elegir una para el piloto en la decisión del 22-ene.
-4. El ajuste `breakevenPrice()` de la app baja de precio al subir el costo entre −25 y −21.6 USD/t (hallazgo anterior, sin corregir).
+4. El ajuste `breakevenPrice()` de la app baja de precio al subir el costo entre −25 y −21.6 USD/t (resuelto: `constants.ts` fija el precio en el vértice de la parábola).
 
 ## Pendiente para cerrar la tarea
-- Conseguir `pyrocell_sargassum_sim.m` (no lo encontré) y confirmar sus valores.
-- Que la app lea el registro (trabajo de código, OpenCode/Hermes).
+- Conseguir `pyrocell_sargassum_sim.m` (sigue sin aparecer) y confirmar sus valores. El MATLAB que sí está en el repo es `PyroCell_Completo_MATLAB.m` (tabla abajo).
+- ~~Que la app lea el registro~~ (hecho: `src/lib/constants.ts` importa `params.generated.json`).
+- Hallazgo 3 (qué capacidad es "la planta"): decisión DEC-06, pendiente.
 - Revisión de Carlo.
+
+## `PyroCell_Completo_MATLAB.m` contra el registro (18-dic-2026)
+
+Valores de `parametros()` del MATLAB (también portado a C++ en `cpp/`). Ninguno coincide con la base del registro; el MATLAB **no** debe usarse como fuente de parámetros hasta conciliarlo.
+
+| Parámetro | MATLAB | Registro (base) | Nota |
+|---|---|---|---|
+| Humedad del sargazo fresco | 89.1 % | 80 % (S) | MATLAB fuera del rango 70–84 % de las fuentes |
+| Humedad tras lavado/prensa | 88.5 % (lavado), 58–80 % según deshidratador | 72 % prensa (V débil) | |
+| Humedad antes de pirólisis | 18.1 % (Sanabria-Pérez 2026) | 15 % (S) | |
+| Temperatura de pirólisis | 500 °C | 500 °C (S, barrido 400–600) | Coincide |
+| Arsénico en sargazo | 162.4 mg/kg MS | 74.2 mg/kg MS (V) | MATLAB ≈2.2× |
+| Rendimiento de char | 34 % daf a 500 °C (+ cenizas) | 52 % paca (39.6–68.4 %) | Bases distintas (daf contra paca) |
+| Economía | VAN a 12 %, tipping 22 USD/t | Sin cobro por retiro (ADR acción 9) | Contradice el ADR |

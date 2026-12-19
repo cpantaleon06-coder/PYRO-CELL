@@ -11,7 +11,7 @@ Cambios de la v10.5 que afectan esta ficha (ver `docs/arsenico/remocion-arsenico
 - Nuevas clases **EBC-Basic** (sin límite de As, solo declarar; venta entre empresas, sin uso en suelo) y **EBC-FeedPlus** (As 2 mg/kg).
 - **EBC-Feed termina el 31-dic-2026.**
 - As: 13 mg/kg para EBC-Agro, Urban y Materials (sin cambio).
-- **P:** los demás límites de la tabla (Pb, Cd, Hg, Cu/Ni/Zn/Cr, H/Corg, HAP) vienen de la v10.3; falta compararlos con la tabla de la v10.5.
+- Los demás límites (Pb, Cd, Hg, Cu/Ni/Zn/Cr, H/Corg, HAP) ya están comparados con la v10.5 (ver nota bajo la tabla).
 
 En México no encontré una norma propia de biochar; hay que preguntar a Cofepris/Senasica (matriz de permisos P-09).
 
