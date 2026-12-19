@@ -10,15 +10,14 @@ def run(R, F=2.0, **kw):
     return fs.run(F, {**values(), "recycle_fraction": R, **kw})
 
 
-def test_recycle_zero_is_old_model():
+def test_recycle_zero_is_one_pass_wash():
     r0 = run(0.0)
     v = values()
     assert v["recycle_fraction"] == 0.0
-    assert r0["water"]["recovered_share"] == 0.0 and r0["water"]["na_g_L"] == 0.0
+    assert r0["water"]["recovered_share"] == 0.0 and r0["water"]["na_g_L"] > 0   # one pass still dissolves salt
     assert r0["water_m3"]["in_wash"] == pytest.approx(v["wash_water_m3_per_t"] * sum(r0["streams"]["fresh"].values()) / 1000, rel=1e-12)
-    # pickup params are inert at recycle 0
-    r1 = run(0.0, wash_salt_pickup=0.9, as_to_wash_effluent=0.3)
-    assert r1["products_kg"] == r0["products_kg"] and r1["arsenic_kg"] == r0["arsenic_kg"]
+    # the same pickup at any recycle: no jump between R = 0 and R > 0
+    assert run(1e-9)["arsenic_kg"]["biochar"] == pytest.approx(r0["arsenic_kg"]["biochar"], rel=1e-6)
 
 
 def test_salt_rises_with_recycle_and_stays_finite():
@@ -40,7 +39,8 @@ def test_fresh_water_falls_with_recycle():
 
 
 def test_arsenic_removed_by_wash_and_limit_flag():
-    assert run(0.5)["water"]["as_removed_kg_d"] > run(0.0)["water"]["as_removed_kg_d"]
+    # at steady state the purge carries what the wash dissolves, so recycling does not change As removed
+    assert run(0.5)["water"]["as_removed_kg_d"] == pytest.approx(run(0.0)["water"]["as_removed_kg_d"])
     assert run(0.99, water_na_limit_g_L=1e-6)["water"]["na_above_limit"]
 
 

@@ -24,13 +24,20 @@ export function fresh(t: number, v: Values): Stream {
 }
 
 export function press(feed: Stream, v: Values) {
+  const R = v.recycle_fraction;
+  if (!(R >= 0 && R < 1)) throw new Error("recycle_fraction must be in [0, 1)");
   const washIn = zero();
-  washIn.H2O = v.wash_water_m3_per_t * 1000 * (mass(feed) / 1000);
+  washIn.H2O = v.wash_water_m3_per_t * 1000 * (mass(feed) / 1000) * (1 - R); // make-up only
   const dm = dryMass(feed);
   const sand = v.sand_db ? (dm / (1 + v.sand_db)) * v.sand_db * v.wash_sand_removal : 0;
   const effluent = { ...washIn };
   effluent.ASH += sand;
   const s = { ...feed };
+  // the wash dissolves salt and some As; at steady state the purge carries exactly that pickup
+  for (const [k, share] of [["Na", v.wash_salt_pickup], ["Cl", v.wash_salt_pickup], ["As", v.as_to_wash_effluent]] as const) {
+    effluent[k] += s[k] * share;
+    s[k] -= s[k] * share;
+  }
   s.ASH -= sand;
   const liq = zero();
   for (const k of ORG) {

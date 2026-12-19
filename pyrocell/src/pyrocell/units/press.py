@@ -39,10 +39,10 @@ def press(feed, v, fail=False):
     effluent = dict(wash_in)
     effluent["ASH"] += sand
     s = dict(feed)
-    if R > 0:   # loop mode: steady state Na_eff = pickup + R Na_eff, so the purge carries exactly the pickup
-        for k, share in (("Na", v["wash_salt_pickup"]), ("Cl", v["wash_salt_pickup"]), ("As", v["as_to_wash_effluent"])):
-            effluent[k] += s[k] * share
-            s[k] -= s[k] * share
+    # the wash dissolves salt and some As at any recycle; at steady state the purge carries exactly that pickup
+    for k, share in (("Na", v["wash_salt_pickup"]), ("Cl", v["wash_salt_pickup"]), ("As", v["as_to_wash_effluent"])):
+        effluent[k] += s[k] * share
+        s[k] -= s[k] * share
     s["ASH"] -= sand
     # organic dry matter loss and arsenic to liquor
     liq = B.zero()
