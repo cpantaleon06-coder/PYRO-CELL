@@ -36,6 +36,9 @@ REGRESSION = [(8.0, 1.0, 39.8), (8.0, 1.5, 379.6), (13.35, 1.0, 8.0), (13.35, 1.
 
 def annual_profit(r, v, F, prices, k_capex=1.0):
     """Annualised profit (USD/yr) of the new model for one steady flowsheet result r (per day at F)."""
+    from pyrocell.steady.flowsheet import FUELS
+    sold = {k for k, p in prices.items() if k != "k_opex" and p}
+    assert not sold & set(FUELS), "a stream burned for process heat cannot also be sold: %s" % (sold & set(FUELS))
     days = v["operating_days"]
     pk = r["products_kg"]
     rev = days * (pk["alginate"] * prices["alginate"] + pk["fucoidan"] * prices["fucoidan"] + pk["biochar"] * prices["biochar"])

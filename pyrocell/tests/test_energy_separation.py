@@ -1,0 +1,26 @@
+"""M1.2(g): thermal, electrical and recovered chemical energy stay separate; a sold product's heating
+value is never process energy."""
+import pytest
+
+from pyrocell.registry import values
+from pyrocell.steady import flowsheet as fs, tea
+
+
+def test_supply_is_only_streams_burned_on_site():
+    v = values()
+    r = fs.run(20, v)
+    e, p = r["energy"], r["info"]["pyro"]
+    burned = (e["pyrogas_MJ"] + e["oil_MJ"]) * p["burner_eff"] + e["biogas_MJ"] * 0.85
+    assert e["recovered_chemical_MJ"] == pytest.approx(burned, rel=1e-12)
+    assert p["char_MJ"] > 0                       # biochar has a heating value, and it is not in the supply
+    assert e["external_fuel_MJ"] == pytest.approx(max(0.0, e["thermal_demand_MJ"] - burned), rel=1e-12)
+    assert "elec_kWh" in e and "elec_kWh" not in ("supply_MJ", "demand_MJ")
+
+
+def test_selling_a_fuel_stream_is_refused():
+    v = values()
+    r = fs.run(20, v)
+    prices = {"alginate": 8.0, "fucoidan": 0.0, "biochar": 0.5}
+    tea.annual_profit(r, v, 20, prices)
+    with pytest.raises(AssertionError):
+        tea.annual_profit(r, v, 20, prices | {"biooil": 0.3})

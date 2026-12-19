@@ -12,6 +12,9 @@ from pyrocell.units import digestion as dg, extraction as ex, film as fm, press 
 LV = 2.45  # MJ/kg
 
 
+
+FUELS = ("pyrogas", "biooil", "CH4")   # burned on site for process heat; may never be sold
+
 def to_moisture(s, wb):
     """Return (dried stream, water removed kg). Raises if stream is drier than target."""
     dm = B.mass(s) - s["H2O"]
@@ -61,9 +64,11 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
 
     evap = S["vap_S"]["H2O"] + S["vap_R"]["H2O"]
     q_dry = evap * LV / v["dryer_heat_eff"] if dryer == "heated" else 0.0
+    # Recovered chemical energy: only streams burned on site (FUELS). Sold products (alginate, fucoidan,
+    # biochar) never count as process heat; electricity is kept apart in kWh.
     supply = (pinfo["gas_MJ"] + pinfo["oil_MJ"]) * pinfo["burner_eff"] + dinfo["CH4_MJ"] * 0.85   # S boiler 0.85
     demand = pinfo["duty_MJ"] + xinfo["heat_MJ"] + q_dry + finfo["heat_MJ"]
-    r["energy"] = {"supply_MJ": supply, "demand_MJ": demand, "pyro_duty_MJ": pinfo["duty_MJ"],
+    r["energy"] = {"supply_MJ": supply, "recovered_chemical_MJ": supply, "thermal_demand_MJ": demand, "demand_MJ": demand, "pyro_duty_MJ": pinfo["duty_MJ"],
                    "extraction_MJ": xinfo["heat_MJ"], "drying_MJ": q_dry, "film_MJ": finfo["heat_MJ"],
                    "biogas_MJ": dinfo["CH4_MJ"], "pyrogas_MJ": pinfo["gas_MJ"], "oil_MJ": pinfo["oil_MJ"],
                    "external_fuel_MJ": max(0.0, demand - supply),
