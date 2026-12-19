@@ -40,7 +40,7 @@ El  cuello  de  botella  es  el  área  de  secado.  El  calor  de  pirólisis  
 
 ##  Decisión
 
-Se  adopta  una  arquitectura  de  **ocho  tipos  de  nodo**,  con  la  **paca  seca  (15  %  de  humedad)  como  interfaz**  entre  la  zona  abierta  y  la  zona  industrial.
+Se  adopta  una  arquitectura  de  **nueve  tipos  de  nodo**,  con  la  **paca  seca  (15  %  de  humedad)  como  interfaz**  entre  la  zona  abierta  y  la  zona  industrial.
 
 |  Nodo  |  Función  |  Entrada  |  Salida  |  ¿Viaja?  |
 |---|---|---|---|---|
@@ -48,6 +48,7 @@ Se  adopta  una  arquitectura  de  **ocho  tipos  de  nodo**,  con  la  **paca  
 |  S  |  Secado  (solar  o  con  aire  forzado)  |  Torta  |  Paca  a  15  %  |  Sí  (la  paca)  |
 |  L  |  Calidad  y  puerta  de  arsénico  |  Paca  |  Paca  aprobada  o  desviada  |  No  |
 |  X  |  Extracción  de  alginato  y  fucoidano  |  Paca  aprobada  |  Alginato,  fucoidano,  residuo,  líquidos  |  No  |
+|  R  |  Secado  del  residuo  de  extracción  |  Residuo  húmedo  de  X  |  Residuo  a  15  %  |  No  |
 |  F  |  Película  de  alga  |  Alginato  |  Película  |  Sí  |
 |  D  |  Digestión  anaerobia  |  Líquidos  de  X  |  Biogás,  digestato  |  No  |
 |  P  |  Pirólisis  |  Residuo  seco  y  biogás  |  Biochar,  gas  |  Sí  (el  biochar)  |
@@ -55,9 +56,9 @@ Se  adopta  una  arquitectura  de  **ocho  tipos  de  nodo**,  con  la  **paca  
 
 Reglas  de  diseño:
 1.  Los  sólidos  secos  viajan.  Los  líquidos  y  el  calor  no.
-2.  X,  D,  P  y  W  comparten  lote  o  van  unidos  por  tubería  corta.
+2.  X,  R,  D,  P  y  W  comparten  lote  o  van  unidos  por  tubería  corta.
 3.  L  va  antes  de  X.  El  arsénico  decide  qué  corrientes  se  pueden  vender.
-4.  A  y  S  se  replican  en  terreno  abierto  cerca  del  puerto.  X,  D,  P,  W  y  F  van  en  un  lote  industrial.  El  único  enlace  es  el  camión  de  pacas.
+4.  A  y  S  se  replican  en  terreno  abierto  cerca  del  puerto.  X,  R,  D,  P,  W  y  F  van  en  un  lote  industrial.  El  único  enlace  es  el  camión  de  pacas.
 5.  Cada  nodo  tiene  una  entrada  y  una  salida  definidas,  para  poder  cambiarlo  o  moverlo  sin  tocar  los  demás.
 
 Esta  decisión  queda  en  estado  Propuesto  hasta  cerrar  la  prueba  de  la  acción  3  (ver  más  abajo).

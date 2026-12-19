@@ -77,7 +77,7 @@ Independent of the web app, we modeled the original single-tower plant (1,500 kg
 
 The current plant is the PyroCell modular line: its process model is the Python package in [`pyrocell/`](./pyrocell/README.md), its FreeCAD layout is in [`cad/`](./cad/), and its design documents are in [`docs/`](./docs/README.md). The MATLAB files describe the earlier design and do not follow it.
 
-`PyroCell_Completo_MATLAB.m` is a standalone MATLAB app (uses `uifigure` and `exportgraphics`, so MATLAB R2020a or later) with 8 tabs: mass balance and moisture stages, arsenic cleanup by stage, Atlantic drift routes, satellite arrival radar, machinery and CAPEX, six economic models, by-products per stage, and a downloads center for figures and code. Run it with `PyroCell_Completo_MATLAB` from the repo root.
+`PyroCell_Completo_MATLAB.m` is a standalone MATLAB app (uses `uifigure` and `exportgraphics`, so MATLAB R2020a or later) with 8 tabs: mass balance and moisture stages, arsenic cleanup by stage, Atlantic drift routes, satellite arrival radar, machinery and CAPEX, six economic models, by-products per stage, and a downloads center for figures and code. Run it with `PyroCell_Completo_MATLAB` from the repo root. Its calculations are ported to C++ in [`cpp/`](./cpp/). Its parameters do not match the Python model registry (see `docs/plan-maestro/registro-parametros-conciliacion.md`), so it is not a source of design values.
 
 ## Challenges we ran into
 

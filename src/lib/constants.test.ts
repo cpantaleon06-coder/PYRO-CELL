@@ -5,6 +5,7 @@
 import { describe, expect, it } from "vitest";
 import REGISTRY from "../data/params.generated.json";
 import RESULTS from "../data/results.generated.json";
+import CONSTANTS_SRC from "./constants.ts?raw";
 import {
   DEFAULT_LINE_OPTION,
   ECONOMIC_CONSTANTS,
@@ -173,5 +174,16 @@ describe("resultados del modelo (results.generated.json)", () => {
   it("los resultados son del mismo registro que los parámetros", () => {
     expect(RESULTS.registry_git).toBe(REGISTRY.registry_git);
     expect(DEFAULT_LINE_OPTION).toBe("M400");
+  });
+});
+
+// Conciliación §7.3 regla 1: ninguna cifra de proceso vive en constants.ts; PLANT_REFERENCE
+// solo lee el registro (params.generated.json).
+describe("cero literales de proceso", () => {
+  it("PLANT_REFERENCE no tiene literales numéricos", () => {
+    const src = CONSTANTS_SRC;
+    const block = src.slice(src.indexOf("export const PLANT_REFERENCE = {"));
+    const body = block.slice(0, block.indexOf("} as const;")).replace(/\/\/.*$/gm, "");
+    expect(body.match(/[:=]\s*-?\d[\d_.]*/g)).toBeNull();
   });
 });

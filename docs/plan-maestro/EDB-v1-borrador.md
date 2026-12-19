@@ -50,7 +50,7 @@ Consecuencia: el secado cuenta dentro de esos m². Con la ruta B y 3 kg/m²/d, e
 | Repositorio único y control de versiones | GitHub: PYRO-CELL (app) + pyrocell (modelo, registry.yaml como única fuente de cifras) | COO | En curso (Remote Control) |
 
 ## 4. Pendiente
-- `pyrocell_sargassum_sim.m` no está en el repo ni en ~/pyrocell: no pude confirmar sus valores.
+- `pyrocell_sargassum_sim.m` no está en el repo ni en ~/pyrocell: no pude confirmar sus valores. `PyroCell_Completo_MATLAB.m` sí está, pero sus parámetros no coinciden con el registro (ver registro-parametros-conciliacion.md).
 - Energía por vapor: ver §5.
 
 ## 5. Energía por vapor del propio sargazo (escenario de servicios, 12-dic-2026)

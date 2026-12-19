@@ -5,7 +5,7 @@ No enviar sin aprobación de Carlo. Pedir a 3 proveedores o más por equipo; met
 
 ## Datos comunes para todos los proveedores (EDB v1)
 - Material: sargazo (Sargassum spp.) del Caribe mexicano, con sal y algo de arena. Fibroso.
-- Caudal del piloto: 1.2 t frescas/día (EDB-01); variante mayor: 4.1 t/día. 330 días/año (S).
+- Caudal: línea de 2.0 t frescas/día en el edificio de 400 m² (decisión 13-dic, EDB-01). Opción de 200 m²: ≈0.7 t/d con extracción (ruta B) o ≈1.15 t/d sin extracción (ruta T), limitada por el secado a 3 kg/m²/día (E, `results.generated.json`). La maquinaria se cotiza para 2.0 t/d en ambos casos. 330 días/año (S).
 - Humedad fresca ≈80 % (rango 70–84 %); torta tras prensa ≈72 % (dato débil); paca ≈15 %.
 - Sitio: Quintana Roo, ambiente costero (corrosión salina, alta humedad, huracanes).
 - Edificio: 200 o 400 m² de superficie construida total, en dos pisos. Pedir dimensiones, peso y servicios del equipo.
@@ -15,10 +15,10 @@ No enviar sin aprobación de Carlo. Pedir a 3 proveedores o más por equipo; met
 Capacidad 0.2–1 t frescas/h. Humedad de torta objetivo ≤72 %. Pedir: prueba con 20 kg de muestra, humedad de torta medida, kWh/t, malla y material del tornillo, manejo de licor.
 
 ## RFQ-02 · Secador (nodos S y R)
-Agua a evaporar ≈479 kg por t fresca (E). Para 1.2 t/d: ≈575 kg agua/día. Opciones a cotizar: bandejas/estantes con aire forzado, banda/túnel, tambor rotatorio. Pedir: kg agua/h, kWh eléctricos y MJ térmicos por kg de agua, área y volumen, si puede usar calor residual (vapor o gases de 150–400 °C).
+Agua a evaporar (E, modelo 18-dic): ≈461 kg por t fresca para la paca (nodo S) y ≈256 kg más si se seca el residuo de extracción (nodo R). A 2.0 t/d: ≈936 kg/día en S y ≈520 kg/día en R (ruta B, total ≈1,455 kg/día). Opciones a cotizar: bandejas/estantes con aire forzado, banda/túnel, tambor rotatorio. Pedir: kg agua/h, kWh eléctricos y MJ térmicos por kg de agua, área y volumen, si puede usar calor residual (vapor o gases de 150–400 °C).
 
 ## RFQ-03 · Reactor de pirólisis (nodo P)
-Alimentación: ≈15 % humedad; en el piloto ≈100 kg secos/día de residuo si hay extracción (0.407 × 240 kg MS) o ≈240 kg MS/día si no hay extracción (E). Temperatura 400–600 °C. Pedir: rendimiento de biochar, uso del gas de pirólisis para su propio calor, limpieza de gas, condensables, prueba con muestra, emisiones.
+Alimentación: ≈15 % humedad; a 2.0 t/d ≈160 kg MS/día de residuo si hay extracción (ruta B) o ≈460 kg/día de paca si no la hay (ruta T) (E, modelo 18-dic). Temperatura 400–600 °C. Pedir: rendimiento de biochar, uso del gas de pirólisis para su propio calor, limpieza de gas, condensables, prueba con muestra, emisiones.
 
 ## RFQ-04 · Motor de vapor pequeño u ORC (energía, EDB-15)
 Potencia eléctrica 0.5–5 kW, calor de 150–400 °C desde gas de pirólisis o caldera de biomasa. Pedir: eficiencia eléctrica, calor de escape disponible para secado, mantenimiento, precio. (Una turbina comercial de ≈100 kW no aplica al piloto.)

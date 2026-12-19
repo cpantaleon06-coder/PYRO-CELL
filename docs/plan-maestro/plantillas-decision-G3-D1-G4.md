@@ -41,6 +41,23 @@ Regla del plan: cada compuerta se aprueba en reunión de dirección con acta, ev
 | Riesgo principal | | | |
 | Etiqueta de cada cifra (V/E/S/P) | | | |
 
+### Estimación del modelo mientras no haya mediciones (E, 18-dic-2026)
+
+Sale de `src/data/results.generated.json` (modelo Python, línea de 2.0 t/d en 400 m²). Ruta T ≈ "Ruta A" (paca directa a pirólisis); ruta B del modelo ≈ "Planta integrada" (extracción + pirólisis del residuo). La maquila de alginato sola no está modelada. Rangos = extremos del rendimiento de biochar en el registro. **No sustituye las filas "medido" de arriba.**
+
+| Cifra (E) | Ruta T (paca → biochar) | Ruta B (alginato + biochar del residuo) |
+|---|---|---|
+| Biochar por t fresca | 76–132 kg | 23–43 kg |
+| Alginato por t fresca | 0 | ≈28 kg |
+| As en biochar (límite EBC-Agro 13 mg/kg) | 58–100 mg/kg | 88–162 mg/kg |
+| Agua a evaporar por t fresca | ≈461 kg | ≈717 kg |
+| Área de secado necesaria a 3 kg/m²/día, 2.0 t/d | ≈312 m² (cabe en 500 disponibles) | ≈485 m² (S + R; hay 500) |
+| Capacidad con 200 m² construidos | ≈1.15 t/d | ≈0.69 t/d |
+| Autosuficiencia térmica | 35–66 % | 21–28 % |
+| Combustible externo por t fresca | ≈0.9–1.7 GJ | ≈2.9–3.2 GJ |
+
+Lectura: con estos supuestos, **ninguna ruta deja el biochar bajo 13 mg/kg sin quitar arsénico antes** (PC-03 decide), y la ruta B necesita ≈2–3 veces más combustible externo por t.
+
 **Regla:** la ruta con menos área no gana sola si empeora calidad, rendimiento o tratamiento (Plan §5.2).
 **Decisión:** ____ · **Por qué:** ____
 
@@ -52,7 +69,7 @@ Los umbrales concretos no están aprobados en el plan (§9.3: "aún requieren ra
 
 | Criterio | Cómo medir | Umbral propuesto (por fijar) |
 |---|---|---|
-| Abasto | Carta o contrato de suministro | ≥ caudal del piloto (1.2 t/d) los meses de temporada alta; plan para temporada baja |
+| Abasto | Carta o contrato de suministro | ≥ caudal de la línea (2.0 t/d en 400 m²; ≈0.7–1.15 t/d si se elige 200 m²) los meses de temporada alta; plan para temporada baja |
 | Demanda | Carta vinculante (tramo 2) | ≥ 1 carta con precio y volumen |
 | Calidad | Arsénico y metales en producto ancla, laboratorio acreditado | ≤ límite del comprador o de la norma (EBC-Agro As 13 mg/kg si es suelo) |
 | Secado | Curva de secado medida | Área de secado cabe en los m² construidos aprobados |

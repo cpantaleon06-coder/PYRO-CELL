@@ -205,19 +205,19 @@ Reglas:
 | `ECONOMIC_CONSTANTS` | Cheatham 2026 | referencia externa, fuera de la base |
 | `GREENHOUSE_AREA_M2`, irradiancia 5.5 | 35 m², 5.5 kWh/m²/día | S; el modelo Python usa NASA POWER |
 
-### 7.5 Pasos (sin tocar código hasta tu OK)
+### 7.5 Pasos (estado al 18-dic-2026)
 
 1. Hecho (13-dic-2026): Carlo eligió la ruta B como base y T como escenario de comparación.
-2. Corregir documentos: ADR a 9 nodos; EDB-04 a 72.5 %; retirar 1.5 t/día; rehacer vapor a 1.2 t/día.
-3. Registro: añadir `biochar_yield_bale`, `biochar_yield_residue` y las constantes de §7.4, con etiqueta.
-4. Modelo Python: añadir la ruta T como escenario; el submodelo P recibe tipo de alimento.
-5. Exportar `results.generated.json`; la app lo lee. Esto se monta sobre las dos ramas locales que otro hilo tiene listas (sin push).
-6. Test de "cero literales de proceso en la app".
+2. Corregir documentos: ADR a 9 nodos (hecho 18-dic); EDB-04 a 72.5 %; retirar 1.5 t/día; rehacer vapor a 1.2 t/día.
+3. Hecho: registro con `biochar_yield_bale`, `biochar_yield_residue` y las constantes de §7.4, con etiqueta.
+4. Hecho: modelo Python con la ruta T como escenario; el submodelo P recibe tipo de alimento.
+5. Hecho: `results.generated.json` exportado; la app lo lee. Esto se monta sobre las dos ramas locales que otro hilo tiene listas (sin push).
+6. Hecho (18-dic): test "cero literales de proceso" en `src/lib/constants.test.ts` (bloque `PLANT_REFERENCE`).
 7. Pruebas de laboratorio que cierran la base: prensa (EDB-04), curva de secado (EDB-07), pirólisis de paca y de residuo (§2.3), BMP de licores.
 
 ## 8. Qué no pude verificar
 
-- `pyrocell_sargassum_sim.m`: no encontrado; valores MATLAB solo por el Plan §4.2.
+- `pyrocell_sargassum_sim.m`: no encontrado; valores MATLAB solo por el Plan §4.2. El repo sí tiene `PyroCell_Completo_MATLAB.m`; su comparación con el registro está en `plan-maestro/registro-parametros-conciliacion.md`.
 - Origen del 40.7 % como rendimiento de biochar.
 - Textos de Milledge 2015, Cheatham 2026, Flores-Mendoza 2025 y PMC4391317: no los abrí hoy.
 - Si la relación CAPEX/opex de Cheatham en la app es correcta.
