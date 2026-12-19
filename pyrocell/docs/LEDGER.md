@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 56, E 1, S 51, P 32 (total 140).
+Counts: V 56, E 1, S 52, P 32 (total 141).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -78,6 +78,7 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | pyro_Ea_shift | {'type': 'triangular', 'low': -5, 'mode': 0, 'high': 20} | kJ/mol | S | FAROBIE2022; LOPEZSOSA2020; MONG2020 | TGA Ea 19 to 186 kJ/mol conflict; shift on batch-fit Ea for sensitivity only |
 | digestion_hrt_d | {'type': 'uniform', 'low': 15, 'high': 30} | d | S | none |  |
 | dryer_heat_eff | {'type': 'uniform', 'low': 0.3, 'high': 0.7} | - | S | none | share of supplied heat that evaporates water in heated-air dryer |
+| digester_capex_usd_m3 | 600 | USD/m3 working | S | params/biogas_plant.yaml (250 to 600 for 2000 m3 tanks) | top of the range: small tanks cost more per m3; concrete tank, double-membrane holder, heating, flare. Flores 2025 CAPEX is alginate only (Case I), so the digesters are added apart, NOT VERIFIED |
 | hp_smer | 2.0 | kg water/kWh e | S | seaweed heat pump dryer 2.61 kg/kWh at 46 C, 40 % RH (Seaweed Heat Pump Dryer with Latent Heat and Cooling Energy Recovery); kelp knots 1.63 kg/kWh | closed-loop heat pump dryer in the existing cart chambers; 2.0 central between the two, NOT VERIFIED for sargassum |
 | hp_capex_usd_kw | 1500 | USD/kW e | S | none | heat pump dryer package per kW of compressor, NOT VERIFIED |
 | flue_heat_recovery | 0.6 | - | S | none | share of burner flue loss recovered as hot water by an economizer (flue cooled to about 60 C), NOT VERIFIED |

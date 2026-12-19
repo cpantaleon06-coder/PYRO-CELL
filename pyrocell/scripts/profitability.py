@@ -64,7 +64,8 @@ def report(v, p, rows, sweep=()):
            f"Precios centrales del registro (S): alginato {p['alginate']:.2f} USD/kg, fucoidano {p['fucoidan']:.2f} USD/kg, "
            f"biochar {p['biochar'] * 1000:.0f} USD/t; combustible externo {v['external_fuel_price']:.1f} USD/GJ; "
            f"{v['operating_days']:.0f} días/año. CAPEX escalado de Flores 2025 (30.8 MUSD a 20,000 t MS/año, exponente "
-           f"{v['capex_scale_exponent']:.2f}), OPEX {tea.OPEX_T:.0f} USD/t MS, CRF {tea.CRF}, fijos {tea.OVERHEAD:,.0f} USD/año.", "",
+           f"{v['capex_scale_exponent']:.2f}; es solo la planta de alginato, Caso I), más digestores aparte a "
+           f"{v['digester_capex_usd_m3']:.0f} USD/m³ (S). La pirólisis tampoco está en Flores 2025 y aún no tiene costo propio (P). OPEX {tea.OPEX_T:.0f} USD/t MS, CRF {tea.CRF}, fijos {tea.OVERHEAD:,.0f} USD/año.", "",
            "| Edificio | Ruta | t/d | Rend. char | Biochar t/año | Alginato t/año | As biochar mg/kg | Ingreso kUSD/año | OPEX | Combustible | CAPEX (kUSD) | CAPEX anual | **Utilidad kUSD/año** | Precio mínimo |",
            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:

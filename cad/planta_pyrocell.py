@@ -1379,18 +1379,6 @@ class Planta:
         s.rotulo("S", "piso %d: secado S/R" % k, 0.5, 6.4, z + 2.6, piso=k)
         return [(0.7, 0.4, 19.7, k), (2.9, 0.4, 19.7, k), (3.9, 0.4, 19.7, k), (7.35, 8.1, 19.7, k)]
 
-    def colectores_solares(s):
-        """Azotea (kaizen: usar el techo): dos filas de colectores solares termicos que precalientan el aire del secado."""
-        zr = s.ZTOP + LOSA
-        for y0 in (0.6, 5.0):
-            for x0 in (0.6, 10.6):
-                sh = cajab(x0, y0, x0 + 8.8, y0 + 1.6, zr + 0.3, zr + 0.4)
-                sh.rotate(V(x0, y0, zr + 0.3), App.Vector(1, 0, 0), 25)
-                patas = comp([cil(x0 + dx, y0 + 0.1, zr, 0.04, 0.35) for dx in (0.2, 4.4, 8.6)] +
-                             [cil(x0 + dx, y0 + 1.4, zr, 0.04, 1.0) for dx in (0.2, 4.4, 8.6)])
-                s.add("V", "Colector solar termico (techo)", comp([sh, patas]), (0.15, 0.2, 0.35), cat="visual", capa="techo")
-        s.notas_arq.append("Azotea: 4 bancos de colectores solares termicos (~%.0f m2, S) para precalentar el aire del secado; sin dimensionar ni modelar (P)." % (4 * 8.8 * 1.6))
-
     def layout_800(s):
         """Ruta B a 5 t/d hacia arriba: la opcion de 400 m2 (PB + PA) mas pisos de secado identicos."""
         s.bajante = s.BAJANTE
@@ -1405,7 +1393,6 @@ class Planta:
         s.tubo("Montante de vapor de escape", [(18.0, 0.45, Z1 + 2.65), (19.3, 0.45, Z1 + 2.65), (19.3, 0.45, zt)], 0.06, "escape", capa="alto")
         s.tubo("Montante de retorno de condensado", [(19.5, 0.3, zp(s.pisos) + 0.12), (19.5, 0.3, Z1 + 0.12), (18.0, 0.3, Z1 + 0.12)], 0.025, "condensado", capa="alto")
         s.charola("Charola electrica montante", [(7.98, 5.0, ZT - 0.6), (7.98, 5.0, zp(s.pisos) + H_PA - 0.6)], piso=1)
-        s.colectores_solares()
         s.secadero(filas)
         viajes = 5.0 * (714 + 81.4 / 0.22) / 1000 / 0.9   # t/d de torta + residuo humedo (E) / 0.9 t por viaje
         s.notas_arq += [

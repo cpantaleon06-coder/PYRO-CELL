@@ -189,6 +189,7 @@ params:
   - {name: digestion_hrt_d, dist: {type: uniform, low: 15, high: 30}, unit: d, tag: S, source: none}
   - {name: dryer_heat_eff, dist: {type: uniform, low: 0.3, high: 0.7}, unit: "-", tag: S, source: none, how: "share of supplied heat that evaporates water in heated-air dryer"}
   - {name: cake_dried_share, value: 0.22, unit: "-", tag: E, source: "supply_monthly_shape", how: "share of the year's supply above the constant feed rate, stored as dry bales for the off-season; the rest goes wet from the press to extraction"}
+  - {name: digester_capex_usd_m3, value: 600, unit: USD/m3 working, tag: S, source: "params/biogas_plant.yaml (250 to 600 for 2000 m3 tanks)", how: "top of the range: small tanks cost more per m3; concrete tank, double-membrane holder, heating, flare. Flores 2025 CAPEX is alginate only (Case I), so the digesters are added apart, NOT VERIFIED"}
   - {name: hp_smer, value: 2.0, unit: kg water/kWh e, tag: S, source: "seaweed heat pump dryer 2.61 kg/kWh at 46 C, 40 % RH (Seaweed Heat Pump Dryer with Latent Heat and Cooling Energy Recovery); kelp knots 1.63 kg/kWh", how: "closed-loop heat pump dryer in the existing cart chambers; 2.0 central between the two, NOT VERIFIED for sargassum"}
   - {name: hp_capex_usd_kw, value: 1500, unit: USD/kW e, tag: S, source: none, how: "heat pump dryer package per kW of compressor, NOT VERIFIED"}
   - {name: flue_heat_recovery, value: 0.6, unit: "-", tag: S, source: none, how: "share of burner flue loss recovered as hot water by an economizer (flue cooled to about 60 C), NOT VERIFIED"}

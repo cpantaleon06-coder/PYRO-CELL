@@ -36,6 +36,7 @@ REGRESSION = [(8.0, 1.0, 39.8), (8.0, 1.5, 379.6), (13.35, 1.0, 8.0), (13.35, 1.
 
 def annual_profit(r, v, F, prices, k_capex=1.0):
     """Annualised profit (USD/yr) of the new model for one steady flowsheet result r (per day at F)."""
+    from pyrocell import balances as B
     from pyrocell.steady.flowsheet import FUELS
     sold = {k for k, p in prices.items() if k != "k_opex" and p}
     assert not sold & set(FUELS), "a stream burned for process heat cannot also be sold: %s" % (sold & set(FUELS))
@@ -51,5 +52,7 @@ def annual_profit(r, v, F, prices, k_capex=1.0):
     chp = days * e.get("elec_gen_kWh", 0.0) * v.get("chp_om_usd_kwh", 0.0) + CRF * e.get("chp_kWe", 0.0) * v.get("chp_capex_usd_kwe", 0.0)
     chp += CRF * e.get("hp_kW", 0.0) * v.get("hp_capex_usd_kw", 0.0)
     chp += CRF * e.get("recovery_kW", 0.0) * v.get("recovery_capex_usd_kw", 0.0)
-    capex = k_capex * CAPEX_REF * (D / D_REF) ** v["capex_scale_exponent"]
+    # CAPEX_REF (Flores 2025, Case I) is the alginate plant only: digesters are added apart, sized by the HRT
+    dig_m3 = B.mass(r["streams"]["dig_feed"]) / 1000 * v["digestion_hrt_d"]
+    capex = k_capex * (CAPEX_REF * (D / D_REF) ** v["capex_scale_exponent"] + dig_m3 * v.get("digester_capex_usd_m3", 0.0))
     return rev - opex - fuel - elec - chp - CRF * capex - OVERHEAD, {"revenue": rev, "opex": opex, "fuel": fuel, "elec": elec, "chp": chp, "capex": capex}
