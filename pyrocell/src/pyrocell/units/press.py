@@ -58,7 +58,7 @@ def press(feed, v, fail=False):
         na, cl = s["Na"] * (1 - r), s["Cl"] * (1 - r)
         solids = sum(s[k] for k in s if k not in ("H2O", "Na", "Cl")) + na + cl
         w_cake = cm * solids / (1 - cm)
-        r_new = max(0.0, 1 - w_cake / s["H2O"])
+        r_new = max(0.0, 1 - w_cake / s["H2O"]) if s["H2O"] > 0 else 0.0   # zero feed
         if abs(r_new - r) < 1e-13:
             break
         r = r_new

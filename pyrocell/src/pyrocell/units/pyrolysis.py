@@ -131,7 +131,7 @@ def pyrolyse(feed, v, T=500.0, tau_min=60.0, a_unit="s", fuel_extra=None, yield_
     q_loss = 0.15 * (q_sens + q_water + q_rxn)   # S: 15 % shell loss
     duty = q_sens + q_water + max(q_rxn, 0) + q_loss
     gas_hhv = m_gas * sum(GAS_HHV[k] * f for k, f in GAS_MASS.items())
-    char_hhv = B.mass(char) * float(np.interp(T, [400, 600], [23.12, 25.89])) * (1 - (char["ASH"] + char["Na"] + char["Cl"]) / B.mass(char))
+    char_hhv = (B.mass(char) - char["ASH"] - char["Na"] - char["Cl"]) * float(np.interp(T, [400, 600], [23.12, 25.89]))   # ash-free mass, no division (zero feed)
     oil_hhv = B.mass(oil) * 25.0   # S: typical bio-oil HHV on organic basis, NOT VERIFIED
     eta_burner = 0.80              # S
     return ({"char": char, "oil": oil, "gas": gas, "vapour": vapour},

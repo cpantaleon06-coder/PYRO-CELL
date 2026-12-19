@@ -7,6 +7,7 @@ Phase 1 reliability surrogate (`drying_area_m2`).
 import numpy as np
 
 from pyrocell import balances as B
+from pyrocell.guards import validate_inputs
 from pyrocell.steady import energy as en
 from pyrocell.units import digestion as dg, extraction as ex, film as fm, press as pr, pyrolysis as py, water as wt
 
@@ -36,6 +37,7 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
     wet_extraction: route B only; in season the press cake goes wet to extraction, only cake_dried_share is dried and stored.
     plant_route "B": press, dry, extract (route lowT/highT), dry residue, pyrolyse residue, digest liquors.
     "T" (tower): the dried bale goes straight to pyrolysis; only the press liquor is digested."""
+    validate_inputs(F, v)
     if plant_route not in ("B", "T"):
         raise ValueError(f"plant_route {plant_route!r}")
     if plant_route == "T" and film_share > 0:
