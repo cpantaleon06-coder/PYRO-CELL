@@ -88,7 +88,7 @@ COLOR = {
     "D": (0.45, 0.60, 0.30), "P": (0.75, 0.25, 0.20), "W": (0.30, 0.70, 0.85),
     "V": (0.55, 0.55, 0.60), "EDIF": (0.92, 0.90, 0.86), "PACA": (0.70, 0.55, 0.35),
     "AUT": (0.95, 0.45, 0.05), "TUB": (0.5, 0.5, 0.5), "SERV": (0.85, 0.85, 0.88),
-    "PERS": (0.15, 0.35, 0.70), "EXT": (0.6, 0.6, 0.6), "EN": (0.85, 0.55, 0.15),
+    "PERS": (0.15, 0.35, 0.70), "EXT": (0.6, 0.6, 0.6),
 }
 C = dict(
     acero=(0.55, 0.57, 0.60), inox=(0.80, 0.82, 0.84), motor=(0.15, 0.30, 0.55),
@@ -115,7 +115,6 @@ NOMBRE = {
     "PACA": "Almacen de pacas", "AUT": "Automatizacion e instrumentos", "TUB": "Tuberias y charolas",
     "SERV": "Servicios: sanitarios, oficina, control", "PERS": "Puestos de trabajo (personas)",
     "EXT": "Exterior: patio, camion, escalera de emergencia",
-    "EN": "Energia: patio de secado, aire caliente residual y solar, motor de biogas",
 }
 
 M = 1000.0  # el script trabaja en metros; FreeCAD guarda en mm
@@ -973,8 +972,6 @@ class Planta:
                 o.ViewObject.Transparency = 0
 
         foto("exterior", "viewIsometric")
-        if "EN" in s.grupos:
-            foto("energia_sitio", "viewTop")
         foto("iso_corte", "viewIsometric", ocultar=("techo", "vigas_pa") + tuple("vigas_n%d" % k for k in range(2, s.pisos + 1)),
              transp=[(o, 80) for o in muros] + [(o, 55) for c in ["losa_alta"] + ["losa_n%d" % k for k in range(2, s.pisos + 1)]
                                                 for o in s.capas.get(c, [])])
@@ -1274,7 +1271,6 @@ class Planta:
         filas = s.modulo_1()
         s.secadero(filas)
         s.rotulo("S", "S/R secadero (%d+%d carros)" % (s.n_s, s.n_r), 0.4, 5.2, Z1 + 2.6, piso=1)
-        s.zona_energia()
 
     def layout_400(s):
         filas = s.modulo_1(s.fachada_m2())
@@ -1282,7 +1278,6 @@ class Planta:
         filas += s.modulo_2()
         s.secadero(filas)
         s.rotulo("S", "S/R secadero (%d+%d carros en 2 modulos)" % (s.n_s, s.n_r), 0.4, 5.2, Z1 + 2.6, piso=1)
-        s.zona_energia()
 
     def layout_1000(s):
         """Ruta B a 5 t/d: modulo 1 + modulos de secado 2..5 al este."""
@@ -1365,76 +1360,6 @@ class Planta:
                 s.add("V", "Colector solar termico (techo)", comp([sh, patas]), (0.15, 0.2, 0.35), cat="visual", capa="techo")
         s.notas_arq.append("Azotea: 4 bancos de colectores solares termicos (~%.0f m2, S) para precalentar el aire del secado; sin dimensionar ni modelar (P)." % (4 * 8.8 * 1.6))
 
-    def zona_energia(s):
-        """Secado y energia circulares (pyrocell/scripts/energy_options.py -> v4_linea/energia_planta.json):
-        patio cubierto con aire +15 K al norte, calor residual de humos, vapores y biochar en un intercambiador
-        junto a las chimeneas, colector solar de aire en azotea (y en una pergola sobre el patio de maniobras si
-        no cabe), motor de biogas junto al digestor."""
-        import json
-        with open(os.path.join(OUT_V4, "energia_planta.json")) as f:
-            en = json.load(f)["M%d" % s.v]
-        W, D = s.W, s.D
-        xe0, xe1 = W + 3.0, W + 6.0                  # columna de energia al este, libre de la escalera de emergencia
-        # 1. Cuarto de aire caliente: intercambiador humos/aire, intercambiador agua/aire (vapores y biochar),
-        #    entrada del aire solar, quemador de respaldo y ventilador
-        s.add("EN", "Intercambiador humos/aire + quemador de respaldo (%.1f kW de calor residual)" % en["recovery_kW"],
-              comp([cajab(xe0, 0.6, xe1, 3.6, 0, 2.4), cil(xe0 + 1.5, 2.1, 2.4, 0.35, 0.6)]), C["inox"], ext=True)
-        s.chimenea("Humos de caldera y horno al intercambiador", [(W + 0.3, 2.3, 3.05), (xe0 + 0.6, 2.3, 3.05), (xe0 + 0.6, 2.3, 2.4)], r=0.12)
-        s.tubo("Agua caliente del condensador de vapores y enfriador de biochar", [(W, 1.2, 1.0), (xe0, 1.2, 1.0)], 0.04, "condensado")
-        s.sensor("TT-701", "temperatura del aire caliente al patio", xe1 - 0.3, 3.4, 2.5)
-        # 2. Patio de secado cubierto al norte
-        A = en["yard_m2"]
-        x0, x1 = -1.5, xe1
-        y0 = 14.5                                     # al norte de la escalera de emergencia
-        L = A / (x1 - x0)
-        y1 = y0 + L
-        s.add("EN", "Patio de secado: losa", cajab(x0, y0, x1, y1, -0.15, 0), C["concreto"], ext=True, cat="visual")
-        nb = int((x1 - x0 - 0.8) // 2.4)
-        camas = [cajab(x0 + 0.8 + 2.4 * i, y0 + 1.0, x0 + 2.4 + 2.4 * i, y1 - 1.5, 0.45, 0.55) for i in range(nb)]
-        s.add("EN", "Patio: camas de malla (%.0f m2 de patio, %.2f t/d, sol + aire %d%% de la evaporacion)" % (A, en["t_d"], 79),
-              comp(camas), C["sargazo"], ext=True, cat="visual")
-        postes = [cil(x, y, 0, 0.08, 3.2) for x in (x0 + 0.1, x1 - 0.1) for y in [y0 + 0.1 + 5.0 * k for k in range(int(L // 5) + 1)] + [y1 - 0.1]]
-        s.add("EN", "Patio: postes", comp(postes), C["acero"], ext=True, cat="visual")
-        s.add("EN", "Patio: cubierta de policarbonato (75 % de luz)", cajab(x0, y0, x1, y1, 3.2, 3.25), (0.75, 0.9, 1.0), ext=True, cat="visual", transp=70)
-        s.add("EN", "Patio: ducto de aire caliente bajo camas", comp([barra((xe1 - 1.0, 3.6, 2.6), (xe1 - 1.0, y0 + 0.5, 2.6), 0.3),
-                                                                      barra((xe1 - 1.0, y0 + 0.5, 2.6), (xe1 - 1.0, y0 + 0.5, 0.3), 0.3),
-                                                                      barra((xe1 - 1.0, y0 + 0.5, 0.3), (x0 + 0.5, y0 + 0.5, 0.3), 0.3)]),
-              C["acero"], ext=True, cat="visual")
-        s.add("EN", "Patio: extractores de aire humedo", comp([caja(x, y1 - 0.4, 2.0, 1.0, 0.4, 1.0) for x in (x0 + 2.0, (x0 + x1) / 2, x1 - 3.0)]),
-              C["inox"], ext=True, cat="visual")
-        s.sensor("MT-701", "humedad de las pacas en el patio", (x0 + x1) / 2, y0 + L / 2, 0.7)
-        # 3. Colector solar de aire: azotea primero, el resto en pergola sobre el patio de maniobras
-        need, panel = en["collector_m2"], 8.8 * 1.6
-        zr = s.ZTOP + LOSA
-        sitios = [(x, y, zr) for y in (0.6, 5.0, 7.4) for x in [0.6 + 10.0 * k for k in range(int(W // 10))]
-                  if not (x < s.mc[2] and x + 8.8 > s.mc[0] and y < s.mc[3] and y + 1.6 > s.mc[1])]
-        sitios += [(x, y, 4.5) for y in (-8.8, -6.0, -3.2) for x in [-1.0 + 10.0 * k for k in range(int((W + 1.0) // 10))]]
-        n = min(len(sitios), int(math.ceil(need / panel)))
-        azotea = 0
-        for x, y, z in sitios[:n]:
-            sh = cajab(x, y, x + 8.8, y + 1.6, z + 0.3, z + 0.4)
-            sh.rotate(V(x, y, z + 0.3), App.Vector(1, 0, 0), 20)
-            patas = [cil(x + dx, y + 0.1, 0 if z < zr else z, 0.04, (z if z < zr else 0) + 0.35) for dx in (0.2, 4.4, 8.6)]
-            s.add("EN", "Colector solar de aire", comp([sh] + patas), (0.15, 0.2, 0.35), cat="visual", capa="techo" if z >= zr else "exterior")
-            azotea += z >= zr
-        s.tubo("Aire solar al cuarto de aire caliente", [(W - 0.6, 1.0, zr + 0.6), (W + 0.6, 1.0, zr + 0.6), (xe0 + 0.5, 1.0, zr + 0.6), (xe0 + 0.5, 1.0, 2.4)], 0.2, "escape")
-        # 4. Motor de biogas junto al digestor (calor de camisa y escape al cuarto de aire)
-        Lm = 1.6 + 0.08 * en["chp_kWe"]
-        s.add("EN", "Motor generador de biogas %.1f kWe" % en["chp_kWe"], cajab(-7.0, 3.4, -7.0 + Lm, 4.6, 0, 1.6), (0.2, 0.45, 0.25), ext=True)
-        s.tubo("Biogas al motor", [(-1.4, 6.7, 0.4), (-1.4, 4.0, 0.4), (-7.0 + Lm, 4.0, 0.4)], 0.03, "biogas" if "biogas" in FLUIDO else "escape")
-        s.rotulo("EN", "Patio de secado cubierto %.0f m2" % A, x0 + 1.0, y0 + L / 2, 3.6)
-        s.rotulo("EN", "Aire caliente: humos + vapores + biochar + sol", xe0, 4.0, 2.8)
-        s.rotulo("EN", "Motor de biogas %.0f kWe" % en["chp_kWe"], -7.0, 3.0, 2.0)
-        cubierto = min(n * panel, need)
-        s.notas_arq += [
-            "ENERGIA (E/S, generado por pyrocell/scripts/energy_options.py): secado en patio cubierto con aire +15 K al norte, %.0f m2 (250 m2 por t/d, modelo de patio de Fase 1); el sol y el aire ponen 79 %% de la evaporacion." % A,
-            "Aire caliente sin combustible: calor residual de humos (60 %% de la perdida), vapor condensado de pirolisis y biochar enfriado (%.1f kW) + colector solar de aire %.0f m2 (%d paneles en azotea, %d en pergola sobre el patio de maniobras a 4.5 m). Autosuficiencia termica %.0f %%." % (
-                en["recovery_kW"], cubierto, azotea, n - azotea, 100 * en["thermal_self_sufficiency"]),
-            "Motor de biogas %.1f kWe junto al digestor: 44 %% de la electricidad; su calor va al cuarto de aire caliente (S: 38 %% el., 43 %% term.)." % en["chp_kWe"],
-            "Con el patio, los carros interiores quedan para acabado nocturno y dias de lluvia (P: reducir carros o pisos de secado y liberar espacio)."]
-        if cubierto < need:
-            s.notas_arq.append("Faltan %.0f m2 de colector solar de aire (P: otra pergola)." % (need - cubierto))
-
     def layout_800(s):
         """Ruta B a 5 t/d hacia arriba: la opcion de 400 m2 (PB + PA) mas pisos de secado identicos."""
         s.bajante = s.BAJANTE
@@ -1449,7 +1374,7 @@ class Planta:
         s.tubo("Montante de vapor de escape", [(18.0, 0.45, Z1 + 2.65), (19.3, 0.45, Z1 + 2.65), (19.3, 0.45, zt)], 0.06, "escape", capa="alto")
         s.tubo("Montante de retorno de condensado", [(19.5, 0.3, zp(s.pisos) + 0.12), (19.5, 0.3, Z1 + 0.12), (18.0, 0.3, Z1 + 0.12)], 0.025, "condensado", capa="alto")
         s.charola("Charola electrica montante", [(7.98, 5.0, ZT - 0.6), (7.98, 5.0, zp(s.pisos) + H_PA - 0.6)], piso=1)
-        s.zona_energia()   # reemplaza los colectores sin dimensionar de la azotea
+        s.colectores_solares()
         s.secadero(filas)
         viajes = 5.0 * (714 + 81.4 / 0.22) / 1000 / 0.9   # t/d de torta + residuo humedo (E) / 0.9 t por viaje
         s.notas_arq += [
