@@ -1,0 +1,40 @@
+# Independent biogas plant (Carlo 2026-12-18): whole fresh sargassum -> wet mesophilic CSTR -> CHP.
+# Same tag rules as registry.yaml (V verified, E estimated, S assumed, P pending). Kept out of registry.yaml
+# so the PyroCell Monte Carlo (one LHS dimension per uncertain registry parameter) does not change.
+# Fresh composition, BMP values, hydrolysis rate, electricity price, operating days and the supply
+# shape come from registry.yaml.
+params:
+  - {name: design_t_d, value: 100, unit: t fresh/d, tag: S, source: user, how: "'gran escala'; annual mean feed to the digesters; arrivals peak above it"}
+  - {name: biogas_yield_user, dist: {type: uniform, low: 40, high: 100}, unit: m3 biogas/t fresh, tag: S, source: user, how: "user figure 2026-12-18, NOT VERIFIED; compared with the registry BMP cases"}
+  - {name: ch4_frac, dist: {type: uniform, low: 0.50, high: 0.60}, unit: m3/m3, tag: S, source: none, how: "biogas methane share; Buswell on the registry C,H,O,N,S gives 47 % before CO2 dissolves"}
+  - {name: hrt_d, value: 30, unit: d, tag: S, source: none, how: "top of registry digestion_hrt_d; k_hydrolysis 0.115/d is slow"}
+  - {name: ts_digester, value: 0.10, unit: kg/kg, tag: S, source: none, how: "wet CSTR, pumpable"}
+  - {name: digester_liquid_height_m, value: 7.0, unit: m, tag: S, source: none}
+  - {name: digester_max_m3, value: 2000, unit: m3 working each, tag: S, source: none, how: "agricultural concrete tank with double membrane roof"}
+  - {name: filtrate_recycle, dist: {type: uniform, low: 0.3, high: 0.7}, unit: share of dilution water, tag: P, source: none, how: "salt and NH4 build up with recycle"}
+  - {name: na_inhibition_g_L, dist: {type: uniform, low: 3.5, high: 5.5}, unit: g Na/L, tag: S, source: none, how: "general AD review range, NOT VERIFIED for sargassum"}
+  - {name: chp_eff_el, dist: {type: uniform, low: 0.35, high: 0.42}, unit: "-", tag: S, source: none}
+  - {name: chp_eff_th, dist: {type: uniform, low: 0.40, high: 0.45}, unit: "-", tag: S, source: none}
+  - {name: chp_unit_kwe, value: 250, unit: kWe, tag: S, source: none, how: "containerised gas engine, modular"}
+  - {name: parasitic_el, dist: {type: uniform, low: 0.08, high: 0.15}, unit: share of gross, tag: S, source: none}
+  - {name: digester_T_C, value: 37, unit: C, tag: S, source: none}
+  - {name: ambient_T_C, value: 27, unit: C, tag: S, source: none, how: "Caribbean coast annual mean, NOT VERIFIED"}
+  - {name: heat_loss_share, value: 0.3, unit: share of feed heating, tag: S, source: none}
+  - {name: cake_ts, value: 0.25, unit: kg/kg, tag: S, source: none, how: "screw press on digestate"}
+  - {name: as_biosolids_limit_mgkg, value: [41, 75], unit: mg/kg DM, tag: S, source: none, how: "NOM-004-SEMARNAT-2002 arsenic, excellent and good class, from memory, VERIFY"}
+  - {name: silage_density, value: 0.85, unit: t/m3, tag: S, source: none}
+  - {name: silage_wall_m, value: 4.0, unit: m, tag: S, source: none, how: "bunker silo walls 3-4 m common; 4 m to save land"}
+  - {name: silage_vs_loss, dist: {type: uniform, low: 0.05, high: 0.15}, unit: share of VS, tag: P, source: none, how: "sargassum ensiling not tested"}
+  # ---- economics (all S, NOT VERIFIED) ----
+  - {name: digester_capex_usd_m3, dist: {type: uniform, low: 250, high: 600}, unit: USD/m3 working, tag: S, source: none}
+  - {name: chp_capex_usd_kwe, dist: {type: uniform, low: 700, high: 1500}, unit: USD/kWe, tag: S, source: none}
+  - {name: silo_capex_usd_m3, dist: {type: uniform, low: 30, high: 80}, unit: USD/m3, tag: S, source: none}
+  - {name: bop_factor, dist: {type: uniform, low: 0.6, high: 1.0}, unit: share of digester + CHP capex, tag: S, source: none, how: "reception, wash, sand trap, desulfurisation, flare, dewatering, civil, engineering"}
+  - {name: staff_base, value: 6, unit: persons, tag: S, source: none}
+  - {name: staff_per_100t, value: 4, unit: persons per 100 t/d, tag: S, source: none}
+  - {name: salary_usd_yr, value: 12000, unit: USD/person/yr, tag: S, source: none, how: "loaded cost, Mexico, NOT VERIFIED"}
+  - {name: om_frac_capex, dist: {type: uniform, low: 0.03, high: 0.05}, unit: 1/yr, tag: S, source: none}
+  - {name: chp_om_usd_kwh, dist: {type: uniform, low: 0.01, high: 0.02}, unit: USD/kWh e, tag: S, source: none}
+  - {name: cake_disposal_usd_t, dist: {type: uniform, low: 10, high: 40}, unit: USD/t cake, tag: P, source: none, how: "landfill if arsenic is above the biosolids limit"}
+  - {name: filtrate_treat_usd_m3, dist: {type: uniform, low: 0.5, high: 3.0}, unit: USD/m3, tag: P, source: none}
+  - {name: fresh_water_usd_m3, value: 1.0, unit: USD/m3, tag: S, source: none}
