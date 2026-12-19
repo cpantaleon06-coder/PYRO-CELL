@@ -50,6 +50,8 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
     S["dig_feed"] = B.add(S["liquor"], S["press_liquor"])
     dig, dinfo = dg.digest(S["dig_feed"], v, v["bmp_lowT_liquors"], v["k_hydrolysis_salgado"], v["digestion_hrt_d"])
     S["biogas"], S["digestate"] = dig["biogas"], dig["digestate"]
+    # chemical inputs are the extraction closure difference: take them before film splits the alginate
+    chem_ins = _chem_inputs(S, v, xinfo) if plant_route == "B" else []
     finfo = {"heat_MJ": 0.0}
     if film_share > 0:
         a = B.scale(S["alginate"], film_share)
@@ -80,7 +82,7 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
                      "out_digestate": S["digestate"]["H2O"] / 1000, "out_wash_effluent": S["wash_effluent"]["H2O"] / 1000}
     r["dm_t_d"] = dm(S["fresh"]) / 1000
     # whole plant closure: every input stream vs every terminal output stream
-    ins = [S["fresh"], S["wash_in"], *(_chem_inputs(S, v, xinfo) if plant_route == "B" else [])]
+    ins = [S["fresh"], S["wash_in"], *chem_ins]
     outs = [S[k] for k in ("wash_effluent", "vap_S", "vap_R", "vap_P", "alginate", "fucoidan", "biochar", "biooil",
                            "pyrogas", "biogas", "digestate", "ethanol_loss")]
     if film_share > 0:

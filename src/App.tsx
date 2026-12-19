@@ -5,6 +5,9 @@ import { lazy, Suspense, useEffect, useState } from "react";
 const Dashboard = lazy(() =>
   import("./components/Dashboard").then((m) => ({ default: m.Dashboard })),
 );
+const Platform = lazy(() =>
+  import("./platform/Platform").then((m) => ({ default: m.Platform })),
+);
 const Landing = lazy(() =>
   import("./components/Landing").then((m) => ({ default: m.Landing })),
 );
@@ -25,15 +28,18 @@ function useHashRoute() {
 function App() {
   const hash = useHashRoute();
   const isDashboard = hash.startsWith("#/dashboard");
+  const isPlatform = hash.startsWith("#/plataforma");
 
   // Cada cambio de vista arranca arriba; si no, se hereda el scroll de la landing.
   useEffect(() => {
     window.scrollTo(0, 0);
-  }, [isDashboard]);
+  }, [isDashboard, isPlatform]);
 
   return (
     <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>
-      {isDashboard ? (
+      {isPlatform ? (
+        <Platform onBack={() => (window.location.hash = "")} />
+      ) : isDashboard ? (
         <Dashboard onBack={() => (window.location.hash = "")} />
       ) : (
         <Landing onEnter={() => (window.location.hash = "#/dashboard")} />
