@@ -7,11 +7,6 @@
 import type { Lang } from "./lang";
 import REGISTRY from "../data/params.generated.json";
 import RESULTS from "../data/results.generated.json";
-import {
-  MONTHLY_REFERENCE_DETECTION,
-  WET_TONNES_PER_KM2_DETECTED,
-  type MonthlyDetection,
-} from "../data/sargassumReference";
 
 // Referencia externa, no resultado de esta planta: cifras del estudio de Cheatham et al. 2026
 // (otra planta, otra escala). La UI las muestra rotuladas como tales.
@@ -45,7 +40,6 @@ export interface LineOption {
   tag: SourceTag; // 400 m²: S (decisión 2.0 t/d); 200 m²: E (capacidad calculada)
   dryingCapTd: { base: number; sens: number }; // a 3 y 5 kg/m²/día
 }
-export const LINE_NAME = REGISTRY.line.name;
 export const LINE_OPTIONS: LineOption[] = (Object.keys(REGISTRY.line.options) as LineOptionId[]).map((id) => {
   const o = REGISTRY.line.options[id];
   return {
@@ -66,14 +60,6 @@ export const PLANT_REFERENCE = {
   targetMoisturePctStage1: REGISTRY.params.cake_moisture_wb.base, // torta de la prensa de tornillo (V, débil)
   targetMoisturePctStage2: REGISTRY.params.bale_moisture_wb.base, // paca tras el secado (S)
 } as const;
-
-/** Etiqueta V/E/S/P de cada cifra de PLANT_REFERENCE (el caudal es una elección de escenario: S). */
-export const PLANT_REFERENCE_TAGS: Record<keyof typeof PLANT_REFERENCE, SourceTag> = {
-  freshSargassumKgPerDay: lineOption(DEFAULT_LINE_OPTION).tag,
-  initialMoisturePct: REGISTRY.params.fresh_moisture_wb.tag as SourceTag,
-  targetMoisturePctStage1: REGISTRY.params.cake_moisture_wb.tag as SourceTag,
-  targetMoisturePctStage2: REGISTRY.params.bale_moisture_wb.tag as SourceTag,
-};
 
 // Densidad aparente del material acondicionado en el colchón, implícita en la cifra
 // anterior (16,537.5 kg en 82.7 m³ = 200 kg/m³). Supuesto heredado, no citado.
@@ -96,9 +82,6 @@ export const SEASONALITY_CONSTANTS = {
   bufferStorageM3: BUFFER_TARGET_KG / BUFFER_BULK_DENSITY_KG_M3,
   bufferMoistureTargetPct: 10, // base seca, umbral de estabilidad (isotermas de sorción)
 } as const;
-
-/** Decimales para mostrar un porcentaje (0-100): 0 si es entero (15 %), 1 si no (72.5 %). */
-export const pctDigits = (pct: number) => (Math.round(pct * 10) % 10 === 0 ? 0 : 1);
 
 // La física de planta (balance de masa, secado, pirólisis, energía, vapor) ya no vive aquí: la app
 // lee los resultados del modelo Python (src/lib/results.ts, results.generated.json).
@@ -194,10 +177,6 @@ export function computeOperatingPoint(
   };
 }
 
-export const ALL_MONTHS = [
-  "Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec",
-] as const;
-
 // ---------- Módulo de validación IA (Track 3) ----------
 // Interfaces del esquema (esquema_datos.md §4). El campo `reasoning` es una extensión
 // propia: el modelo razona paso a paso y devolvemos ese rastro como explicabilidad
@@ -286,111 +265,4 @@ export function deterministicAnomalyFlags(input: CitizenObservationInput, lang: 
   }
 
   return flags;
-}
-
-// ---------- Corriente 02: Río-Limpieza (rio-limpieza.m) ----------
-// Mismas cifras que el script de MATLAB, con el mismo grado de respaldo declarado ahí.
-export const RIVER_STREAM = {
-  interceptorKgPerDay: 50_000, // SPEC REAL: The Ocean Cleanup, Interceptor Original ("fully operational")
-  plasticFraction: 0.7, // RESPALDADO: Benioff Ocean Science Lab (66 %) y río Krueng Aceh (77.8 %), redondeo conservador
-  pyrolysisSplit: 0.5, // SUPUESTO ilustrativo: no hay caracterización del plástico recolectado
-  pyrolysisOilYield: 0.65, // SUPUESTO: cifra típica de literatura, no medida en este proyecto
-} as const;
-
-export const RIVER_PLASTIC_KG_PER_DAY = RIVER_STREAM.interceptorKgPerDay * RIVER_STREAM.plasticFraction;
-export const RIVER_PYRO_OIL_KG_PER_DAY =
-  RIVER_PLASTIC_KG_PER_DAY * RIVER_STREAM.pyrolysisSplit * RIVER_STREAM.pyrolysisOilYield;
-
-// ---------- Módulo de monitoreo (Track 6) ----------
-// Arquitectura híbrida de dos capas (esquema_datos.md §5):
-//   Capa 1 — histórico real: muestra offline de Odatis (MF-L3S-Sargassum-AFAI-OLCI),
-//            ya descargada y convertida, ver src/data/sargassumReference.ts.
-//   Capa 2 — proyección: modelo estacional calibrado contra ese histórico real.
-//
-// Nota de unidades: el satélite mide ÁREA de sargazo detectada (km²), no toneladas. La
-// métrica principal es el área real; la toneladas es una conversión DERIVADA y estimada
-// (ver WET_TONNES_PER_KM2_DETECTED). El esquema original (esquema_datos.md §5) hablaba de
-// toneladas asumiendo una fuente que no existe como tal; aquí se conserva el tonelaje como
-// estimación explícita sobre el dato real de área.
-
-export type MonitoringDataSource = "odatis_offline_snapshot" | "seasonal_projection";
-export type AlertLevel = "verde" | "amarillo" | "rojo";
-
-export interface MonitoringInput {
-  historicalBloomDataSource: MonitoringDataSource;
-  alertThresholdAreaKm2: number;
-}
-
-export interface MonitoringOutput {
-  currentAreaKm2: number; // medición satelital real (o proyección de la misma)
-  currentEstimatedTons: number; // DERIVADO: área × WET_TONNES_PER_KM2_DETECTED (estimación)
-  dataSourceUsed: "real" | "proyectado"; // cuál capa produjo el valor mostrado
-  alertLevel: AlertLevel;
-  daysToThreshold: number | null;
-}
-
-/** Convierte área detectada (km²) a toneladas húmedas estimadas. DERIVADO, no medido. */
-export function areaToEstimatedTons(areaKm2: number): number {
-  return areaKm2 * WET_TONNES_PER_KM2_DETECTED;
-}
-
-// Factor de ajuste de la proyección para año récord (2026, confirmado por USF Sargassum
-// Watch System). Estimación propia, del mismo orden que el ajuste ±10% que ya usa
-// getReactorStatus por yearType. No derivado de ningún estudio.
-export const PROJECTION_RECORD_YEAR_FACTOR = 1.15;
-
-// Umbrales de nivel de alerta relativos al umbral configurado. Heurística de diseño propia.
-const ALERT_YELLOW_RATIO = 0.7; // amarillo a partir del 70% del umbral
-const DAYS_PER_MONTH = 30.4; // aproximación para daysToThreshold
-
-/** Serie mensual (12 meses, ene-dic) según la capa seleccionada.
- *  - odatis_offline_snapshot: la muestra real de Odatis tal cual.
- *  - seasonal_projection: la misma forma estacional real, escalada por el factor de año récord. */
-export function monitoringMonthlySeries(source: MonitoringDataSource): MonthlyDetection[] {
-  if (source === "odatis_offline_snapshot") {
-    return MONTHLY_REFERENCE_DETECTION;
-  }
-  return MONTHLY_REFERENCE_DETECTION.map((m) => ({
-    month: m.month,
-    areaKm2: Math.round(m.areaKm2 * PROJECTION_RECORD_YEAR_FACTOR * 10) / 10,
-    coveragePct: m.coveragePct,
-  }));
-}
-
-function alertLevelFor(areaKm2: number, thresholdKm2: number): AlertLevel {
-  if (areaKm2 >= thresholdKm2) return "rojo";
-  if (areaKm2 >= thresholdKm2 * ALERT_YELLOW_RATIO) return "amarillo";
-  return "verde";
-}
-
-/** Días hasta cruzar el umbral (en área), mirando hacia adelante desde `currentMonth` a lo
- *  largo de los próximos 12 meses (con envoltura al año siguiente). Aproximación en meses ×
- *  días/mes; `null` si no se cruza en el horizonte. */
-function daysToThreshold(
-  series: MonthlyDetection[],
-  currentMonth: string,
-  thresholdKm2: number
-): number | null {
-  const startIdx = ALL_MONTHS.indexOf(currentMonth as (typeof ALL_MONTHS)[number]);
-  if (startIdx < 0) return null;
-  for (let ahead = 0; ahead < 12; ahead++) {
-    const m = series[(startIdx + ahead) % 12];
-    if (m.areaKm2 >= thresholdKm2) {
-      return Math.round(ahead * DAYS_PER_MONTH);
-    }
-  }
-  return null;
-}
-
-export function computeMonitoring(input: MonitoringInput, currentMonth: string): MonitoringOutput {
-  const series = monitoringMonthlySeries(input.historicalBloomDataSource);
-  const startIdx = ALL_MONTHS.indexOf(currentMonth as (typeof ALL_MONTHS)[number]);
-  const currentAreaKm2 = startIdx >= 0 ? series[startIdx].areaKm2 : 0;
-  return {
-    currentAreaKm2,
-    currentEstimatedTons: Math.round(areaToEstimatedTons(currentAreaKm2)),
-    dataSourceUsed: input.historicalBloomDataSource === "odatis_offline_snapshot" ? "real" : "proyectado",
-    alertLevel: alertLevelFor(currentAreaKm2, input.alertThresholdAreaKm2),
-    daysToThreshold: daysToThreshold(series, currentMonth, input.alertThresholdAreaKm2),
-  };
 }
