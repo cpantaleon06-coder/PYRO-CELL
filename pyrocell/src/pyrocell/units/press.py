@@ -28,13 +28,21 @@ def press(feed, v, fail=False):
     fail=True uses the 'press fails' cake moisture (NOT VERIFIED vendor recollection).
     """
     wash_in = B.zero()
-    wash_in["H2O"] = v["wash_water_m3_per_t"] * 1000 * (B.mass(feed) / 1000)
+    w_kg = v["wash_water_m3_per_t"] * 1000 * (B.mass(feed) / 1000)
+    R = v["recycle_fraction"]
+    if not 0 <= R < 1:
+        raise ValueError("recycle_fraction must be in [0, 1): purge = 1 - recycle, at 1 salt and As build up without limit")
+    wash_in["H2O"] = w_kg * (1 - R)          # make-up only; the recycled share is internal to the loop
     # removed sand = wash_sand_removal * sand part of ASH
     dm = B.mass(feed) - feed["H2O"]
     sand = dm / (1 + v["sand_db"]) * v["sand_db"] * v["wash_sand_removal"] if v["sand_db"] else 0.0
     effluent = dict(wash_in)
     effluent["ASH"] += sand
     s = dict(feed)
+    if R > 0:   # loop mode: steady state Na_eff = pickup + R Na_eff, so the purge carries exactly the pickup
+        for k, share in (("Na", v["wash_salt_pickup"]), ("Cl", v["wash_salt_pickup"]), ("As", v["as_to_wash_effluent"])):
+            effluent[k] += s[k] * share
+            s[k] -= s[k] * share
     s["ASH"] -= sand
     # organic dry matter loss and arsenic to liquor
     liq = B.zero()

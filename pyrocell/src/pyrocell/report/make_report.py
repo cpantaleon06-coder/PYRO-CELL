@@ -156,7 +156,7 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
 
     q = lambda k: df[k].replace([np.inf, -np.inf], np.nan).quantile([0.05, 0.5, 0.95]).round(2).tolist()
     summ = {"scenario": name, "git": git, "F_t_d": F, "deterministic_central": {k: base[k] for k in base},
-            "closure_central": det["checks"], "energy_breakdown_central": det["energy_breakdown"], "biosteam_tea_central": bst_res, "breakeven_alginate_USD_kg": p_be, "breakeven_scale_t_d": s_be,
+            "closure_central": det["checks"], "energy_breakdown_central": det["energy_breakdown"], "water_central": det["water"], "biosteam_tea_central": bst_res, "breakeven_alginate_USD_kg": p_be, "breakeven_scale_t_d": s_be,
             "P_NPV_gt_0": float((df.NPV_MUSD > 0).mean()), "mc_n": len(df), "convergence_rel_change_last10pct": conv,
             "p5_p50_p95": {k: q(k) for k in ("alginate_t", "biochar_t", "self_sufficiency", "NPV_MUSD", "util", "As_alginate_mgkg")},
             "area_infeasible_share": float(np.isinf(df.area_m2).mean()),
@@ -178,6 +178,7 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
            f"- Drying: {det['energy_breakdown']['thermal']['drying']['MJ_per_kg_water']:.2f} MJ/kg water, efficiency {det['energy_breakdown']['thermal']['drying']['efficiency']:.2f}. Gas energy available after conditioning {det['energy_breakdown']['gases']['available_heat_MJ']:.0f} of {det['energy_breakdown']['gases']['raw_chemical_MJ']:.0f} MJ/day raw.",
            f"- Press: {det['energy_breakdown']['press']['hours_needed_h_d']:.1f} h/day needed of {det['energy_breakdown']['press']['operating_h_d']:.0f} h/day ({'keeps up' if det['energy_breakdown']['press']['keeps_up'] else 'CANNOT KEEP UP'}).",
            f"- Water: {json.dumps({k: round(x, 2) for k, x in wtr.items()})} m3/day.",
+           f"- Wash water: {det['water']['fresh_m3_per_t']:.2f} m3 fresh per t fresh sargassum, {det['water']['recovered_share']:.0%} recovered, recirculated Na {det['water']['na_g_L']:.1f} g/L and Cl {det['water']['cl_g_L']:.1f} g/L (limit {det['water']['na_limit_g_L']:.0f}, above: {det['water']['na_above_limit']}), purge {det['water']['purge_m3_d']:.2f} m3/day, arsenic removed at plant scale {det['water']['as_removed_kg_d']*1000:.1f} g/day ({det['water']['as_removed_share']:.0%}). Loop parameters are S or P.",
            f"- Closure (whole plant, central values): mass {det['checks'][0]['mass_rel']:.1e}, arsenic {det['checks'][0]['As_rel']:.1e} of the arsenic input (limit 1e-6).",
            f"- Arsenic mg/kg: {json.dumps({k: round(x, 1) for k, x in det['arsenic_mgkg'].items()})}. No food or fertilizer limit was verified in the sources opened, so no pass or fail is stated.",
            f"- Drying area for 95 % reliability (heated air, Phase 1 surrogate): {base['area_m2']:.0f} m2 at central X_eq. Share of draws where no area works: {summ['area_infeasible_share']:.2f}.",
