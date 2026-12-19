@@ -100,9 +100,6 @@ def test_moisture_basis_end_to_end():
     assert rw["H2O"] / B.mass(rw) >= v["bale_moisture_wb"]
 
 
-@pytest.mark.xfail(strict=True, reason="BUG (design, not fixed): pr.fresh adds sand_db on top of the algal DM, so the fresh stream is wetter-basis "
-                   "lower than fresh_moisture_wb (0.8227 requested, 0.8136 delivered at one draw) and 1 t fresh weighs more than 1 t. "
-                   "Fix needs a decision: sand inside or outside the stated moisture basis.")
 def test_fresh_stream_moisture_equals_input():
     for v in draw(3, 8):
         S = fs.run(10.0, v)["streams"]

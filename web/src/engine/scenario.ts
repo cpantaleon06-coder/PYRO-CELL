@@ -22,7 +22,7 @@ export interface Scenario {
 }
 
 /** Casos de arsénico. Ninguno es un análisis de laboratorio; todos son supuestos (S). */
-export const ARSENIC_CASES: Record<ArsenicCase, { label: string; detail: string; tag: Tag; toDb: (moisture: number) => number }> = {
+export const ARSENIC_CASES: Record<ArsenicCase, { label: string; detail: string; tag: Tag; toDb: (moisture: number, sand?: number) => number }> = {
   base: {
     label: "Base: 74.2 mg/kg seco",
     detail: "Valor de Carlo. El registro lo marca como no verificado (BINGI2026 cita 61.2 mg/kg).",
@@ -33,7 +33,7 @@ export const ARSENIC_CASES: Record<ArsenicCase, { label: string; detail: string;
     label: "Alto: 74.07 mg/kg fresco",
     detail: "Dato verbal: 20 g de As en 270 kg frescos (Plan Maestro §4.1). Base seca = 74.07 / (1 − humedad); a 80 % de humedad son 370 mg/kg seco.",
     tag: "S",
-    toDb: (moisture) => 74.07 / (1 - moisture),
+    toDb: (moisture, sand = 0) => (74.07 * (1 + sand)) / (1 - moisture), // humedad tal como llega: la arena está en la muestra
   },
   registro: {
     label: "Registro: 61.2 mg/kg seco",
@@ -84,7 +84,7 @@ export function defaultEcon(): EconInputs {
 /** Valores del registro con las sobreescrituras del escenario. */
 export function scenarioValues(sc: Scenario): Values {
   const v = centralValues();
-  v.arsenic_total_db = ARSENIC_CASES[sc.arsenicCase].toDb(v.fresh_moisture_wb);
+  v.arsenic_total_db = ARSENIC_CASES[sc.arsenicCase].toDb(v.fresh_moisture_wb, v.sand_db);
   v.pyro_T_C = sc.pyroT;
   const yp = YIELD_PARAM[sc.plantRoute];
   v[yp] = bounds(yp)[sc.biocharYield];

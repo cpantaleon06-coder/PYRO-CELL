@@ -35,10 +35,10 @@ describe("constantes", () => {
     ]);
   });
 
-  it("el colchón estacional = 49 días de pacas del modelo: 2000 kg/día → 449.0 kg de paca → 22,000 kg", () => {
+  it("el colchón estacional = 49 días de pacas del modelo: 2000 kg/día → 417.0 kg de paca → 20,431 kg", () => {
     const bale = RESULTS.cases.M400_B.runs.low.bale_kg;
     expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(49 * bale, 6);
-    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(21_999.8, 0);
+    expect(SEASONALITY_CONSTANTS.bufferTargetKg).toBeCloseTo(20_430.8, 0);
     expect(bufferTargetKgFor(1000)).toBeCloseTo(SEASONALITY_CONSTANTS.bufferTargetKg / 2, 6);
   });
 
@@ -130,9 +130,9 @@ describe("línea PyroCell modular: 200 m² y 400 m²", () => {
   it("el selector cambia el caudal nominal y el colchón del punto de operación", () => {
     const op2 = computeOperatingPoint("Jul", 0, "normal", lineOption("M200").nominalKgPerDay);
     const op4 = computeOperatingPoint("Jul", 0, "normal", lineOption("M400").nominalKgPerDay);
-    expect(op2.nominalKgPerDay).toBeCloseTo(709.2, 1);
+    expect(op2.nominalKgPerDay).toBeCloseTo(763.6, 1);
     expect(op4.nominalKgPerDay).toBe(2000);
-    expect(op4.bufferTargetKg / op2.bufferTargetKg).toBeCloseTo(2000 / 709.2, 6);
+    expect(op4.bufferTargetKg / op2.bufferTargetKg).toBeCloseTo(2000 / 763.6, 6);
   });
 
   it("las dos opciones y las dos rutas tienen resultados finitos del modelo", () => {
@@ -151,12 +151,12 @@ describe("línea PyroCell modular: 200 m² y 400 m²", () => {
 });
 
 describe("resultados del modelo (results.generated.json)", () => {
-  it("400 m² ruta B: biochar 46.6–85.4 kg/día, sin alginato en la ruta T", () => {
+  it("400 m² ruta B: biochar 43.3–79.3 kg/día, sin alginato en la ruta T", () => {
     const b = range(modelCase("M400", "B"), (r) => r.biochar_kg);
-    expect(b.lo).toBeCloseTo(46.6, 1);
-    expect(b.hi).toBeCloseTo(85.43, 1);
+    expect(b.lo).toBeCloseTo(43.28, 1);
+    expect(b.hi).toBeCloseTo(79.34, 1);
     expect(range(modelCase("M400", "T"), (r) => r.alginate_kg).hi).toBe(0);
-    expect(modelCase("M400", "T").runs.mode?.biochar_kg).toBeCloseTo(198.45, 1);
+    expect(modelCase("M400", "T").runs.mode?.biochar_kg).toBeCloseTo(184.29, 1);
   });
 
   it("escala masas con el caudal del mes pero no las razones", () => {

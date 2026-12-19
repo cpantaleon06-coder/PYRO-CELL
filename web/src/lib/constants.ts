@@ -81,7 +81,7 @@ const BUFFER_BULK_DENSITY_KG_M3 = 200;
 const BUFFER_TARGET_DAYS = 49;
 // Colchón = días de escasez × pacas que salen del secado S a caudal nominal. Las pacas por kg
 // fresco salen del modelo (las mismas en las dos rutas y en los dos extremos de rendimiento):
-//   400 m² (2,000 kg/día): 449.0 kg/día de paca → × 49 = 22,000 kg → / 200 = 110.0 m³
+//   400 m² (2,000 kg/día): 417.0 kg/día de paca → × 49 = 20,431 kg → / 200 = 102.2 m³
 const BALE_PER_KG_FRESH = RESULTS.cases.M400_B.runs.low.bale_kg / (RESULTS.cases.M400_B.fresh_t_d * 1000);
 export const bufferTargetKgFor = (freshKgPerDay: number) => BUFFER_TARGET_DAYS * freshKgPerDay * BALE_PER_KG_FRESH;
 const BUFFER_TARGET_KG = bufferTargetKgFor(PLANT_REFERENCE.freshSargassumKgPerDay);

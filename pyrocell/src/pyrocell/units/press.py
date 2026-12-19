@@ -10,13 +10,13 @@ NA_FRAC = 22.99 / 58.44  # Na share of NaCl
 def fresh(t, v):
     """Element stream for t tonnes of fresh sargassum (kg). v: parameter values dict."""
     kg = t * 1000
-    dm = kg * (1 - v["fresh_moisture_wb"])
+    dm = kg * (1 - v["fresh_moisture_wb"]) / (1 + v["sand_db"])   # moisture is as received (sand inside); dm is algal
     ult = {k: v[f"ult_{k}_daf"] for k in "CHNSO"}
     s = B.organic(dm * (1 - v["ash_db"]), ult)
     salt = dm * min(v["salt_nacl_db"], v["ash_db"])
     s["Na"], s["Cl"] = salt * NA_FRAC, salt * (1 - NA_FRAC)
-    s["ASH"] = dm * v["ash_db"] - salt + dm * v["sand_db"]        # sand on top of algal DM (S)
     s["As"] = dm * v["arsenic_total_db"] * 1e-6
+    s["ASH"] = dm * v["ash_db"] - salt - s["As"] + dm * v["sand_db"]   # As and salt are part of the ash; sand on top (S)
     s["H2O"] = kg * v["fresh_moisture_wb"]
     return s
 

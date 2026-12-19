@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 56, E 1, S 59, P 41 (total 157).
+Counts: V 56, E 1, S 60, P 44 (total 161).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -11,6 +11,9 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | arsenic_inorganic_fraction | {'type': 'uniform', 'low': 0.1, 'high': 0.9} | - | P | none |  |
 | press_kwh_per_t | {'type': 'uniform', 'low': 2, 'high': 20} | kWh/t fresh | P | none |  |
 | wash_water_m3_per_t | {'type': 'uniform', 'low': 0.5, 'high': 5} | m3/t fresh | P | none |  |
+| wash_salt_pickup | {'type': 'uniform', 'low': 0.2, 'high': 0.8} | share of fresh Na and Cl | P | none | share of the sea salt on the fresh biomass dissolved by the wash, at any recycle_fraction; needs a wash test |
+| as_to_wash_effluent | {'type': 'uniform', 'low': 0.0, 'high': 0.3} | share of total As | P | none | share of fresh As dissolved into the wash water at plant liquid/solid ratio, at any recycle_fraction; lab value as_removal_hotwater_90C is 90 C lab scale, not this |
+| water_na_limit_g_L | {'type': 'uniform', 'low': 5, 'high': 40} | g Na/L | P | none | Na in recirculated wash water above which wash efficiency or equipment is at risk; needs a test, no source read |
 | as_removal_in_plant | {'type': 'uniform', 'low': 0.0, 'high': 0.884} | share of total As | P | PARAMREG_20261213 | removal at plant liquid/solid ratio is not measured; Parameter Register v1 says charge the heat and wastewater of any hot wash |
 | hot_wash_water_m3_per_t | {'type': 'uniform', 'low': 2, 'high': 40} | m3/t fresh | P | none | 40 is the lab ratio scaled (arsenic report, E); low value needs a test with low liquid/solid ratio and liquor reuse |
 | hot_wash_heat_recovery | {'type': 'uniform', 'low': 0.0, 'high': 0.7} | - | P | none | heat exchanger on wash liquor; no quote |
@@ -57,6 +60,7 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | arsenic_total_db | {'type': 'triangular', 'low': 40, 'mode': 61.2, 'high': 90} | mg/kg DM | S | BINGI2026 | CONFLICT. BINGI cites 61.2 mg/kg total As (literature, Table 1). User value 74.2 mg/kg NOT VERIFIED. Cisneros-Ramos 89 mg/kg NOT VERIFIED. 74.2 (user) vs 61.2 (BINGI literature); inorganic fraction unknown, P |
 | cake_moisture_centrifuge_case | 0.6 | kg/kg wet | S | user | sensitivity case only (old app 'centrifuge' stage); no measured source; NOT VERIFIED |
 | press_fail_cake_moisture_wb | 0.87 | kg/kg wet | S | user | user recalls old vendor page with 13 % solids; NOT VERIFIED |
+| recycle_fraction | {'type': 'triangular', 'low': 0.0, 'mode': 0.0, 'high': 0.8} | share of wash effluent water | S | none | mode 0 = one pass wash, today's base case; recycle above 0 is only sampled in the Monte Carlo. Purge fraction is derived: purge = 1 - recycle (water leaves only by purge, so no separate purge param) |
 | falling_rate_model | page | - | S | none | Le Loeuff and Lopez Callejas not opened; no thin-layer data in hand to choose by held-out error |
 | Ea_drying | {'type': 'triangular', 'low': 20, 'mode': 35.8, 'high': 50} | kJ/mol | S | user | user quotes Lopez Callejas 2024 = 35.8, source blocked (403), NOT VERIFIED |
 | bed_loading_kgDM_m2 | {'type': 'uniform', 'low': 1, 'high': 8} | kg DM/m2 | S | none |  |

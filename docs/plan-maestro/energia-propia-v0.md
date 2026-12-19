@@ -4,34 +4,34 @@ Sin patio de secado: todo cabe dentro del edificio que ya existe. Valores centra
 
 | t/d | Configuración | Agua a evaporar kg/día | Autosuficiencia térmica | Bomba de calor kW | Recuperadores kW | Motor kWe | Calor comprado kUSD/año | Electricidad kUSD/año | Equipos (CAPEX anual + O&M) kUSD/año | **Energía total kUSD/año** |
 |---|---|---|---|---|---|---|---|---|---|---|
-| 2 | Secador con combustible | 1,455 | 0.24 | 0.0 | 0 | 0.0 | 36.2 | 8.3 | 0.0 | **44.5** |
-| 2 | + extracción en húmedo | 725 | 0.43 | 0.0 | 0 | 0.0 | 15.5 | 8.3 | 0.0 | **23.9** |
-| 2 | + calor residual | 725 | 0.46 | 0.0 | 3 | 0.0 | 13.8 | 8.3 | 0.1 | **22.2** |
-| 2 | + bomba de calor (híbrido) | 725 | 1.00 | 10.2 | 3 | 0.0 | 0.0 | 19.6 | 2.8 | **22.4** |
-| 2 | + motor de biogás | 725 | 1.00 | 11.5 | 3 | 3.3 | 0.0 | 17.4 | 4.7 | **22.1** |
-| 5 | Secador con combustible | 3,638 | 0.24 | 0.0 | 0 | 0.0 | 90.5 | 20.8 | 0.0 | **111.2** |
-| 5 | + extracción en húmedo | 1,814 | 0.43 | 0.0 | 0 | 0.0 | 38.8 | 20.8 | 0.0 | **59.6** |
-| 5 | + calor residual | 1,814 | 0.46 | 0.0 | 9 | 0.0 | 34.5 | 20.8 | 0.2 | **55.5** |
-| 5 | + bomba de calor (híbrido) | 1,814 | 1.00 | 25.4 | 9 | 0.0 | 0.0 | 49.0 | 7.0 | **55.9** |
-| 5 | + motor de biogás | 1,814 | 1.00 | 28.7 | 9 | 8.2 | 0.0 | 43.6 | 11.7 | **55.3** |
-| 20 | Secador con combustible | 14,551 | 0.24 | 0.0 | 0 | 0.0 | 361.8 | 83.2 | 0.0 | **445.0** |
-| 20 | + extracción en húmedo | 7,254 | 0.43 | 0.0 | 0 | 0.0 | 155.3 | 83.2 | 0.0 | **238.5** |
-| 20 | + calor residual | 7,254 | 0.46 | 0.0 | 35 | 0.0 | 138.1 | 83.2 | 0.9 | **222.2** |
-| 20 | + bomba de calor (híbrido) | 7,254 | 1.00 | 101.7 | 35 | 0.0 | 0.0 | 195.9 | 27.9 | **223.8** |
-| 20 | + motor de biogás | 7,254 | 1.00 | 114.9 | 35 | 32.7 | 0.0 | 174.4 | 46.9 | **221.2** |
-| 60 | Secador con combustible | 43,654 | 0.24 | 0.0 | 0 | 0.0 | 1,085.5 | 249.5 | 0.0 | **1,335.0** |
-| 60 | + extracción en húmedo | 21,762 | 0.43 | 0.0 | 0 | 0.0 | 466.0 | 249.5 | 0.0 | **715.5** |
-| 60 | + calor residual | 21,762 | 0.46 | 0.0 | 104 | 0.0 | 414.3 | 249.5 | 2.8 | **666.5** |
-| 60 | + bomba de calor (híbrido) | 21,762 | 1.00 | 305.0 | 104 | 0.0 | 0.0 | 587.7 | 83.7 | **671.4** |
-| 60 | + motor de biogás | 21,762 | 1.00 | 344.8 | 104 | 98.0 | 0.0 | 523.1 | 140.6 | **663.7** |
+| 2 | Secador con combustible | 1,320 | 0.24 | 0.0 | 0 | 0.0 | 32.7 | 8.3 | 0.0 | **41.0** |
+| 2 | + extracción en húmedo | 658 | 0.43 | 0.0 | 0 | 0.0 | 14.0 | 8.3 | 0.0 | **22.3** |
+| 2 | + calor residual | 658 | 0.46 | 0.0 | 3 | 0.0 | 12.4 | 8.3 | 0.1 | **20.8** |
+| 2 | + bomba de calor (híbrido) | 658 | 1.00 | 9.1 | 3 | 0.0 | 0.0 | 18.4 | 2.5 | **20.9** |
+| 2 | + motor de biogás | 658 | 1.00 | 10.4 | 3 | 3.1 | 0.0 | 16.4 | 4.3 | **20.7** |
+| 5 | Secador con combustible | 3,301 | 0.24 | 0.0 | 0 | 0.0 | 81.8 | 20.8 | 0.0 | **102.5** |
+| 5 | + extracción en húmedo | 1,645 | 0.43 | 0.0 | 0 | 0.0 | 34.9 | 20.8 | 0.0 | **55.7** |
+| 5 | + calor residual | 1,645 | 0.46 | 0.0 | 8 | 0.0 | 31.0 | 20.8 | 0.2 | **52.0** |
+| 5 | + bomba de calor (híbrido) | 1,645 | 1.00 | 22.8 | 8 | 0.0 | 0.0 | 46.1 | 6.3 | **52.4** |
+| 5 | + motor de biogás | 1,645 | 1.00 | 26.0 | 8 | 7.7 | 0.0 | 41.0 | 10.7 | **51.8** |
+| 20 | Secador con combustible | 13,202 | 0.24 | 0.0 | 0 | 0.0 | 327.0 | 83.2 | 0.0 | **410.2** |
+| 20 | + extracción en húmedo | 6,582 | 0.43 | 0.0 | 0 | 0.0 | 139.7 | 83.2 | 0.0 | **222.8** |
+| 20 | + calor residual | 6,582 | 0.46 | 0.0 | 31 | 0.0 | 124.0 | 83.2 | 0.8 | **208.0** |
+| 20 | + bomba de calor (híbrido) | 6,582 | 1.00 | 91.3 | 31 | 0.0 | 0.0 | 184.4 | 25.1 | **209.5** |
+| 20 | + motor de biogás | 6,582 | 1.00 | 103.8 | 31 | 30.8 | 0.0 | 164.1 | 42.9 | **207.1** |
+| 60 | Secador con combustible | 39,607 | 0.24 | 0.0 | 0 | 0.0 | 981.1 | 249.5 | 0.0 | **1,230.6** |
+| 60 | + extracción en húmedo | 19,745 | 0.43 | 0.0 | 0 | 0.0 | 419.1 | 249.5 | 0.0 | **668.5** |
+| 60 | + calor residual | 19,745 | 0.46 | 0.0 | 94 | 0.0 | 372.1 | 249.5 | 2.5 | **624.1** |
+| 60 | + bomba de calor (híbrido) | 19,745 | 1.00 | 273.9 | 94 | 0.0 | 0.0 | 553.2 | 75.2 | **628.5** |
+| 60 | + motor de biogás | 19,745 | 1.00 | 311.4 | 94 | 92.3 | 0.0 | 492.4 | 128.8 | **621.3** |
 
 ## Las tres plantas (configuración de la rentabilidad: extracción en húmedo y calor residual)
 
 | Planta | t/d | Agua a evaporar kg/día (antes) | Recuperadores kW | Calor comprado kUSD/año | Energía total kUSD/año (antes) | Digestor necesario m³ |
 |---|---|---|---|---|---|---|
-| M200 | 0.69 | 250 (502) | 1 | 4.8 | 7.7 (15.4) | 94 |
-| M400 | 2.0 | 725 (1,455) | 3 | 13.8 | 22.2 (44.5) | 272 |
-| M800 | 5.0 | 1,814 (3,638) | 9 | 34.5 | 55.5 (111.2) | 681 |
+| M200 | 0.69 | 227 (455) | 1 | 4.3 | 7.2 (14.2) | 86 |
+| M400 | 2.0 | 658 (1,320) | 3 | 12.4 | 20.8 (41.0) | 250 |
+| M800 | 5.0 | 1,645 (3,301) | 8 | 31.0 | 52.0 (102.5) | 626 |
 
 Cómo leerlo:
 - **Extracción en húmedo** (S, falta prueba de laboratorio): en temporada la torta de la prensa va directo a la extracción, que de todos modos la moja (su agua cuenta para la relación líquido a sólido). Solo se seca y se guarda como paca el excedente de temporada alta, 22% del año según `supply_monthly_shape`, para trabajar parejo en temporada baja. Es lo que más ahorra: el agua a evaporar baja a la mitad y no ocupa espacio.

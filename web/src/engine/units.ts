@@ -11,14 +11,14 @@ export const LV = 2.45; // MJ/kg
 // ---------------- Nodo A: alimentación y prensa ----------------
 export function fresh(t: number, v: Values): Stream {
   const kg = t * 1000;
-  const dm = kg * (1 - v.fresh_moisture_wb);
+  const dm = (kg * (1 - v.fresh_moisture_wb)) / (1 + v.sand_db); // humedad tal como llega (arena incluida); dm es MS algal
   const ult = Object.fromEntries("CHNSO".split("").map((k) => [k, v[`ult_${k}_daf`]]));
   const s = organic(dm * (1 - v.ash_db), ult);
   const salt = dm * Math.min(v.salt_nacl_db, v.ash_db);
   s.Na = salt * NA_FRAC;
   s.Cl = salt * (1 - NA_FRAC);
-  s.ASH = dm * v.ash_db - salt + dm * v.sand_db; // arena sobre la MS algal (S)
   s.As = dm * v.arsenic_total_db * 1e-6;
+  s.ASH = dm * v.ash_db - salt - s.As + dm * v.sand_db; // As y sal son parte de la ceniza; arena encima (S)
   s.H2O = kg * v.fresh_moisture_wb;
   return s;
 }

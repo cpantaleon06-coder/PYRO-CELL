@@ -63,10 +63,10 @@ describe("escenarios y economía", async () => {
     expect(ARSENIC_CASES.alto.toDb(0.8)).toBeCloseTo(370.35, 2);
     const base = evaluate(newScenario({ arsenicCase: "base" }));
     const alto = evaluate(newScenario({ arsenicCase: "alto" }));
-    // g/t de MS algal = mg/kg (la arena va aparte, encima de la MS algal)
-    expect(base.r.arsenic.inG / (2.0 * (1 - base.v.fresh_moisture_wb))).toBeCloseTo(74.2, 6);
+    // g/t de MS algal = mg/kg (MS algal = MS tal como llega sin la arena)
+    expect(base.r.arsenic.inG / ((2.0 * (1 - base.v.fresh_moisture_wb)) / (1 + base.v.sand_db))).toBeCloseTo(74.2, 6);
     expect(alto.r.arsenic.inG / 2.0).toBeCloseTo(74.07, 6); // g/t fresca = mg/kg fresco
-    expect(alto.r.arsenic.mgkg.biochar / base.r.arsenic.mgkg.biochar).toBeCloseTo(370.35 / 74.2, 2); // casi proporcional: el As también pesa en el biochar
+    expect(alto.r.arsenic.mgkg.biochar / base.r.arsenic.mgkg.biochar).toBeCloseTo((370.35 * (1 + base.v.sand_db)) / 74.2, 2); // casi proporcional: el As también pesa en el biochar
   });
   it("la capacidad es una variable", () => {
     const a = evaluate(newScenario({ capacityTd: 1.2 })), b = evaluate(newScenario({ capacityTd: 12 }));
