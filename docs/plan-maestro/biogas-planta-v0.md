@@ -24,7 +24,7 @@ Lectura: tus 40–100 m³/t equivalen a degradar entre 41 y 101 % de los sólido
 | Alimentación al digestor | 215 m³/d (sargazo + 1.14 m³ de agua de dilución por t, para 10 % de sólidos) |
 | Volumen útil de digestión | 6450 m³ a 30 d de retención → 4 digestores de 1613 m³ (Ø 17.1 m × 7.0 m de líquido) |
 | Carga orgánica | 2.2 kg SV/m³/d |
-| Almacén estacional (ensilado) | 80 días de alimentación = 9393 m³, 3131 m² de búnker a 3 m de muro |
+| Almacén estacional (ensilado) | 80 días de alimentación = 9393 m³, 2348 m² de búnker a 4 m de muro |
 | Motores (caso usuario 70 m³/t) | 616 kWe → 3 módulos de 250 kWe |
 | Motores (caso Salgado) | 150 kWe → 1 módulo(s) |
 | Electricidad neta (usuario 70) | 4222 MWh/año |
@@ -73,4 +73,4 @@ Referencia: el modelo MATLAB usaba 22 USD/t de tarifa (S, contradice el ADR). Si
 
 ## 5. Diseño en FreeCAD
 
-`cad/planta_biogas.py` lee `cad/biogas/diseno_biogas.json` (lo escribe este script) y arma la planta de conjunto en un terreno de 170 × 140 m: báscula y oficinas al sur; nave cerrada de recepción (descarga, trommel de enjuague, desarenador, trituradora, premezcla); bunkers de ensilado al norte; 4 digestores con cubierta de doble membrana alrededor del cuarto de bombas; post-digestor; desulfuración, motores (1 en fase 1 con el caso Salgado, 3 con el caso usuario 70) y antorcha; deshidratación, bodega de torta, tanque de filtrado y laguna de lixiviados. Revisión automática: todo dentro de la cerca, 3 m entre equipos y 15 m de la antorcha. Modelo `cad/biogas/PyroCell_biogas_100td.FCStd` e imágenes `cad/biogas/biogas_100td_*.png`.
+`cad/planta_biogas.py` lee `cad/biogas/diseno_biogas.json` (lo escribe este script) y arma la planta de conjunto en un terreno compacto de 134 × 114 m (1.5 ha; la primera versión ocupaba 170 × 140 m = 2.4 ha). Tres franjas de oeste a este (sólidos | digestión | gas y energía) y una sola calle en U. Oeste: portón, báscula, nave cerrada de recepción de 32 × 22 m (descarga, trommel de enjuague, desarenador, trituradora, premezcla) y, frente a su puerta norte, el patio del cargador y los búnkers de ensilado de 4 m de muro; oficinas, tanque de agua y estacionamiento entre la nave y el dique; tubería de alimentación enterrada. Centro: 4 digestores con cubierta de doble membrana alrededor del cuarto de bombas y el post-digestor, todo dentro de un dique de contención de 1.2 m. Este: desulfuración, motores (1 en fase 1 con el caso Salgado, 3 con el caso usuario 70), transformador y antorcha. Norte: nave de deshidratación y bodega de torta sobre la calle norte, tanque de filtrado y laguna de lixiviados junto a los silos. Revisión automática: todo dentro de la cerca, 3 m entre equipos y 15 m de la antorcha. Modelo `cad/biogas/PyroCell_biogas_100td.FCStd` e imágenes `cad/biogas/biogas_100td_*.png`.

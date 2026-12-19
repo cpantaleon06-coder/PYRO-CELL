@@ -196,10 +196,12 @@ def report(v, b, pt, cs, ceiling, sd, eco, low_util):
           "- **Arsénico:** el arsénico no se va con el gas; se queda en el digestato. La torta va a relleno sanitario y el filtrado necesita tratamiento.",
           "- **Precios y CAPEX:** todos S sin cotizar. La tarifa de recepción real (municipio, hoteles, ZOFEMAT) es el dato que decide el proyecto (P).", "",
           "## 5. Diseño en FreeCAD", "",
-          "`cad/planta_biogas.py` lee `cad/biogas/diseno_biogas.json` (lo escribe este script) y arma la planta de conjunto en un terreno de 170 × 140 m: "
-          "báscula y oficinas al sur; nave cerrada de recepción (descarga, trommel de enjuague, desarenador, trituradora, premezcla); bunkers de ensilado al norte; "
-          "%d digestores con cubierta de doble membrana alrededor del cuarto de bombas; post-digestor; desulfuración, motores (%d en fase 1 con el caso Salgado, %d con el caso usuario 70) y antorcha; "
-          "deshidratación, bodega de torta, tanque de filtrado y laguna de lixiviados. Revisión automática: todo dentro de la cerca, 3 m entre equipos y 15 m de la antorcha. "
+          "`cad/planta_biogas.py` lee `cad/biogas/diseno_biogas.json` (lo escribe este script) y arma la planta de conjunto en un terreno compacto de 134 × 114 m (1.5 ha; la primera versión ocupaba 170 × 140 m = 2.4 ha). "
+          "Tres franjas de oeste a este (sólidos | digestión | gas y energía) y una sola calle en U. Oeste: portón, báscula, nave cerrada de recepción de 32 × 22 m "
+          "(descarga, trommel de enjuague, desarenador, trituradora, premezcla) y, frente a su puerta norte, el patio del cargador y los búnkers de ensilado de 4 m de muro; oficinas, tanque de agua y estacionamiento entre la nave y el dique; tubería de alimentación enterrada. "
+          "Centro: %d digestores con cubierta de doble membrana alrededor del cuarto de bombas y el post-digestor, todo dentro de un dique de contención de 1.2 m. "
+          "Este: desulfuración, motores (%d en fase 1 con el caso Salgado, %d con el caso usuario 70), transformador y antorcha. "
+          "Norte: nave de deshidratación y bodega de torta sobre la calle norte, tanque de filtrado y laguna de lixiviados junto a los silos. Revisión automática: todo dentro de la cerca, 3 m entre equipos y 15 m de la antorcha. "
           "Modelo `cad/biogas/PyroCell_biogas_%dtd.FCStd` e imágenes `cad/biogas/biogas_%dtd_*.png`." % (dsg["n_dig"], dsl["n_chp"], dsg["n_chp"], F0, F0), ""]
     return "\n".join(L), dsg, dsl, e70
 

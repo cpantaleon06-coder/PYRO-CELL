@@ -23,7 +23,7 @@ params:
   - {name: cake_ts, value: 0.25, unit: kg/kg, tag: S, source: none, how: "screw press on digestate"}
   - {name: as_biosolids_limit_mgkg, value: [41, 75], unit: mg/kg DM, tag: S, source: none, how: "NOM-004-SEMARNAT-2002 arsenic, excellent and good class, from memory, VERIFY"}
   - {name: silage_density, value: 0.85, unit: t/m3, tag: S, source: none}
-  - {name: silage_wall_m, value: 3.0, unit: m, tag: S, source: none}
+  - {name: silage_wall_m, value: 4.0, unit: m, tag: S, source: none, how: "bunker silo walls 3-4 m common; 4 m to save land"}
   - {name: silage_vs_loss, dist: {type: uniform, low: 0.05, high: 0.15}, unit: share of VS, tag: P, source: none, how: "sargassum ensiling not tested"}
   # ---- economics (all S, NOT VERIFIED) ----
   - {name: digester_capex_usd_m3, dist: {type: uniform, low: 250, high: 600}, unit: USD/m3 working, tag: S, source: none}
