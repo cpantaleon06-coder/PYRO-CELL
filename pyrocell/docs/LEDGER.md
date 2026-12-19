@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 56, E 0, S 43, P 32 (total 131).
+Counts: V 56, E 2, S 47, P 32 (total 137).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -78,11 +78,17 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | pyro_Ea_shift | {'type': 'triangular', 'low': -5, 'mode': 0, 'high': 20} | kJ/mol | S | FAROBIE2022; LOPEZSOSA2020; MONG2020 | TGA Ea 19 to 186 kJ/mol conflict; shift on batch-fit Ea for sensitivity only |
 | digestion_hrt_d | {'type': 'uniform', 'low': 15, 'high': 30} | d | S | none |  |
 | dryer_heat_eff | {'type': 'uniform', 'low': 0.3, 'high': 0.7} | - | S | none | share of supplied heat that evaporates water in heated-air dryer |
+| chp_eff_el | 0.38 | - | S | none | biogas engine, small unit, NOT VERIFIED |
+| chp_eff_th | 0.43 | - | S | none | jacket and exhaust heat to the yard air heater, NOT VERIFIED |
+| chp_capex_usd_kwe | 2000 | USD/kWe | S | none | engines under 100 kWe, about twice the 250 kWe price, NOT VERIFIED |
+| chp_om_usd_kwh | 0.015 | USD/kWh e | S | none |  |
 | elec_price | {'type': 'uniform', 'low': 0.08, 'high': 0.2} | USD/kWh | S | none |  |
 | external_fuel_price | {'type': 'uniform', 'low': 10, 'high': 25} | USD/GJ | S | none | LPG or diesel heat, NOT VERIFIED |
 | eur_usd | 1.08 | USD/EUR | S | none | conversion for TNO prices, NOT VERIFIED for 2026 |
 | carbon_credit_price | {'type': 'uniform', 'low': 0, 'high': 150} | USD/t CO2e | S | none | optional scenario only |
 | pyro_T_onset_C | {'type': 'uniform', 'low': 150, 'high': 250} | C | S | none | rates set to zero below onset; FAROBIE2022 kinetics alone convert 4.5 % in 10 h at 25 C (fails limiting case) |
+| yard_solar_evap_share | 0.79 | - | E | out/phase1 weather 2014-2023 | covered yard with air heated 15 K: share of evaporation from sun and ambient air, potential evaporation forced (no heat) / heated15 with dryer.e_pot; yearly 0.755 to 0.814 |
+| yard_area_m2_per_tpd | 250 | m2 per t/d fresh | E | out/phase1/summary.json | heated15 yard, central X_eq: area for 95 % reliability and 90 % baled |
 | power_hourly_start_year | 2001 | yr | V | POWERDOCS |  |
 | hhv_feed | {'type': 'triangular', 'low': 13.5, 'mode': 14.4, 'high': 14.8} | MJ/kg | V | RICA2026; FAROBIE2022; LOPEZSOSA2020 | RICA 14.8/14.2, FAROBIE 14.46, LOPEZSOSA 13.5-13.8; basis not stated in any of them |
 | ult_C_daf | 42.4 | wt% daf | V | FAROBIE2022 | Table 1 |
