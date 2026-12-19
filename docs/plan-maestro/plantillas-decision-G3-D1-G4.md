@@ -69,7 +69,7 @@ Los umbrales concretos no están aprobados en el plan (§9.3: "aún requieren ra
 
 | Criterio | Cómo medir | Umbral propuesto (por fijar) |
 |---|---|---|
-| Abasto | Carta o contrato de suministro | ≥ caudal del piloto (1.2 t/d) los meses de temporada alta; plan para temporada baja |
+| Abasto | Carta o contrato de suministro | ≥ caudal de la línea (2.0 t/d en 400 m²; ≈0.7–1.15 t/d si se elige 200 m²) los meses de temporada alta; plan para temporada baja |
 | Demanda | Carta vinculante (tramo 2) | ≥ 1 carta con precio y volumen |
 | Calidad | Arsénico y metales en producto ancla, laboratorio acreditado | ≤ límite del comprador o de la norma (EBC-Agro As 13 mg/kg si es suelo) |
 | Secado | Curva de secado medida | Área de secado cabe en los m² construidos aprobados |
