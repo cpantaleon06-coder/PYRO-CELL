@@ -1,0 +1,20 @@
+{
+  "M200": {
+    "t_d": 0.69,
+    "recovery_kW": 1.2,
+    "digester_m3": 94,
+    "cake_dried_share": 0.22
+  },
+  "M400": {
+    "t_d": 2.0,
+    "recovery_kW": 3.5,
+    "digester_m3": 272,
+    "cake_dried_share": 0.22
+  },
+  "M800": {
+    "t_d": 5.0,
+    "recovery_kW": 8.6,
+    "digester_m3": 681,
+    "cake_dried_share": 0.22
+  }
+}

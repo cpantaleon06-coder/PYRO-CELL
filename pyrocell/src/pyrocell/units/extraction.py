@@ -31,7 +31,7 @@ def take(pool, keys, amount):
     return out
 
 
-def extract(bale, v, t_acid=None, t_alk=2.0, route="lowT"):
+def extract(bale, v, t_acid=None, t_alk=2.0, route="lowT", total_liquid=False):
     dm = B.mass(bale) - bale["H2O"]
     k = v["extraction_k_per_h"]
     t_acid = t_acid if t_acid is not None else v["extraction_acid_time_h"]
@@ -44,6 +44,8 @@ def extract(bale, v, t_acid=None, t_alk=2.0, route="lowT"):
     pool = dict(bale)
     ins = [bale]
     water = B.zero(); water["H2O"] = (v["extraction_LS_acid"] + v["extraction_LS_alkali"]) * dm
+    if total_liquid:   # wet press cake: its own water counts toward the liquid-to-solid ratio
+        water["H2O"] = max(0.0, water["H2O"] - bale["H2O"])
     na2co3 = B.zero()
     n = v["na2co3_kg_per_kgDM"] * dm / M_NA2CO3 * 1000          # mol
     na2co3["Na"], na2co3["C"], na2co3["O"] = 2 * n * 22.99e-3, n * 12.011e-3, 3 * n * 15.999e-3

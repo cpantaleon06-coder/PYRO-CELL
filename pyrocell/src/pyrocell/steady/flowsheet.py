@@ -24,11 +24,12 @@ def to_moisture(s, wb):
     return out, vap
 
 
-def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_route="B", yield_mode="registry", chp=False, heat_recovery=False, solar_air=False):
-    """dryer "heated": all evaporation from fuel heat; "yard": covered yard with air heated 15 K, the sun and ambient air
-    give yard_solar_evap_share of it; anything else: no heat. chp: biogas to an engine (electricity plus engine heat).
-    heat_recovery: burner flue loss, pyrolysis vapour condensation and biochar cooling heat the yard air.
-    solar_air: solar air collectors on the building roof give the daylight share of the remaining yard heat.
+def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_route="B", yield_mode="registry", chp=False, heat_recovery=False, wet_extraction=False):
+    """dryer "heated": all evaporation from fuel heat; "heat_pump": closed-loop heat pump dryer, electricity only;
+    "hybrid": the plant's own spare heat dries first, the heat pump the rest (no bought fuel for drying).
+    chp: biogas to an engine (electricity plus engine heat).
+    heat_recovery: flue economizer, pyrolysis vapour condenser and biochar cooler make hot water for extraction and drying.
+    wet_extraction: route B only; in season the press cake goes wet to extraction, only cake_dried_share is dried and stored.
     plant_route "B": press, dry, extract (route lowT/highT), dry residue, pyrolyse residue, digest liquors.
     "T" (tower): the dried bale goes straight to pyrolysis; only the press liquor is digested."""
     if plant_route not in ("B", "T"):
@@ -40,9 +41,13 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
     S["fresh"] = pr.fresh(F, v)
     S["cake"], S["press_liquor"], S["wash_effluent"], S["wash_in"] = pr.press(S["fresh"], v)
     S["bale"], S["vap_S"] = to_moisture(S["cake"], v["bale_moisture_wb"])
+    if wet_extraction and plant_route == "B":   # in season the cake goes wet to extraction; only the stored share is dried
+        keep = S["vap_S"]["H2O"] * (1 - v["cake_dried_share"])
+        S["bale"]["H2O"] += keep
+        S["vap_S"]["H2O"] -= keep
     B.check([S["cake"]], [S["bale"], S["vap_S"]], name="dryer S")
     if plant_route == "B":
-        prods, xinfo = ex.extract(S["bale"], v, route=route)
+        prods, xinfo = ex.extract(S["bale"], v, route=route, total_liquid=wet_extraction)
         for k, x in prods.items():
             S[k] = x
         S["residue_dry"], S["vap_R"] = to_moisture(S["residue"], v["bale_moisture_wb"])
@@ -67,32 +72,39 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
         S["film"] = f["film"]
 
     evap = S["vap_S"]["H2O"] + S["vap_R"]["H2O"]
-    fuel_share = {"heated": 1.0, "yard": 1.0 - v["yard_solar_evap_share"]}.get(dryer, 0.0)
+    fuel_share = 1.0 if dryer == "heated" else 0.0
     q_dry = evap * LV * fuel_share / v["dryer_heat_eff"]
+    # "heat_pump": closed-loop heat pump dryer in the cart chambers; recovers the latent heat, needs electricity only
+    hp_kWh = evap / v["hp_smer"] if dryer == "heat_pump" else 0.0
     ch4_heat_eff = v["chp_eff_th"] if chp else 0.85   # S boiler 0.85
-    # Waste heat into the yard air: it only needs about +15 K, so low-grade heat that is otherwise lost is enough.
+    # heat_recovery: flue economizer, pyrolysis vapour condenser and biochar cooler make hot water for the
+    # low-temperature uses (extraction at 50 C and a fuel-heated dryer), never for the reactor.
     waste = 0.0
-    if heat_recovery and dryer == "yard":
+    if heat_recovery:
         burned = pinfo["gas_MJ"] + pinfo["oil_MJ"]
         waste = (burned * (1 - pinfo["burner_eff"]) * v["flue_heat_recovery"]
                  + S["vap_P"]["H2O"] * 2.26 + B.mass(S["biochar"]) * 1.0e-3 * (v["pyro_T_C"] - 50))
-    waste = min(waste, q_dry)
-    q_dry -= waste
-    sun = q_dry * v["yard_day_share"] if solar_air and dryer == "yard" else 0.0
-    q_dry -= sun
+    waste = min(waste, q_dry + xinfo["heat_MJ"])
+    q_dry_net = max(0.0, q_dry - waste)
+    x_net = xinfo["heat_MJ"] - (waste - (q_dry - q_dry_net))
+    q_dry = q_dry_net
     elec_gen = dinfo["CH4_MJ"] * v["chp_eff_el"] / 3.6 if chp else 0.0
     # Recovered chemical energy: only streams burned on site (FUELS). Sold products (alginate, fucoidan,
     # biochar) never count as process heat; electricity is kept apart in kWh.
     supply = (pinfo["gas_MJ"] + pinfo["oil_MJ"]) * pinfo["burner_eff"] + dinfo["CH4_MJ"] * ch4_heat_eff
-    demand = pinfo["duty_MJ"] + xinfo["heat_MJ"] + q_dry + finfo["heat_MJ"]
+    if dryer == "hybrid":   # own heat dries first (fuel-heated carts); the heat pump evaporates only what is left
+        spare = max(0.0, supply - (pinfo["duty_MJ"] + x_net + finfo["heat_MJ"]))
+        q_full = evap * LV / v["dryer_heat_eff"]
+        q_dry = min(q_full, spare)
+        hp_kWh = (evap * (1 - q_dry / q_full) if q_full else 0.0) / v["hp_smer"]
+    demand = pinfo["duty_MJ"] + x_net + q_dry + finfo["heat_MJ"]
     r["energy"] = {"supply_MJ": supply, "recovered_chemical_MJ": supply, "thermal_demand_MJ": demand, "demand_MJ": demand, "pyro_duty_MJ": pinfo["duty_MJ"],
                    "extraction_MJ": xinfo["heat_MJ"], "drying_MJ": q_dry, "film_MJ": finfo["heat_MJ"],
                    "biogas_MJ": dinfo["CH4_MJ"], "pyrogas_MJ": pinfo["gas_MJ"], "oil_MJ": pinfo["oil_MJ"],
                    "external_fuel_MJ": max(0.0, demand - supply),
                    "self_sufficiency": min(1.0, supply / demand) if demand else 1.0,
-                   "elec_kWh": v["elec_kwh_per_t_fresh"] * F, "elec_gen_kWh": elec_gen, "chp_kWe": elec_gen / 24,
-                   "waste_heat_MJ": waste, "solar_air_MJ": sun, "recovery_kW": waste / 86.4,
-                   "collector_m2": sun / (v["solar_MJ_m2_d"] * v["collector_eff"])}
+                   "elec_kWh": v["elec_kwh_per_t_fresh"] * F + hp_kWh, "dryer_elec_kWh": hp_kWh, "hp_kW": hp_kWh / 24, "elec_gen_kWh": elec_gen, "chp_kWe": elec_gen / 24,
+                   "waste_heat_MJ": waste, "recovery_kW": waste / 86.4}
     r["info"] = {"pyro": pinfo, "dig": dinfo, "extr": xinfo, "evap_kg": evap}
     dm = lambda s: B.mass(s) - s["H2O"]
     r["products_kg"] = {"alginate": dm(S["alginate"]), "fucoidan": dm(S["fucoidan"]), "biochar": B.mass(S["biochar"]),

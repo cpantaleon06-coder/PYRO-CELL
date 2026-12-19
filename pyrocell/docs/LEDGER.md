@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 56, E 3, S 52, P 32 (total 143).
+Counts: V 56, E 1, S 51, P 32 (total 140).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -78,13 +78,12 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | pyro_Ea_shift | {'type': 'triangular', 'low': -5, 'mode': 0, 'high': 20} | kJ/mol | S | FAROBIE2022; LOPEZSOSA2020; MONG2020 | TGA Ea 19 to 186 kJ/mol conflict; shift on batch-fit Ea for sensitivity only |
 | digestion_hrt_d | {'type': 'uniform', 'low': 15, 'high': 30} | d | S | none |  |
 | dryer_heat_eff | {'type': 'uniform', 'low': 0.3, 'high': 0.7} | - | S | none | share of supplied heat that evaporates water in heated-air dryer |
-| flue_heat_recovery | 0.6 | - | S | none | share of burner flue loss recovered into yard air (flue cooled to about 60 C), NOT VERIFIED |
+| hp_smer | 2.0 | kg water/kWh e | S | seaweed heat pump dryer 2.61 kg/kWh at 46 C, 40 % RH (Seaweed Heat Pump Dryer with Latent Heat and Cooling Energy Recovery); kelp knots 1.63 kg/kWh | closed-loop heat pump dryer in the existing cart chambers; 2.0 central between the two, NOT VERIFIED for sargassum |
+| hp_capex_usd_kw | 1500 | USD/kW e | S | none | heat pump dryer package per kW of compressor, NOT VERIFIED |
+| flue_heat_recovery | 0.6 | - | S | none | share of burner flue loss recovered as hot water by an economizer (flue cooled to about 60 C), NOT VERIFIED |
 | recovery_capex_usd_kw | 150 | USD/kW | S | none | gas-air and water-air exchangers, NOT VERIFIED |
-| collector_eff | 0.45 | - | S | none | solar air collector on the building roof, NOT VERIFIED |
-| collector_capex_usd_m2 | 200 | USD/m2 | S | none | NOT VERIFIED |
-| yard_day_share | 0.5 | - | S | none | share of yard air heating needed in daylight hours |
 | chp_eff_el | 0.38 | - | S | none | biogas engine, small unit, NOT VERIFIED |
-| chp_eff_th | 0.43 | - | S | none | jacket and exhaust heat to the yard air heater, NOT VERIFIED |
+| chp_eff_th | 0.43 | - | S | none | jacket and exhaust heat to hot water, NOT VERIFIED |
 | chp_capex_usd_kwe | 2000 | USD/kWe | S | none | engines under 100 kWe, about twice the 250 kWe price, NOT VERIFIED |
 | chp_om_usd_kwh | 0.015 | USD/kWh e | S | none |  |
 | elec_price | {'type': 'uniform', 'low': 0.08, 'high': 0.2} | USD/kWh | S | none |  |
@@ -92,9 +91,7 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | eur_usd | 1.08 | USD/EUR | S | none | conversion for TNO prices, NOT VERIFIED for 2026 |
 | carbon_credit_price | {'type': 'uniform', 'low': 0, 'high': 150} | USD/t CO2e | S | none | optional scenario only |
 | pyro_T_onset_C | {'type': 'uniform', 'low': 150, 'high': 250} | C | S | none | rates set to zero below onset; FAROBIE2022 kinetics alone convert 4.5 % in 10 h at 25 C (fails limiting case) |
-| yard_solar_evap_share | 0.79 | - | E | out/phase1 weather 2014-2023 | covered yard with air heated 15 K: share of evaporation from sun and ambient air, potential evaporation forced (no heat) / heated15 with dryer.e_pot; yearly 0.755 to 0.814 |
-| yard_area_m2_per_tpd | 250 | m2 per t/d fresh | E | out/phase1/summary.json | heated15 yard, central X_eq: area for 95 % reliability and 90 % baled |
-| solar_MJ_m2_d | 19.8 | MJ/m2/d | E | out/phase1 weather 2014-2023 | mean global irradiance SW_Wm2 |
+| cake_dried_share | 0.22 | - | E | supply_monthly_shape | share of the year's supply above the constant feed rate, stored as dry bales for the off-season; the rest goes wet from the press to extraction |
 | power_hourly_start_year | 2001 | yr | V | POWERDOCS |  |
 | hhv_feed | {'type': 'triangular', 'low': 13.5, 'mode': 14.4, 'high': 14.8} | MJ/kg | V | RICA2026; FAROBIE2022; LOPEZSOSA2020 | RICA 14.8/14.2, FAROBIE 14.46, LOPEZSOSA 13.5-13.8; basis not stated in any of them |
 | ult_C_daf | 42.4 | wt% daf | V | FAROBIE2022 | Table 1 |

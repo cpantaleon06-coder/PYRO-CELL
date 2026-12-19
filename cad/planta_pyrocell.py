@@ -25,6 +25,7 @@ Uso:
   freecadcmd planta_pyrocell.py              -> solo .FCStd y revisiones
   PYROCELL_VARIANTE=200|400                  -> una sola variante
 """
+import json
 import math
 import os
 
@@ -497,24 +498,48 @@ class Planta:
         s.add("EXT", "Camion llantas", comp(rue), C["negro"], ext=True, cat="visual")
         s.add("EXT", "Sargazo en caja", cajab(x + 0.15, y + 2.5, x + 2.05, y + 6.3, 1.1, 1.9), C["sargazo"], ext=True, cat="visual")
 
-    def digestor(s, cx, cy, r, h, antorcha):
-        s.add("D", "D Digestor de concreto %.0f m3" % (math.pi * r * r * h), cil(cx, cy, 0, r, h), C["concreto"], ext=True)
+    def digestores(s):
+        """Digestores de concreto al oeste, en fila sobre y; el volumen total sale del modelo
+        (pyrocell/scripts/energy_options.py -> v4_linea/energia_planta.json, TRH del registro)."""
+        import json
+        V = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "v4_linea", "energia_planta.json")))["M%d" % s.v]["digester_m3"]
+        n, h = {200: 1, 400: 2, 800: 3}.get(s.v, 1), 6.0          # S: muro de 6 m, como los digestores agricolas de concreto
+        r = math.sqrt(V / n / (math.pi * h))
+        cx, paso = -2.3 - r, 2 * r + 1.0                              # borde este a 2.3 m del muro: deja pasar los colectores
+        ys = [5.0 + paso * (i - (n - 1) / 2) for i in range(n)]
+        for i, cy in enumerate(ys):
+            s.digestor(cx, cy, r, h, (-1.4, 7.9) if i == 0 else None, i + 1)
+        xc, yb = -2.15, [cy + 0.8 for cy in ys]                       # colectores entre los tanques y la antorcha
+        s.tubo("Colector de licores a digestores", [(-1.0, 4.6, 0.5), (xc, 4.6, 0.5)] + ([(xc, min(yb), 0.5), (xc, max(yb), 0.5)] if n > 1 else []), 0.04, "licor")
+        s.tubo("Colector de biogas de digestores", [(-1.0, 5.65, 3.0), (xc, 5.65, 3.0)] + ([(xc, min(yb), 3.0), (xc, max(yb), 3.0)] if n > 1 else []), 0.035, "biogas")
+        for cy in ys:
+            xw = cx + math.sqrt(r * r - 0.64) + 0.05
+            s.tubo("Alimentacion a digestor", [(xc, cy + 0.8, 0.5), (xw, cy + 0.8, 0.5)], 0.04, "licor")
+            s.tubo("Biogas de digestor", [(xw, cy + 0.8, h - 0.3), (xc, cy + 0.8, h - 0.3), (xc, cy + 0.8, 3.0)], 0.035, "biogas")
+        s.notas_arq.append("DIGESTION (E): %d digestor%s de concreto de %.0f m3 (%.1f m de diametro, muro de %.0f m), %.0f m3 en total: "
+                           "licores de prensa y extraccion con el tiempo de retencion del registro. Al oeste, sin ocupar el patio de maniobras."
+                           % (n, "es" if n > 1 else "", V / n, 2 * r, h, V))
+
+    def digestor(s, cx, cy, r, h, antorcha, i=1):
+        s.add("D", "D Digestor %d de concreto %.0f m3" % (i, math.pi * r * r * h), cil(cx, cy, 0, r, h), C["concreto"], ext=True)
         domo = esfera(cx, cy, h, r).common(cil(cx, cy, h, r, r))
-        s.add("D", "D Gasometro de doble membrana", domo, C["membrana"], ext=True, transp=10)
+        s.add("D", "D Gasometro de doble membrana %d" % i, domo, C["membrana"], ext=True, transp=10)
         esc = [cajab(cx + r, cy - 0.3, cx + r + 0.1, cy + 0.3, 0, h + 0.9)] + \
               [cajab(cx + r + 0.1, cy - 0.25, cx + r + 0.35, cy + 0.25, z, z + 0.04) for z in [0.3 * i for i in range(1, int(h / 0.3) + 1)]]
-        s.add("D", "D Escalera marina", comp(esc), C["acero"], ext=True, cat="visual")
+        s.add("D", "D Escalera marina %d" % i, comp(esc), C["acero"], ext=True, cat="visual")
+        s.sensor("PT-4%d1" % i, "presion de biogas en gasometro %d" % i, cx + r * 0.7, cy, h + 0.25)
+        s.sensor("LT-4%d1" % i, "nivel del digestor %d" % i, cx - r * 0.7, cy, h + 0.25)
+        s.sensor("TT-4%d1" % i, "temperatura del digestor %d" % i, cx, cy - r, 1.2)
+        if not antorcha:
+            return
         ax, ay = antorcha
         s.add("D", "D Antorcha de biogas", comp([cil(ax, ay, 0, 0.3, 0.3), cil(ax, ay, 0.3, 0.08, 4.0), cil(ax, ay, 4.3, 0.15, 0.5)]),
               C["acero"], ext=True)
         s.add("D", "D Filtro de H2S y soplador", comp([cajab(ax - 0.6, ay - 1.6, ax + 0.6, ay - 0.8, 0, 0.15),
                                                      cil(ax - 0.3, ay - 1.2, 0.15, 0.2, 1.2), caja(ax + 0.05, ay - 1.45, 0.15, 0.45, 0.5, 0.4)]),
               C["inox"], ext=True)
-        s.sensor("PT-401", "presion de biogas en gasometro", cx + r * 0.7, cy, h + 0.25)
         s.sensor("AT-401", "analizador CH4 / H2S de biogas", ax - 0.3, ay - 1.2, 1.4)
         s.sensor("FT-401", "flujo de biogas a quemadores", ax + 0.3, ay - 1.0, 0.6)
-        s.sensor("LT-401", "nivel del digestor", cx - r * 0.7, cy, h + 0.25)
-        s.sensor("TT-401", "temperatura del digestor", cx, cy - r, 1.2)
 
     def chimenea(s, nombre, pts, r=0.12):
         partes = [barra(a, b, r) for a, b in zip(pts, pts[1:])] + [esfera(*p, r * 1.1) for p in pts[1:-1]]
@@ -1151,7 +1176,7 @@ class Planta:
 
         # ---- Exterior
         s.exterior_comun(0.9)
-        s.digestor(-2.2, 5.0, 1.3, 2.7, (-1.4, 7.9))
+        s.digestores()
         xe = s.W + 0.3   # las chimeneas salen por la fachada este (en 400 m2 cruzan el modulo 2 bajo la losa)
         if s.pisos == 1:
             s.escalera_emergencia(s.W + 0.05, 5.95, "y", +1)
@@ -1159,11 +1184,17 @@ class Planta:
             s.torre_emergencia(s.W + 0.05, 5.95)
         s.chimenea("Chimenea de caldera", [b["humos"], (6.75, b["humos"][1], 3.05), (6.75, 2.55, 3.05), (xe, 2.55, 3.05), (xe, 2.55, s.ZTOP + LOSA + PRETIL + 1.5)])
         s.chimenea("Chimenea del horno", [h["humos"], (9.1, h["humos"][1], 3.05), (9.1, 2.0, 3.05), (xe, 2.0, 3.05), (xe, 2.0, s.ZTOP + LOSA + PRETIL + 1.5)])
+        rec = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "v4_linea", "energia_planta.json"))).get("M%d" % s.v, {}).get("recovery_kW", 0)
+        s.add("TUB", "Economizador de humos (agua caliente, %.0f kW con condensador de vapores y enfriador de biochar)" % rec,
+              cajab(xe - 0.3, 1.7, xe + 0.3, 2.85, 3.6, 4.6), C["inox"], cat="ducto", capa="exterior")
+        s.notas_arq.append("CALOR (E): sin patio de secado. La torta va humeda a la extraccion en temporada y solo se seca el excedente "
+                           "para guardar pacas (22 %% del ano); el economizador en las chimeneas, el condensador de vapores y el enfriador "
+                           "de biochar dan %.0f kW de agua caliente a la extraccion y al secadero (pyrocell/scripts/energy_options.py)." % rec)
 
         # ---- Tuberias
         s.tubo("Agua de lavado", [(-0.6, 2.75, 2.6), (1.6, 2.75, 2.6), (1.6, 2.75, 1.25)], 0.025, "agua")
         s.tubo("Licor de prensa a digestor", [a["licor"], (a["licor"][0], 4.6, 0.5), (-1.0, 4.6, 0.5)], 0.04, "licor")
-        s.tubo("Licores de extraccion a digestor", [(5.5, 5.2, 0.3), (5.85, 5.2, 0.3), (5.85, 5.2, 2.9), (5.85, 5.45, 2.9), (-1.0, 5.45, 2.9), (-1.0, 5.45, 2.3)], 0.04, "licor")
+        s.tubo("Licores de extraccion a digestor", [(5.5, 5.2, 0.3), (5.85, 5.2, 0.3), (5.85, 5.2, 2.9), (5.85, 5.45, 2.9), (-1.0, 5.45, 2.9), (-1.0, 5.45, 0.55), (-1.0, 4.65, 0.55)], 0.04, "licor")
         s.tubo("Biogas a caldera", [(-1.0, 5.65, 3.0), (7.7, 5.65, 3.0), (7.7, 5.65, 3.45), (7.7, 0.6, 3.45), (7.25, 0.6, 3.45),
                                     (7.25, 0.6, b["quemador"][2]), b["quemador"]], 0.035, "biogas")
         s.tubo("Biogas al quemador del horno", [(7.7, h["quemador"][1], 3.45), h["quemador"][:2] + (3.45,), h["quemador"]], 0.03, "biogas")
