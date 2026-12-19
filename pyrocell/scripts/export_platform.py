@@ -2,10 +2,10 @@
 
 Usage: python scripts/export_platform.py
 Writes:
-  src/data/registry.generated.json       every registry parameter (central value, distribution, unit,
+  web/src/data/registry.generated.json       every registry parameter (central value, distribution, unit,
                                          tag, source, how, conflict), the sources and the line options.
-  src/engine/reference.generated.json    steady flowsheet results from this Python model for a set of
-                                         cases. The TypeScript engine test (src/engine/engine.test.ts)
+  web/src/engine/reference.generated.json    steady flowsheet results from this Python model for a set of
+                                         cases. The TypeScript engine test (web/src/engine/engine.test.ts)
                                          must reproduce them, so the browser engine and the model agree.
 Both files are generated; never edit them by hand.
 """
@@ -17,8 +17,8 @@ from pyrocell import line
 from pyrocell.registry import ROOT, central, git_hash, load, values
 from pyrocell.steady import flowsheet as fs
 
-OUT_REG = ROOT.parent / "src/data/registry.generated.json"
-OUT_REF = ROOT.parent / "src/engine/reference.generated.json"
+OUT_REG = ROOT.parent / "web/src/data/registry.generated.json"
+OUT_REF = ROOT.parent / "web/src/engine/reference.generated.json"
 
 # (name, F t/d, run kwargs, parameter overrides)
 CASES = [

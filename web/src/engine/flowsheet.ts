@@ -6,7 +6,7 @@ import { digest, extract, film, fresh, LV, press, pyrolyse, toMoisture, type Yie
 import type { Values } from "./params";
 
 export type PlantRoute = "B" | "T";
-export type Dryer = "heated" | "passive";
+export type Dryer = "heated" | "passive" | "heat_pump" | "hybrid";
 
 export interface RunOptions {
   plantRoute?: PlantRoute;
@@ -14,6 +14,8 @@ export interface RunOptions {
   dryer?: Dryer;
   yieldMode?: YieldMode;
   filmShare?: number;
+  heatRecovery?: boolean;
+  wetExtraction?: boolean;
 }
 
 /** Nodos del diagrama de proceso y corrientes que los unen (de → a). */
@@ -49,12 +51,17 @@ export function run(F: number, v: Values, o: RunOptions = {}) {
   const p = press(S.fresh, v);
   S.cake = p.cake; S.press_liquor = p.liquor; S.wash_effluent = p.effluent; S.wash_in = p.washIn;
   [S.bale, S.vap_S] = toMoisture(S.cake, v.bale_moisture_wb);
+  if (o.wetExtraction && plantRoute === "B") { // en temporada la torta va húmeda a extracción; solo cake_dried_share se seca
+    const keep = S.vap_S.H2O * (1 - v.cake_dried_share);
+    S.bale = { ...S.bale, H2O: S.bale.H2O + keep };
+    S.vap_S = { ...S.vap_S, H2O: S.vap_S.H2O - keep };
+  }
 
   let xHeat = 0;
   let pFeed: Stream, kind: "residue" | "bale";
   let chemIn: Stream = zero();
   if (plantRoute === "B") {
-    const x = extract(S.bale, v, route);
+    const x = extract(S.bale, v, route, !!o.wetExtraction);
     Object.assign(S, x.prods);
     xHeat = x.heatMJ;
     [S.residue_dry, S.vap_R] = toMoisture(S.residue, v.bale_moisture_wb);
@@ -67,6 +74,7 @@ export function run(F: number, v: Values, o: RunOptions = {}) {
     pFeed = S.bale; kind = "bale";
   }
   const py = pyrolyse(pFeed, v, v.pyro_T_C, v.pyro_tau_min, yieldMode, kind);
+  S.pyro_feed = pFeed;
   S.biochar = py.char; S.biooil = py.oil; S.pyrogas = py.gas; S.vap_P = py.vapour;
   S.dig_feed = add(S.liquor, S.press_liquor);
   const dg = digest(S.dig_feed, v);
@@ -86,19 +94,37 @@ export function run(F: number, v: Values, o: RunOptions = {}) {
 
   // ---------------- energía (MJ/día) ----------------
   const evap = S.vap_S.H2O + S.vap_R.H2O;
-  const qDry = dryer === "heated" ? (evap * LV) / v.dryer_heat_eff : 0;
+  let qDry = dryer === "heated" ? (evap * LV) / v.dryer_heat_eff : 0;
+  let hpKWh = dryer === "heat_pump" ? evap / v.hp_smer : 0;
   const supplyPyro = (py.info.gasMJ + py.info.oilMJ) * py.info.burnerEff;
   const supplyBiogas = dg.info.CH4_MJ * 0.85; // S: caldera 0.85
   const supply = supplyPyro + supplyBiogas;
-  const demand = py.info.dutyMJ + xHeat + qDry + filmHeat;
+  // heat_recovery: economizador de gases, condensador de vapor de pirólisis y enfriador de biochar (agua caliente a extracción y secado)
+  let waste = 0;
+  if (o.heatRecovery) {
+    waste = (py.info.gasMJ + py.info.oilMJ) * (1 - py.info.burnerEff) * v.flue_heat_recovery
+      + S.vap_P.H2O * 2.26 + mass(S.biochar) * 1.0e-3 * (v.pyro_T_C - 50);
+  }
+  waste = Math.min(waste, qDry + xHeat);
+  const qDryNet = Math.max(0, qDry - waste);
+  const xNet = xHeat - (waste - (qDry - qDryNet));
+  qDry = qDryNet;
+  if (dryer === "hybrid") { // el calor propio sobrante seca primero; la bomba de calor evapora el resto
+    const spare = Math.max(0, supply - (py.info.dutyMJ + xNet + filmHeat));
+    const qFull = (evap * LV) / v.dryer_heat_eff;
+    qDry = Math.min(qFull, spare);
+    hpKWh = (qFull ? evap * (1 - qDry / qFull) : 0) / v.hp_smer;
+  }
+  const demand = py.info.dutyMJ + xNet + qDry + filmHeat;
   const energy = {
     supplyMJ: supply, supplyPyroMJ: supplyPyro, supplyBiogasMJ: supplyBiogas, demandMJ: demand,
-    pyroDutyMJ: py.info.dutyMJ, extractionMJ: xHeat, dryingMJ: qDry, filmMJ: filmHeat,
+    pyroDutyMJ: py.info.dutyMJ, extractionMJ: xHeat, wasteHeatMJ: waste, recoveryKW: waste / 86.4,
+    dryerElecKWh: hpKWh, hpKW: hpKWh / 24, dryingMJ: qDry, filmMJ: filmHeat,
     biogasMJ: dg.info.CH4_MJ, pyrogasMJ: py.info.gasMJ, oilMJ: py.info.oilMJ,
     externalFuelMJ: Math.max(0, demand - supply),
     surplusMJ: Math.max(0, supply - demand),
     selfSufficiency: demand ? Math.min(1, supply / demand) : 1,
-    elecKWh: v.elec_kwh_per_t_fresh * F,
+    elecKWh: v.elec_kwh_per_t_fresh * F + hpKWh,
   };
 
   // ---------------- balance de materia (todo el proceso) ----------------

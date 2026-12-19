@@ -3,6 +3,7 @@
 Steps: tests, ledger regeneration, memory caps, banned characters in new text files.
 No C++ build step until a kernel is ported (PLAN.md M1.5.5, DECISIONS.md 2026-12-19).
 Use --smoke to also run a very small scenario (needs network once for weather cache and phase1 results).
+Use --fast in the inner loop (about 3 s): stops at the first failure, skips the two slow BioSTEAM checks and the ledger.
 """
 import os, pathlib, subprocess, sys
 
@@ -40,12 +41,19 @@ def changed_text_files():
             yield p
 
 
+SLOW = "not test_biosteam_streams_match_flowsheet and not test_layer1_matches_layer2"   # 18 of 21 s
+
+
 def main():
     if not check_python():
         return 1
     fails = []
-    if run([PY, "-m", "pytest", "-q", "tests"], cwd=PKG):
+    fast = "--fast" in sys.argv   # inner loop: stop at first failure, skip the two slow BioSTEAM checks and the ledger
+    if run([PY, "-m", "pytest", "-q", "tests"] + (["-x", "-k", SLOW] if fast else []), cwd=PKG):
         fails.append("tests")
+    if fast:
+        print("VERIFY FAST FAIL: tests" if fails else "VERIFY FAST OK (run without --fast before a commit)")
+        return 1 if fails else 0
     if run([PY, "-m", "pyrocell.cli", "ledger"], cwd=PKG):
         fails.append("ledger")
     if run([sys.executable, "tools/mem.py", "check"]):

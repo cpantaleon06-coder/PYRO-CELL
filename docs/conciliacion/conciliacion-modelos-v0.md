@@ -16,8 +16,8 @@ Etiquetas: **V** verificado en fuente · **E** estimado (cálculo) · **S** supu
 
 | Archivo | Dónde | Versión |
 |---|---|---|
-| `src/lib/constants.ts`, `README.md`, `docs/PYRO_CELL.md`, `esquema_datos.md` | Repo PYRO-CELL, rama `main` (clon en la nube, commit 9ddf85c) | main |
-| `src/lib/constants.ts`, `src/data/params.generated.json` | ~/pyrocell/PYRO-CELL en el equipo de Carlo (rama local `claude/params-from-registry`, sin push) | local |
+| `web/src/lib/constants.ts`, `README.md`, `docs/PYRO_CELL.md`, `esquema_datos.md` | Repo PYRO-CELL, rama `main` (clon en la nube, commit 9ddf85c) | main |
+| `web/src/lib/constants.ts`, `web/src/data/params.generated.json` | ~/pyrocell/PYRO-CELL en el equipo de Carlo (rama local `claude/params-from-registry`, sin push) | local |
 | `params/registry.yaml`, `params/scenarios/*.yaml`, `steady/tea.py`, `units/pyrolysis.py`, `scripts/export_app_params.py` | ~/pyrocell/pyrocell (solo lectura) | registry_git 706c5e1 |
 | ADR-001, MODEL.md, VALIDATION.md, LEDGER.md | /mnt/project-files/ | 10–11 dic |
 | EDB-v1-borrador, PFD-v0.1, registro-parametros-conciliacion | /mnt/project-files/plan-maestro/ | 12–13 dic |

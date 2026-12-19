@@ -1,4 +1,4 @@
-"""Export steady flowsheet results for the web app to src/data/results.generated.json.
+"""Export steady flowsheet results for the web app to web/src/data/results.generated.json.
 
 Usage: python scripts/export_app_results.py [out_path]
 One case per line option (M200, M400) x plant route (B, T), at the option's nominal t/d and registry
@@ -16,7 +16,7 @@ from pyrocell import balances as B
 from pyrocell.registry import ROOT, central, git_hash, params, values
 from pyrocell.steady import flowsheet as fs
 
-DEFAULT_OUT = ROOT.parent / "src/data/results.generated.json"
+DEFAULT_OUT = ROOT.parent / "web/src/data/results.generated.json"
 YIELD_PARAM = {"B": "biochar_yield_residue", "T": "biochar_yield_bale"}
 # Every output is computed by the flowsheet (E); these registry inputs drive most of it.
 MAIN_INPUTS = ["fresh_moisture_wb", "cake_moisture_wb", "bale_moisture_wb", "drying_rate_design",

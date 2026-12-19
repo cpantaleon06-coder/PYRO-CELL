@@ -82,7 +82,7 @@ function take(pool: Stream, keys: readonly Key[], amount: number): Stream {
   return out;
 }
 
-export function extract(bale: Stream, v: Values, route: "lowT" | "highT" = "lowT") {
+export function extract(bale: Stream, v: Values, route: "lowT" | "highT" = "lowT", totalLiquid = false) {
   const dm = dryMass(bale);
   // Con los tiempos de referencia (ácido: extraction_acid_time_h; alcalino: 2 h, S) los factores
   // cinéticos f = (1 - e^-kt) / (1 - e^-kt_ref) del modelo Python valen 1. El MVP no cambia los tiempos.
@@ -95,6 +95,7 @@ export function extract(bale: Stream, v: Values, route: "lowT" | "highT" = "lowT
   let pool = { ...bale };
   const water = zero();
   water.H2O = (v.extraction_LS_acid + v.extraction_LS_alkali) * dm;
+  if (totalLiquid) water.H2O = Math.max(0, water.H2O - bale.H2O); // paca húmeda: su agua cuenta para la relación líquido/sólido
   const na2co3 = zero();
   const n = ((v.na2co3_kg_per_kgDM * dm) / 105.99) * 1000;
   na2co3.Na = 2 * n * 22.99e-3;

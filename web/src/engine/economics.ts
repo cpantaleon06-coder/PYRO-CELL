@@ -4,6 +4,7 @@
 // sirve para comparar escenarios, no para decidir una inversión.
 import type { Values } from "./params";
 import type { FlowsheetResult } from "./flowsheet";
+import { dryMass, mass } from "./balances";
 
 export interface EconInputs {
   operatingDays: number;
@@ -71,7 +72,11 @@ export function economics(r: FlowsheetResult, v: Values, e: EconInputs): EconRes
     total: 0,
   };
   costs.total = costs.opex + costs.fuel + costs.elec + costs.overhead;
-  const capex = e.capexFactor * v.capex_ref * 1e6 * (dmTyr / D_REF) ** v.capex_scale_exponent;
+  // CAPEX_REF es solo la planta de alginato: digestores (por TRH) y pirólisis (escalada de un diseño de referencia) van aparte
+  const digM3 = (mass(r.raw.dig_feed) / 1000) * v.digestion_hrt_d;
+  const pyroT = (dryMass(r.raw.pyro_feed) / 1000) * d;
+  const pyroCapex = v.pyro_capex_ref_musd * 1e6 * (pyroT / v.pyro_capex_ref_t_dm_y) ** v.capex_scale_exponent;
+  const capex = e.capexFactor * (v.capex_ref * 1e6 * (dmTyr / D_REF) ** v.capex_scale_exponent + digM3 * v.digester_capex_usd_m3 + pyroCapex);
   const cashFlow = revenue.total - costs.total;
   const notes = [
     "El biogás, el gas y el aceite de pirólisis se usan como calor dentro de la planta: no se venden (Plan §9.3, sin doble conteo).",

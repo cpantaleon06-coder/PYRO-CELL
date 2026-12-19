@@ -7,7 +7,7 @@
 | Process and cost | BioSTEAM + QSDsan (already in `steady/`) | Industrial TEA and flowsheet, already wired | New simulators |
 | Uncertainty | SALib (Sobol), LHS Monte Carlo (already in `uncertainty/`) | Tells us which measurement matters most | Machine learning surrogates (later, not now) |
 | Data | Files in git: YAML registry, CSV lab data in `data/lab/` | Traceable, no server, easy to audit | Database, cloud storage |
-| Interface | CLI (`pyrocell ...`) and ONE self-contained HTML/Markdown report | Fast, reproducible, nothing to host | New web app, dashboards, `src/` React app (frozen) |
+| Interface | CLI (`pyrocell ...`) and ONE self-contained HTML/Markdown report | Fast, reproducible, nothing to host | New web app, dashboards, `web/` React app (frozen) |
 | Agents | Claude Code desktop app: main session plus subagents in `.claude/agents/` | Already in use; no extra infra | Custom harness (Kosmonaut stays a separate project) |
 | Local AI | Gemma 4 via Ollama on Emilio lab, called by `tools/local_llm.py` | Free, private, fine for summaries and checked extraction | Any local model for numbers or decisions |
 | Memory | Markdown files with size caps (`memory/`, `NEEDS_CARLO.md`) | Cheap context, human readable | Vector DB |

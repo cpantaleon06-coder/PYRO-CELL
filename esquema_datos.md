@@ -2,7 +2,7 @@
 
 Define la estructura de datos para los cuatro módulos del dashboard. Todo corre del lado del cliente excepto el módulo de IA (Track 3), que necesita una función ligera en Vercel. Cada constante está anclada a su fuente en el documento de investigación.
 
-> **Estado (dic 2026).** Este esquema es del diseño de la hackathon (sept 2026). La sección 1 (módulo energético: centrífuga, invernadero, torre) ya no describe la app ni la planta: el dashboard lee los resultados del modelo Python (`src/data/results.generated.json` y `src/data/params.generated.json`, generados desde `pyrocell/params/registry.yaml`). La planta vigente es la línea modular v4 de 200/400 m² (`docs/adr/ADR-001-arquitectura-modular-pyrocell.md`, `cad/`). Las secciones 2 a 5 (economía, estacionalidad, validación IA, monitoreo) siguen en uso en `src/lib/constants.ts`.
+> **Estado (dic 2026).** Este esquema es del diseño de la hackathon (sept 2026). La sección 1 (módulo energético: centrífuga, invernadero, torre) ya no describe la app ni la planta: el dashboard lee los resultados del modelo Python (`web/src/data/results.generated.json` y `web/src/data/params.generated.json`, generados desde `pyrocell/params/registry.yaml`). La planta vigente es la línea modular v4 de 200/400 m² (`docs/adr/ADR-001-arquitectura-modular-pyrocell.md`, `cad/`). Las secciones 2 a 5 (economía, estacionalidad, validación IA, monitoreo) siguen en uso en `web/src/lib/constants.ts`.
 
 ---
 
@@ -46,7 +46,7 @@ function pyrolysisHeatAtDesignTemp(
 
 // Rendimiento de biochar por tramos lineales sobre un solo estudio, Cheatham et al. 2026 (30 min):
 // 400°C 68.39%, 600°C 64.45%, 800°C 51.91% (V). Interpolación propia (E); fuera de 400-800°C se fija al extremo.
-// NO hay dato medido a 500°C. Código: src/lib/constants.ts
+// NO hay dato medido a 500°C. Código: web/src/lib/constants.ts
 // A 500°C: 66.42% -> 179.3 kg/día de biochar (270 kg materia seca); recalculado 2026-12-15.
 // La app hoy usa 240 kg materia seca nominal -> 159.4 kg/día.
 

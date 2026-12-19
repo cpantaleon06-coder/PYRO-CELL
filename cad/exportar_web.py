@@ -1,6 +1,6 @@
 """Exporta las plantas PyroCell (200, 400, 800 m2) a GLB para el visor web del sitio.
 Solo volumen, simplificado y agrupado por area publica: sin tuberias, instrumentos, rotulos,
-medidas ni nombres internos de equipos. Uso: freecadcmd exportar_web.py  (escribe ../public/plantas/)."""
+medidas ni nombres internos de equipos. Uso: freecadcmd exportar_web.py  (escribe ../web/public/plantas/)."""
 import json
 import os
 import struct
@@ -17,7 +17,7 @@ AREA = {"A": "recepcion", "S": "secado", "R": "secado", "PACA": "secado", "X": "
 FUERA = ("TUB", "AUT", "PERS")                           # no se publican (personas: solo peso)
 CASCARA = ("Muro exterior", "Ventana", "Rejilla", "Losa de azotea", "Pretil", "Parapeto")
 TOL, ANG = 120.0, 0.7                                    # mm y rad: teselado grueso a proposito
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "public", "plantas")
+OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "web", "public", "plantas")
 
 
 def nivel(capa):

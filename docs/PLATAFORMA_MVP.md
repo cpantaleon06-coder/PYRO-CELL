@@ -33,9 +33,9 @@ Además (pedido por Carlo):
 
 ## Motor de cálculo
 
-`src/engine/` es un puerto a TypeScript del flowsheet estacionario del modelo Python (`pyrocell/src/pyrocell/steady/flowsheet.py` y `units/`). Corre en el navegador, así que la app sigue siendo estática en Vercel.
+`web/src/engine/` es un puerto a TypeScript del flowsheet estacionario del modelo Python (`pyrocell/src/pyrocell/steady/flowsheet.py` y `units/`). Corre en el navegador, así que la app sigue siendo estática en Vercel.
 
-- `npm test` compara el motor con 9 casos del modelo Python (`src/engine/reference.generated.json`): cada elemento de cada corriente coincide a 1e-6.
+- `npm --prefix web test` compara el motor con 9 casos del modelo Python (`web/src/engine/reference.generated.json`): cada elemento de cada corriente coincide a 1e-6.
 - La pirólisis integra la misma cinética (FAROBIE2022) con RK4 por tramos; la referencia Python usa LSODA.
 - Lo que el puerto no incluye: Monte Carlo, Sobol, la capa dinámica horaria y BioSTEAM. Siguen en Python.
 
@@ -46,7 +46,7 @@ Cuando cambie `pyrocell/params/registry.yaml` o el modelo Python:
 ```bash
 cd pyrocell
 .venv/bin/python scripts/export_platform.py   # registry.generated.json y reference.generated.json
-cd .. && npm test                             # el motor TS debe seguir igual al Python
+npm --prefix ../web test                            # el motor TS debe seguir igual al Python
 ```
 
 ## Corrección en el modelo Python

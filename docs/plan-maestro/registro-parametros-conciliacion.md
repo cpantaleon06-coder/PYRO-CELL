@@ -2,7 +2,7 @@
 
 Tarea Notion: "Revisar las cifras del modelo" (vence 23-dic). Plan Maestro §4.1–4.2.
 Fuentes comparadas (archivos leídos hoy):
-- **App**: `src/lib/constants.ts` del repo PYRO-CELL (rama main).
+- **App**: `web/src/lib/constants.ts` del repo PYRO-CELL (rama main).
 - **Modelo Python**: `LEDGER.md` (generado de `params/registry.yaml`; 118 parámetros: V 51, E 0, S 38, P 29).
 - **ADR-001**: `ADR-001-arquitectura-modular-pyrocell.md`.
 - **MATLAB**: valores tal como los cita el Plan Maestro §4.2. El archivo `pyrocell_sargassum_sim.m` no está en el repo ni en ~/pyrocell; no pude confirmarlos.
@@ -21,13 +21,13 @@ Etiquetas: V verificado en fuente · E estimado · S supuesto · P pendiente.
 
 ## Hallazgos que hay que corregir
 1. *(Resuelto: el ADR ya dice "conflicto" y "dato débil".)* **ADR-001 marca 80 % y 72 % como "Verificado"**, pero el registro del modelo Python marca la humedad inicial como **S con conflicto** y la de la prensa como **V débil (prueba de un vendedor)**. Propuesta: cambiar el ADR a esas etiquetas.
-2. *(Resuelto: la app lee `src/data/params.generated.json`; ya no tiene el 60 %.)* **La app usaba 60 % de salida de "centrifugado"**, no de prensa de tornillo. Ninguna otra fuente usa 60 % como base. Propuesta: la app debe leer las cifras del registro del modelo Python, no tener las suyas.
+2. *(Resuelto: la app lee `web/src/data/params.generated.json`; ya no tiene el 60 %.)* **La app usaba 60 % de salida de "centrifugado"**, no de prensa de tornillo. Ninguna otra fuente usa 60 % como base. Propuesta: la app debe leer las cifras del registro del modelo Python, no tener las suyas.
 3. **Tres capacidades distintas** (1.2, 1.5 y 2.0 t/d) se usan como "la planta". Propuesta: nombrar cada una como escenario (piloto, app, torre MATLAB) y elegir una para el piloto en la decisión del 22-ene.
 4. El ajuste `breakevenPrice()` de la app baja de precio al subir el costo entre −25 y −21.6 USD/t (resuelto: `constants.ts` fija el precio en el vértice de la parábola).
 
 ## Pendiente para cerrar la tarea
 - Conseguir `pyrocell_sargassum_sim.m` (sigue sin aparecer) y confirmar sus valores. El MATLAB que sí está en el repo es `PyroCell_Completo_MATLAB.m` (tabla abajo).
-- ~~Que la app lea el registro~~ (hecho: `src/lib/constants.ts` importa `params.generated.json`).
+- ~~Que la app lea el registro~~ (hecho: `web/src/lib/constants.ts` importa `params.generated.json`).
 - Hallazgo 3 (qué capacidad es "la planta"): decisión DEC-06, pendiente.
 - Revisión de Carlo.
 

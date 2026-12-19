@@ -16,6 +16,9 @@ jobs:
     name: Type check, lint, tests y build
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
     steps:
       - uses: actions/checkout@v7
 
@@ -23,6 +26,7 @@ jobs:
         with:
           node-version: 22
           cache: npm
+          cache-dependency-path: web/package-lock.json
 
       - name: Instalar dependencias
         run: npm ci

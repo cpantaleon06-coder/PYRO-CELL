@@ -43,7 +43,7 @@ Regla del plan: cada compuerta se aprueba en reunión de dirección con acta, ev
 
 ### Estimación del modelo mientras no haya mediciones (E, 18-dic-2026)
 
-Sale de `src/data/results.generated.json` (modelo Python, línea de 2.0 t/d en 400 m²). Ruta T ≈ "Ruta A" (paca directa a pirólisis); ruta B del modelo ≈ "Planta integrada" (extracción + pirólisis del residuo). La maquila de alginato sola no está modelada. Rangos = extremos del rendimiento de biochar en el registro. **No sustituye las filas "medido" de arriba.**
+Sale de `web/src/data/results.generated.json` (modelo Python, línea de 2.0 t/d en 400 m²). Ruta T ≈ "Ruta A" (paca directa a pirólisis); ruta B del modelo ≈ "Planta integrada" (extracción + pirólisis del residuo). La maquila de alginato sola no está modelada. Rangos = extremos del rendimiento de biochar en el registro. **No sustituye las filas "medido" de arriba.**
 
 | Cifra (E) | Ruta T (paca → biochar) | Ruta B (alginato + biochar del residuo) |
 |---|---|---|
