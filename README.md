@@ -2,7 +2,7 @@
 
 **A digital simulation of a coastal circular-economy pipeline that turns Sargassum seaweed into biochar, energy, and clean water, while protecting the aquatic ecosystems the OneAquaHealth mission exists to defend.**
 
-![PYRO-CELL dashboard](./web/public/dashboard-screenshot.png)
+![PYRO-CELL dashboard](./docs/img/dashboard-screenshot.png)
 
 > **Pyro-Cell Engineering Platform (MVP)** — `#/plataforma` in the app: process diagram, mass, water, energy and arsenic balances, assumption register, scenario comparison and preliminary economics, computed in the browser from the Python model. See [docs/PLATAFORMA_MVP.md](docs/PLATAFORMA_MVP.md).
 
@@ -50,8 +50,8 @@ Plant layout: [`plano.m`](./legacy/matlab/plano.m), rendered interactively at `/
 
 A river interceptor stops plastic before it reaches the ocean, feeding a shore facility that either mechanically recycles it or pyrolyses it into oil. A separate reactor from the Sargassum line, because the chemistry is different.
 
-![River interceptor](./web/public/interceptor-rio.png)
-![Shore processing facility](./web/public/planta-rio.png)
+![River interceptor](./docs/img/interceptor-rio.png)
+![Shore processing facility](./docs/img/planta-rio.png)
 
 | Figure | Value | Basis |
 | --- | --- | --- |

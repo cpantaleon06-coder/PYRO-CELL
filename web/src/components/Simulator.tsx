@@ -41,7 +41,7 @@ const PRODUCTS: ((r: typeof m400.runs.low) => number)[] = [
 const SCALE: Record<PlantSize, number> = { 200: 1, 400: 1, 800: 5 / 2 };
 const amount = (p: number, size: PlantSize) =>
   mean2(size === 200 ? m200.runs : m400.runs, PRODUCTS[p] as never) * SCALE[size];
-const BAR_COLOR = ["bg-accent", "bg-carbon", "bg-energy", "bg-water"];
+const BAR_COLOR = ["bg-accent", "bg-text-muted", "bg-energy", "bg-water"];
 
 // ---- Gráfica del año ----
 const W = 600, H = 220, PAD = 16, TOP = 12, BOT = 28;
@@ -60,13 +60,13 @@ function YearChart({ m }: { m: number }) {
       <path d={area(RESERVE.map((v) => v * 0.7))} className="fill-accent-dim/60" />
       <path d={area(arr)} className="fill-accent/20" />
       <path d={smooth(arr)} className="fill-none stroke-accent" strokeWidth={3} strokeLinejoin="round" />
-      <line x1={PAD} x2={W - PAD} y1={Y(cap)} y2={Y(cap)} className="stroke-carbon" strokeWidth={2.5} strokeDasharray="2 7" strokeLinecap="round" />
+      <line x1={PAD} x2={W - PAD} y1={Y(cap)} y2={Y(cap)} className="stroke-text-primary" strokeWidth={2.5} strokeDasharray="2 7" strokeLinecap="round" />
       <g className={ease} style={{ transform: `translateX(${X(m)}px)` }}>
-        <line y1={TOP} y2={Y(0)} className="stroke-carbon" strokeWidth={2} />
-        <circle cy={Y(arr[m])} r={7} className="fill-paper stroke-carbon" strokeWidth={3} />
+        <line y1={TOP} y2={Y(0)} className="stroke-text-primary" strokeWidth={2} />
+        <circle cy={Y(arr[m])} r={7} className="fill-bg-deep stroke-text-primary" strokeWidth={3} />
       </g>
       {SHAPE.map((_, i) => (
-        <text key={i} x={X(i)} y={H - 8} textAnchor="middle" className={`font-display text-[15px] ${i === m ? "fill-carbon font-bold" : "fill-text-muted"}`}>
+        <text key={i} x={X(i)} y={H - 8} textAnchor="middle" className={`font-display text-[15px] ${i === m ? "fill-text-primary font-bold" : "fill-text-muted"}`}>
           {month(i).charAt(0).toUpperCase()}
         </text>
       ))}
@@ -100,7 +100,7 @@ export function Simulator() {
     [],
   );
   const pill = (on: boolean) =>
-    `rounded-full px-5 py-3 text-left transition-colors duration-300 ease-out ${on ? "bg-carbon text-paper-ink" : "bg-bg-panel text-text-primary hover:bg-bg-raised"}`;
+    `rounded-full px-5 py-3 text-left transition-colors duration-300 ease-out ${on ? "bg-accent text-on-accent" : "bg-bg-panel text-text-primary hover:bg-bg-raised"}`;
 
   return (
     <main className="min-h-screen pb-24">
@@ -123,7 +123,7 @@ export function Simulator() {
               {PLANT_SIZES.map((s) => (
                 <button key={s} type="button" aria-pressed={s === size} onClick={() => setSize(s)} className={pill(s === size)}>
                   <span className="block font-display text-xl font-semibold">{t.plant.sizes[s][0]}</span>
-                  <span className={`block text-sm ${s === size ? "text-paper-ink/75" : "text-text-secondary"}`}>{t.plant.sizes[s][1]}</span>
+                  <span className={`block text-sm ${s === size ? "text-on-accent/75" : "text-text-secondary"}`}>{t.plant.sizes[s][1]}</span>
                 </button>
               ))}
             </div>
@@ -138,7 +138,7 @@ export function Simulator() {
           <div className="space-y-5 rounded-3xl bg-bg-panel p-5 sm:p-8">
             <div className="flex flex-wrap gap-x-6 gap-y-2">
               <Legend swatch="bg-accent" label={t.sim.arrivals} />
-              <Legend swatch="border-2 border-dotted border-carbon" label={t.sim.processed} />
+              <Legend swatch="border-2 border-dotted border-text-primary" label={t.sim.processed} />
               <Legend swatch="bg-accent-dim" label={t.sim.reserve} />
             </div>
             <YearChart m={m} />
@@ -146,7 +146,7 @@ export function Simulator() {
               <button
                 type="button"
                 onClick={() => setPlaying((p) => !p)}
-                className="shrink-0 rounded-full bg-carbon px-6 py-3 font-medium text-paper-ink transition-colors duration-200 hover:bg-carbon-soft"
+                className="shrink-0 rounded-full bg-accent px-6 py-3 font-semibold text-on-accent transition-colors duration-200 hover:bg-accent-dim"
               >
                 {playing ? t.sim.pause : t.sim.play}
               </button>

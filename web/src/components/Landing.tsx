@@ -6,7 +6,7 @@ const PlantViewer = lazy(() => import("./PlantViewer"));
 
 const btn =
   "inline-flex items-center justify-center rounded-full px-6 py-3 font-display text-base font-semibold transition-colors duration-200 focus-visible:outline-2";
-const btnPrimary = `${btn} bg-accent-bright text-white hover:bg-accent`;
+const btnPrimary = `${btn} bg-accent text-on-accent hover:bg-accent-dim`;
 const btnGhost = `${btn} border border-paper-ink/40 text-paper-ink hover:bg-white/10`;
 
 const icon = { width: 28, height: 28, viewBox: "0 0 24 24", fill: "none", stroke: "currentColor", strokeWidth: 1.8, strokeLinecap: "round", strokeLinejoin: "round", "aria-hidden": true } as const;
@@ -32,7 +32,7 @@ function Kicker({ children }: { children: ReactNode }) {
 function Card({ icon: ic, title, body, dark }: { icon?: ReactNode; title: string; body: string; dark?: boolean }) {
   return (
     <li className={`lp-reveal rounded-3xl p-7 ${dark ? "bg-carbon-soft text-paper-ink" : "border border-border bg-bg-panel"}`}>
-      {ic && <div className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-accent text-white">{ic}</div>}
+      {ic && <div className="mb-5 grid h-12 w-12 place-items-center rounded-2xl bg-accent text-on-accent">{ic}</div>}
       <h3 className="font-display text-xl font-semibold">{title}</h3>
       <p className={`mt-2 ${dark ? "text-paper-ink/75" : "text-text-secondary"}`}>{body}</p>
     </li>
@@ -78,7 +78,7 @@ export function Landing() {
               <a key={id} href={`#${id}`} onClick={(e) => { e.preventDefault(); document.getElementById(id)?.scrollIntoView({ behavior: "smooth" }); }} className="text-paper-ink/80 transition-colors hover:text-white">{label}</a>
             ))}
           </nav>
-          <a href="#/simulador" className="ml-auto rounded-full bg-accent-bright px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-accent sm:ml-0">{t.nav.sim}</a>
+          <a href="#/simulador" className="ml-auto rounded-full bg-accent px-4 py-1.5 text-sm font-semibold text-on-accent transition-colors hover:bg-accent-dim sm:ml-0">{t.nav.sim}</a>
           <LangSwitch tone="dark" />
         </div>
       </header>

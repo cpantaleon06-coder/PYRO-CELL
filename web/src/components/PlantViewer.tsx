@@ -301,11 +301,11 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
               aria-pressed={s === size}
               onClick={() => setSize(s)}
               className={`rounded-full px-5 py-2.5 text-left transition-colors duration-200 ${
-                s === size ? "bg-accent text-white" : idle
+                s === size ? "bg-accent text-on-accent" : idle
               }`}
             >
               <span className="block font-display text-sm font-semibold">{t.plant.sizes[s][0]}</span>
-              <span className={`block text-xs ${s === size ? "text-white/80" : "opacity-75"}`}>{t.plant.sizes[s][1]}</span>
+              <span className={`block text-xs ${s === size ? "text-on-accent/80" : "opacity-75"}`}>{t.plant.sizes[s][1]}</span>
             </button>
           ))}
         </div>
@@ -328,7 +328,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
           onClick={() => setInside((v) => !v)}
           aria-pressed={inside}
           className={`absolute right-3 top-3 rounded-full px-4 py-2 text-sm font-display font-semibold transition-colors duration-200 ${
-            inside ? "bg-accent text-white" : "bg-white/10 text-paper-ink/85 hover:bg-white/20 hover:text-white"
+            inside ? "bg-accent text-on-accent" : "bg-white/10 text-paper-ink/85 hover:bg-white/20 hover:text-white"
           }`}
         >
           {inside ? t.plant.outside : t.plant.inside}
@@ -363,7 +363,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
             aria-pressed={a === area}
             onClick={() => setArea(a === area ? null : a)}
             className={`rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200 ${
-              a === area ? "bg-accent text-white" : idle
+              a === area ? "bg-accent text-on-accent" : idle
             }`}
           >
             {t.plant.areas[a][0]}

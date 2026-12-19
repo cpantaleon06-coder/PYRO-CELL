@@ -1,44 +1,48 @@
-@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Poppins:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500;600&display=swap');
+/* Tipografía redonda, alojada en el sitio (sin llamar a Google): Nunito variable (el navegador baja solo los subconjuntos que usa la página). */
+@import "@fontsource-variable/nunito/wght.css";
 @import "tailwindcss";
 
+/* Paleta Fibonacci (HSB), base #0047AB, H 215°; secuencia 5, 55, 89 (paleta de Carlo).
+   Referencias de diseño de EcoDelta: una sola familia, separación por tono y no por bordes,
+   píldoras para acciones, transiciones suaves. Modo claro en la página; modo oscuro en las
+   secciones "carbón" (encabezado, hero, visor). Cambiar la paleta es cambiar solo este bloque. */
 @theme {
-  --font-display: "Space Grotesk", sans-serif; /* encabezados, sans-serif limpio */
-  --font-body: "Poppins", sans-serif; /* cuerpo */
-  --font-data: "IBM Plex Mono", monospace; /* cifras */
+  --font-display: "Nunito Variable", "Nunito", Arial, sans-serif;
+  --font-body: "Nunito Variable", "Nunito", Arial, sans-serif;
+  --font-data: "Nunito Variable", "Nunito", Arial, sans-serif;
 
-  /* Tema claro "blanco papel" */
-  --color-bg-deep: #f4f1e9; /* fondo papel (cálido) */
+  /* modo claro */
+  --color-bg-deep: #f2f8ff; /* fondo: 215°, 5%, 100% */
   --color-bg-panel: #ffffff; /* tarjetas */
-  --color-bg-raised: #efece2; /* inputs / selects */
-  --color-border: #e4e0d4;
-  --color-border-strong: #cfc9b7;
+  --color-bg-raised: #e1ecfa; /* pistas, inputs: un escalón más de tono */
+  --color-border: #d3e2f5;
+  --color-border-strong: #a9c3e6;
+  --color-text-primary: #00132e; /* texto: 215°, 89% (aprox.), 18% */
+  --color-text-secondary: #2f4766;
+  --color-text-muted: #5b7290;
 
-  --color-text-primary: #17202b; /* tinta */
-  --color-text-secondary: #55606b;
-  --color-text-muted: #8a8f98;
+  --color-accent: #0047ab; /* primario: 215°, 100%, 67%. Identidad, botones, activo */
+  --color-accent-dim: #003780; /* hover del primario */
+  --color-accent-bright: #669ae3; /* acento: 215°, 55%, 89%. Destacados y chips */
+  --color-on-accent: #f2f8ff;
 
-  /* Acento: azul cobalto */
-  --color-accent: #1a46c9;
-  --color-accent-dim: #b7c4ee;
-  --color-accent-bright: #3f6dff; /* cobalto luminoso, para fondos carbon */
+  /* modo oscuro (secciones carbón) */
+  --color-carbon: #050e1a; /* fondo oscuro: 215°, 80%, 10% */
+  --color-carbon-soft: #0c1a2d; /* paneles sobre el fondo oscuro */
+  --color-paper: #f2f8ff;
+  --color-paper-ink: #f2f8ff; /* texto sobre oscuro */
 
-  /* Negro carbon y blanco papel, base de la landing */
-  --color-carbon: #16181d;
-  --color-carbon-soft: #1f242d;
-  --color-paper: #f4f1e9; /* bloques claros de la landing */
-  --color-paper-ink: #efece3; /* texto papel sobre carbon */
+  /* identidad de productos */
+  --color-energy: #e0a030;
+  --color-energy-dim: #f6e3bd;
+  --color-water: #3fa7d6;
+  --color-water-dim: #cfe9f5;
+  --color-surplus: #2e9e6b;
+  --color-surplus-dim: #cdeedd;
+  --color-deficit: #d9534f;
+  --color-deficit-dim: #f6d4d3;
 
-  /* Colores semánticos, ajustados para legibilidad sobre blanco (texto/estado/bordes).
-     Nota: las GRÁFICAS usan sus propios hex brillantes hardcodeados en los componentes,
-     así que estos tonos más profundos no cambian los colores de las gráficas. */
-  --color-energy: #b0740e;
-  --color-energy-dim: #e7c79a;
-  --color-water: #1e8a80;
-  --color-water-dim: #a9d9d3;
-  --color-surplus: #4e8c3f;
-  --color-surplus-dim: #b7d9ac;
-  --color-deficit: #c4472c;
-  --color-deficit-dim: #edb3a4;
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 body {
@@ -46,6 +50,8 @@ body {
   color: var(--color-text-primary);
   font-family: var(--font-body);
   line-height: 1.5; /* base de lectura en todo el sitio */
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
 }
 
 /* Los titulos necesitan un interlineado mas cerrado que el cuerpo */
@@ -67,13 +73,6 @@ h1, h2, h3 {
 /* ================= Landing ================= */
 
 /* Deriva organica de las capas del header: lenta, con desfase entre capas */
-@keyframes lp-drift {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(-2.5%, -1.2%, 0); }
-}
-.lp-drift-1 { animation: lp-drift 26s ease-in-out infinite; }
-.lp-drift-2 { animation: lp-drift 34s ease-in-out infinite reverse; }
-.lp-drift-3 { animation: lp-drift 44s ease-in-out infinite; }
 
 @keyframes lp-rise {
   from { opacity: 0; transform: translateY(18px); }
@@ -91,6 +90,6 @@ h1, h2, h3 {
 .lp-reveal.lp-in { opacity: 1; transform: none; }
 
 @media (prefers-reduced-motion: reduce) {
-  .lp-drift-1, .lp-drift-2, .lp-drift-3, .lp-rise { animation: none; }
+  .lp-rise { animation: none; }
   .lp-reveal { opacity: 1; transform: none; transition: none; }
 }

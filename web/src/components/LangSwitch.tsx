@@ -19,7 +19,7 @@ export function LangSwitch({ tone = "light" }: { tone?: "dark" | "light" }) {
             aria-pressed={on}
             onClick={() => setLang(code)}
             className={`rounded-full px-3 py-1 text-xs font-display font-semibold uppercase tracking-wider transition-colors duration-200 ${
-              on ? "bg-accent text-white" : idle
+              on ? "bg-accent text-on-accent" : idle
             }`}
           >
             {code}
