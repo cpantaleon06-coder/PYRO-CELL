@@ -192,6 +192,7 @@ class Planta:
         s.doc = App.newDocument("PyroCell_%d" % v)
         s.grupos, s.items, s.arq, s.libres, s.capas = {}, {}, [], [], {}
         s.instr, s.puestos, s.tubos, s.notas_arq = [], [], [], []
+        s.web = []                               # (grupo, nombre, forma, color, transp, capa, cat) para el visor web
 
     # ---------------- Infraestructura del documento ----------------
     def grupo(s, k):
@@ -214,6 +215,7 @@ class Planta:
             o.ViewObject.Transparency = transp
         capa = capa or ("exterior" if ext else capa_piso(piso))
         s.capas.setdefault(capa, []).append(o)
+        s.web.append((k, nombre, shape, color or COLOR.get(k, (0.7, 0.7, 0.7)), transp, capa, cat))
         if cat in ("equipo", "mueble", "persona"):
             it = s.items.setdefault(item or nombre, dict(sh=[], piso=piso, cat=cat, ext=ext))
             it["sh"].append(shape)
@@ -502,7 +504,8 @@ class Planta:
         """Digestores de concreto al oeste, en fila sobre y; el volumen total sale del modelo
         (pyrocell/scripts/energy_options.py -> v4_linea/energia_planta.json, TRH del registro)."""
         import json
-        V = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "v4_linea", "energia_planta.json")))["M%d" % s.v]["digester_m3"]
+        V = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "v4_linea", "energia_planta.json")))
+        V = V.get("M%d" % s.v, V["M800"])["digester_m3"]   # M1000 (5 t/d en horizontal) usa el valor de M800, misma t/d
         n, h = {200: 1, 400: 2, 800: 3}.get(s.v, 1), 6.0          # S: muro de 6 m, como los digestores agricolas de concreto
         r = math.sqrt(V / n / (math.pi * h))
         cx, paso = -2.3 - r, 2 * r + 1.0                              # borde este a 2.3 m del muro: deja pasar los colectores
@@ -1428,4 +1431,5 @@ def main():
         os._exit(0)
 
 
-main()
+if not os.environ.get("PYROCELL_SOLO_IMPORTAR"):   # exportar_web.py importa el modulo sin construir todo
+    main()
