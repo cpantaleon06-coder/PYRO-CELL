@@ -18,7 +18,9 @@ function useHashRoute() {
 export default function App() {
   const hash = useHashRoute();
   const isSim = /^#\/(simulador|dashboard|plataforma)/.test(hash);
-  useEffect(() => window.scrollTo(0, 0), [isSim]);
+  useEffect(() => {
+    window.scrollTo(0, 0);
+  }, [isSim]);
   return (
     <Suspense fallback={<div className="min-h-screen" aria-busy="true" />}>{isSim ? <Simulator /> : <Landing />}</Suspense>
   );

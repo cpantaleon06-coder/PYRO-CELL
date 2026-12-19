@@ -18,6 +18,8 @@ export interface PlantViewerProps {
   onSizeChange?: (size: PlantSize) => void;
   /** Oculta las píldoras de tamaño (cuando la página ya tiene su selector). */
   hideSizePicker?: boolean;
+  /** Fondo donde va el visor: cambia el contraste de píldoras y chips. */
+  tone?: "light" | "dark";
   className?: string;
 }
 
@@ -54,7 +56,7 @@ interface Stage {
   visible: boolean;
 }
 
-export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePicker, className = "" }: PlantViewerProps) {
+export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePicker, tone = "light", className = "" }: PlantViewerProps) {
   const { t } = useI18n();
   const [ownSize, setOwnSize] = useState<PlantSize>(400);
   const size = sizeProp ?? ownSize;
@@ -240,7 +242,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
     if (!s || status !== "ready") return;
     const box = new THREE.Box3();
     for (const m of s.parts) if (!area || extras(m).area === area) box.expandByObject(m);
-    frame(box, area ? 1.1 : 0.9);
+    frame(box, area ? 1.6 : 0.72);
   }, [area, status, frame]);
 
   // Clic o toque (sin arrastre) sobre una pieza: elige su área. Hover en escritorio.
@@ -283,6 +285,10 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
   }, [paint]);
 
   const info = area ? t.plant.areas[area] : null;
+  const idle =
+    tone === "dark"
+      ? "bg-white/10 text-paper-ink/85 hover:bg-white/20 hover:text-white"
+      : "bg-black/5 text-text-secondary hover:bg-black/10 hover:text-text-primary";
 
   return (
     <div className={`flex flex-col gap-4 ${className}`}>
@@ -295,11 +301,11 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
               aria-pressed={s === size}
               onClick={() => setSize(s)}
               className={`rounded-full px-5 py-2.5 text-left transition-colors duration-200 ${
-                s === size ? "bg-accent text-white" : "bg-black/5 text-text-primary hover:bg-black/10"
+                s === size ? "bg-accent text-white" : idle
               }`}
             >
               <span className="block font-display text-sm font-semibold">{t.plant.sizes[s][0]}</span>
-              <span className={`block text-xs ${s === size ? "text-white/80" : "text-text-secondary"}`}>{t.plant.sizes[s][1]}</span>
+              <span className={`block text-xs ${s === size ? "text-white/80" : "opacity-75"}`}>{t.plant.sizes[s][1]}</span>
             </button>
           ))}
         </div>
@@ -357,7 +363,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
             aria-pressed={a === area}
             onClick={() => setArea(a === area ? null : a)}
             className={`rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200 ${
-              a === area ? "bg-accent text-white" : "bg-black/5 text-text-secondary hover:bg-black/10 hover:text-text-primary"
+              a === area ? "bg-accent text-white" : idle
             }`}
           >
             {t.plant.areas[a][0]}

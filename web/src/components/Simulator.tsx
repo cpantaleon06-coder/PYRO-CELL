@@ -36,8 +36,9 @@ const PRODUCTS: ((r: typeof m400.runs.low) => number)[] = [
   (r) => r.biogas_MJ + r.pyrogas_MJ,
   (r) => r.water_evap_S_kg + r.water_evap_R_kg,
 ];
-// 800 no tiene caso propio en el modelo: dos plantas de 400 (escala con el caudal fresco).
-const SCALE: Record<PlantSize, number> = { 200: 1, 400: 1, 800: 2 };
+// 800 no tiene caso propio en el modelo: la química es lineal en masa, así que escala con el caudal
+// fresco (opción vertical de energy_options.py SITE: 5 t/d contra las 2 t/d de M400).
+const SCALE: Record<PlantSize, number> = { 200: 1, 400: 1, 800: 5 / 2 };
 const amount = (p: number, size: PlantSize) =>
   mean2(size === 200 ? m200.runs : m400.runs, PRODUCTS[p] as never) * SCALE[size];
 const BAR_COLOR = ["bg-accent", "bg-carbon", "bg-energy", "bg-water"];

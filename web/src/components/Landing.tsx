@@ -124,7 +124,7 @@ export function Landing() {
             </div>
             <div className="lp-reveal min-h-[24rem] overflow-hidden rounded-3xl bg-carbon-soft">
               {showPlant ? (
-                <Suspense fallback={<p className="p-8 text-paper-ink/70">{t.plant.loading}</p>}><PlantViewer /></Suspense>
+                <Suspense fallback={<p className="p-8 text-paper-ink/70">{t.plant.loading}</p>}><PlantViewer tone="dark" /></Suspense>
               ) : (
                 <p className="p-8 text-paper-ink/70">{t.plant.loading}</p>
               )}
