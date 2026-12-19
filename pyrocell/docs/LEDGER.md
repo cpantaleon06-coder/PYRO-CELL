@@ -33,7 +33,7 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | press_salt_to_liquor | {'type': 'uniform', 'low': 0.2, 'high': 0.6} | - | P | none | dissolved salt follows water removed in press; this is the share beyond water-proportional removal set to 0 in base |
 | press_as_to_liquor | {'type': 'uniform', 'low': 0.0, 'high': 0.2} | - | P | none |  |
 | press_dm_loss | {'type': 'uniform', 'low': 0.0, 'high': 0.05} | kg/kg DM | P | none | VINCENT: liquor 0 to 0.5 Brix |
-| press_throughput_t_h | {'type': 'uniform', 'low': 0.5, 'high': 5} | t fresh/h per press | P | none |  |
+| press_throughput_t_h | {'type': 'uniform', 'low': 0.2, 'high': 1.0} | t fresh/h per press | P | none | range requested from vendors in docs/plan-maestro/RFQ-paquete-cotizaciones.md (RFQ-01); a spec we ask for, not a quote; closes with the RFQ-01 20 kg trial |
 | extraction_k_per_h | {'type': 'uniform', 'low': 0.5, 'high': 3} | 1/h | P | none | no time series found; Y_inf reached within the stated hold |
 | na2co3_kg_per_kgDM | {'type': 'uniform', 'low': 0.1, 'high': 0.6} | kg/kg DM | P | none |  |
 | ethanol_loss_kg_per_kg_alg | {'type': 'uniform', 'low': 0.5, 'high': 5} | kg/kg alginate | P | none |  |

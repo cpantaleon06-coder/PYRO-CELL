@@ -167,7 +167,7 @@ params:
   - {name: press_salt_to_liquor, dist: {type: uniform, low: 0.2, high: 0.6}, unit: "-", tag: P, source: none, how: "dissolved salt follows water removed in press; this is the share beyond water-proportional removal set to 0 in base"}
   - {name: press_as_to_liquor, dist: {type: uniform, low: 0.0, high: 0.2}, unit: "-", tag: P, source: none}
   - {name: press_dm_loss, dist: {type: uniform, low: 0.0, high: 0.05}, unit: kg/kg DM, tag: P, source: none, how: "VINCENT: liquor 0 to 0.5 Brix"}
-  - {name: press_throughput_t_h, dist: {type: uniform, low: 0.5, high: 5}, unit: t fresh/h per press, tag: P, source: none}
+  - {name: press_throughput_t_h, dist: {type: uniform, low: 0.2, high: 1.0}, unit: t fresh/h per press, tag: P, source: none, how: "range requested from vendors in docs/plan-maestro/RFQ-paquete-cotizaciones.md (RFQ-01); a spec we ask for, not a quote; closes with the RFQ-01 20 kg trial"}
   - {name: extraction_acid_T_C, value: 50, unit: C, tag: V, source: TNO2026, how: "fucoidan step 50 C, 3 h, pH 4.5"}
   - {name: extraction_acid_time_h, value: 3, unit: h, tag: V, source: TNO2026}
   - {name: extraction_LS_acid, value: 10, unit: g/g DM, tag: V, source: TNO2026}
