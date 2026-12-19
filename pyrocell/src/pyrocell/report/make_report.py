@@ -156,7 +156,7 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
 
     q = lambda k: df[k].replace([np.inf, -np.inf], np.nan).quantile([0.05, 0.5, 0.95]).round(2).tolist()
     summ = {"scenario": name, "git": git, "F_t_d": F, "deterministic_central": {k: base[k] for k in base},
-            "closure_central": det["checks"], "biosteam_tea_central": bst_res, "breakeven_alginate_USD_kg": p_be, "breakeven_scale_t_d": s_be,
+            "closure_central": det["checks"], "energy_breakdown_central": det["energy_breakdown"], "biosteam_tea_central": bst_res, "breakeven_alginate_USD_kg": p_be, "breakeven_scale_t_d": s_be,
             "P_NPV_gt_0": float((df.NPV_MUSD > 0).mean()), "mc_n": len(df), "convergence_rel_change_last10pct": conv,
             "p5_p50_p95": {k: q(k) for k in ("alginate_t", "biochar_t", "self_sufficiency", "NPV_MUSD", "util", "As_alginate_mgkg")},
             "area_infeasible_share": float(np.isinf(df.area_m2).mean()),
@@ -174,6 +174,9 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
            f"- NPV standard deviation, aleatory only: {summ['NPV_sd_aleatory']:.2f} MUSD; epistemic only: {summ['NPV_sd_epistemic']:.2f} MUSD.",
            "", "## Energy, water, arsenic (central values, per day)", "",
            f"- Self-sufficiency {e['self_sufficiency']:.2f}. External fuel {e['external_fuel_MJ']:.0f} MJ/day.",
+           f"- Electricity by equipment {det['energy_breakdown']['electrical']['total_equipment_kWh']:.0f} kWh/day vs lump {det['energy_breakdown']['electrical']['lump_kWh']:.0f} kWh/day (ratio {det['energy_breakdown']['electrical']['elec_ratio_equipment_to_lump']:.2f}); thermal kept apart.",
+           f"- Drying: {det['energy_breakdown']['thermal']['drying']['MJ_per_kg_water']:.2f} MJ/kg water, efficiency {det['energy_breakdown']['thermal']['drying']['efficiency']:.2f}. Gas energy available after conditioning {det['energy_breakdown']['gases']['available_heat_MJ']:.0f} of {det['energy_breakdown']['gases']['raw_chemical_MJ']:.0f} MJ/day raw.",
+           f"- Press: {det['energy_breakdown']['press']['hours_needed_h_d']:.1f} h/day needed of {det['energy_breakdown']['press']['operating_h_d']:.0f} h/day ({'keeps up' if det['energy_breakdown']['press']['keeps_up'] else 'CANNOT KEEP UP'}).",
            f"- Water: {json.dumps({k: round(x, 2) for k, x in wtr.items()})} m3/day.",
            f"- Closure (whole plant, central values): mass {det['checks'][0]['mass_rel']:.1e}, arsenic {det['checks'][0]['As_rel']:.1e} of the arsenic input (limit 1e-6).",
            f"- Arsenic mg/kg: {json.dumps({k: round(x, 1) for k, x in det['arsenic_mgkg'].items()})}. No food or fertilizer limit was verified in the sources opened, so no pass or fail is stated.",

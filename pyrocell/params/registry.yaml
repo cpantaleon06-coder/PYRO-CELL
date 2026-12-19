@@ -201,6 +201,21 @@ params:
   - {name: chp_capex_usd_kwe, value: 2000, unit: USD/kWe, tag: S, source: none, how: "engines under 100 kWe, about twice the 250 kWe price, NOT VERIFIED"}
   - {name: chp_om_usd_kwh, value: 0.015, unit: USD/kWh e, tag: S, source: none}
   - {name: elec_kwh_per_t_fresh, dist: {type: uniform, low: 30, high: 150}, unit: kWh/t fresh, tag: P, source: none, how: "all nodes together"}
+  # ---------------- energy breakdown (m12-energia), report only; tea.py keeps elec_kwh_per_t_fresh ----------------
+  - {name: pump_wash_kwh_per_t, dist: {type: uniform, low: 0.2, high: 2}, unit: kWh/t wash water, tag: P, source: none, how: "needs pump quote with head and flow"}
+  - {name: pump_extraction_kwh_per_t, dist: {type: uniform, low: 0.2, high: 2}, unit: kWh/t extraction liquid, tag: P, source: none, how: "slurry pumps; needs quote"}
+  - {name: pump_digester_kwh_per_t, dist: {type: uniform, low: 0.3, high: 3}, unit: kWh/t digester feed, tag: P, source: none, how: "feed and recirculation pumps; needs quote"}
+  - {name: mixer_kwh_per_t, dist: {type: uniform, low: 0.5, high: 5}, unit: kWh/t extraction liquid, tag: P, source: none, how: "extraction agitators; needs quote with motor rating"}
+  - {name: conveyor_kwh_per_t, dist: {type: uniform, low: 0.5, high: 5}, unit: kWh/t fresh, tag: P, source: none, how: "conveyors and augers; needs quote"}
+  - {name: dryer_fan_kwh_per_t_evap, dist: {type: uniform, low: 10, high: 60}, unit: kWh/t water evaporated, tag: P, source: none, how: "air fans of the heated-air dryer; needs quote"}
+  - {name: press_operating_h_per_d, value: 20, unit: h/d, tag: S, source: none, how: "hours per day the press line can run (cleaning, shift changes); one press"}
+  - {name: T_ambient_C, dist: {type: triangular, low: 24, mode: 27, high: 31}, unit: C, tag: S, source: none, how: "Puerto Morelos feed temperature, NOT VERIFIED; 27 C is an assumed mean"}
+  - {name: T_digester_C, dist: {type: uniform, low: 35, high: 40}, unit: C, tag: S, source: none, how: "mesophilic range, design choice"}
+  - {name: digester_wall_loss_frac, dist: {type: uniform, low: 0.05, high: 0.4}, unit: share of warm-up heat, tag: P, source: none, how: "tank wall loss, needs insulation design"}
+  - {name: extraction_loss_frac, dist: {type: uniform, low: 0.05, high: 0.25}, unit: share of extraction heat, tag: S, source: none, how: "tank and piping loss, NOT VERIFIED"}
+  - {name: pyrogas_conditioning_loss, dist: {type: uniform, low: 0.02, high: 0.15}, unit: share of pyrolysis gas and oil chemical energy, tag: P, source: none, how: "tar and condensate removal; needs pilot"}
+  - {name: biogas_conditioning_loss, dist: {type: uniform, low: 0.01, high: 0.08}, unit: share of CH4 energy, tag: P, source: none, how: "H2S and moisture removal (flare of purge, slip); needs quote"}
+  - {name: biogas_burner_eff, value: 0.85, unit: "-", tag: S, source: none, how: "same as the boiler 0.85 hardcoded in flowsheet.py, NOT VERIFIED"}
   - {name: elec_price, dist: {type: uniform, low: 0.08, high: 0.20}, unit: USD/kWh, tag: S, source: none}
   - {name: external_fuel_price, dist: {type: uniform, low: 10, high: 25}, unit: USD/GJ, tag: S, source: none, how: "LPG or diesel heat, NOT VERIFIED"}
   - {name: eur_usd, value: 1.08, unit: USD/EUR, tag: S, source: none, how: "conversion for TNO prices, NOT VERIFIED for 2026"}
