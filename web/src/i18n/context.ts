@@ -6,13 +6,8 @@ export interface I18n {
   lang: Lang;
   setLang: (lang: Lang) => void;
   t: Dict;
-  locale: string;
-  /** Número con separadores del idioma y `digits` decimales fijos. */
-  n: (value: number, digits?: number) => string;
-  /** Porcentaje (recibe 0-100) con la convención del idioma: "30%" o "30 %". */
-  p: (value: number, digits?: number) => string;
-  /** Nombre del mes a partir de la clave "Jan"…"Dec" de constants.ts. */
-  month: (key: string, style?: "long" | "short") => string;
+  /** Nombre corto del mes, 0 = enero. */
+  month: (i: number) => string;
 }
 
 export const I18nContext = createContext<I18n | null>(null);

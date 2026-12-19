@@ -260,18 +260,6 @@ const FLAG_TEXT: Record<
     invalidGps: "Invalid or missing GPS coordinates.",
     outOfZone: "Location outside the known sargassum zones (Mexican Caribbean / Gulf of Mexico).",
   },
-  fr: {
-    invalidTonnage: "Tonnage déclaré invalide (doit être un nombre positif).",
-    tonnageRange: "Tonnage ({0} t) hors de la plage plausible [{1}, {2}] t pour une observation ponctuelle.",
-    invalidGps: "Coordonnées GPS invalides ou absentes.",
-    outOfZone: "Emplacement hors des zones de sargasses connues (Caraïbes mexicaines / golfe du Mexique).",
-  },
-  pt: {
-    invalidTonnage: "Tonelagem informada inválida (deve ser um número positivo).",
-    tonnageRange: "Tonelagem ({0} t) fora da faixa plausível [{1}, {2}] t para uma observação pontual.",
-    invalidGps: "Coordenadas GPS inválidas ou ausentes.",
-    outOfZone: "Localização fora das zonas de sargaço conhecidas (Caribe mexicano / Golfo do México).",
-  },
 };
 
 export function deterministicAnomalyFlags(input: CitizenObservationInput, lang: Lang = "es"): string[] {

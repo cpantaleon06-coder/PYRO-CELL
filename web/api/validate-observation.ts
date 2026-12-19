@@ -34,8 +34,6 @@ const VALID_MORPHOTYPES: Morphotype[] = ["S_natans_I", "S_natans_VIII", "S_fluit
 const OUTPUT_LANGUAGE: Record<Lang, string> = {
   es: "español",
   en: "inglés (English)",
-  fr: "francés (français)",
-  pt: "portugués de Brasil (português do Brasil)",
 };
 
 /** Mensajes que el usuario sí puede llegar a ver desde el formulario. */
@@ -56,20 +54,6 @@ const MSG: Record<
     noExplanation: "The model returned no explanation; flagged for human review.",
     unparseableFlag: "The model returned a response that could not be read as JSON.",
     unparseable: "The model's response could not be interpreted; the observation is left for human review.",
-  },
-  fr: {
-    invalid: "Des champs requis sont manquants ou invalides (description, tonnage, latitude/longitude).",
-    unreachable: "Impossible de joindre le modèle Groq.",
-    noExplanation: "Le modèle n'a fourni aucune explication ; signalé pour révision humaine.",
-    unparseableFlag: "Le modèle a renvoyé une réponse illisible en JSON.",
-    unparseable: "La réponse du modèle n'a pas pu être interprétée ; l'observation est laissée à une révision humaine.",
-  },
-  pt: {
-    invalid: "Campos obrigatórios ausentes ou inválidos (descrição, tonelagem, latitude/longitude).",
-    unreachable: "Não foi possível contatar o modelo do Groq.",
-    noExplanation: "O modelo não forneceu explicação; marcado para revisão humana.",
-    unparseableFlag: "O modelo devolveu uma resposta que não pôde ser lida como JSON.",
-    unparseable: "Não foi possível interpretar a resposta do modelo; a observação fica para revisão humana.",
   },
 };
 
