@@ -39,6 +39,17 @@ def elements(s):
     return e
 
 
+def closure(ins, outs):
+    """Closure errors kept as numbers: total mass and largest element relative to total input,
+    arsenic relative to the arsenic input (a trace element would hide inside a mass-relative error)."""
+    a, b = elements(add(*ins)), elements(add(*outs))
+    tot = max(mass(add(*ins)), 1e-12)
+    return {"mass_rel": abs(sum(a.values()) - sum(b.values())) / tot,
+            "element_rel_max": max(abs(a[k] - b[k]) for k in a) / tot,
+            "As_in_kg": a["As"], "As_out_kg": b["As"],
+            "As_rel": abs(a["As"] - b["As"]) / a["As"] if a["As"] > 0 else 0.0}
+
+
 def check(ins, outs, tol=1e-6, name="unit"):
     """Raise if total mass or any element does not close within tol (relative to total input)."""
     a, b = elements(add(*ins)), elements(add(*outs))

@@ -24,6 +24,9 @@ def to_moisture(s, wb):
     return out, vap
 
 
+AS_TOL = 1e-6   # relative to the arsenic input, same limit as every other closure
+
+
 def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_route="B", yield_mode="registry", chp=False, heat_recovery=False, wet_extraction=False):
     """dryer "heated": all evaporation from fuel heat; "heat_pump": closed-loop heat pump dryer, electricity only;
     "hybrid": the plant's own spare heat dries first, the heat pump the rest (no bought fuel for drying).
@@ -125,6 +128,10 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
         outs += [S["film"], f["film_waste"], f["vapour"]]
         ins += [_film_inputs(a, f)]
     B.check(ins, outs, name="whole plant")
+    c = B.closure(ins, outs)
+    if c["As_rel"] > AS_TOL:   # Master Plan 5.7: arsenic must not vanish
+        raise AssertionError(f"whole plant: arsenic closure error {c['As_rel']:.2e}")
+    r["checks"].append({"node": "whole plant", **c})
     return r
 
 

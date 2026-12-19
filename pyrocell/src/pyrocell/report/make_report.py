@@ -156,7 +156,7 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
 
     q = lambda k: df[k].replace([np.inf, -np.inf], np.nan).quantile([0.05, 0.5, 0.95]).round(2).tolist()
     summ = {"scenario": name, "git": git, "F_t_d": F, "deterministic_central": {k: base[k] for k in base},
-            "biosteam_tea_central": bst_res, "breakeven_alginate_USD_kg": p_be, "breakeven_scale_t_d": s_be,
+            "closure_central": det["checks"], "biosteam_tea_central": bst_res, "breakeven_alginate_USD_kg": p_be, "breakeven_scale_t_d": s_be,
             "P_NPV_gt_0": float((df.NPV_MUSD > 0).mean()), "mc_n": len(df), "convergence_rel_change_last10pct": conv,
             "p5_p50_p95": {k: q(k) for k in ("alginate_t", "biochar_t", "self_sufficiency", "NPV_MUSD", "util", "As_alginate_mgkg")},
             "area_infeasible_share": float(np.isinf(df.area_m2).mean()),
@@ -175,6 +175,7 @@ def run(scenario_path, n_mc=2000, years=10, sobol_N=256):
            "", "## Energy, water, arsenic (central values, per day)", "",
            f"- Self-sufficiency {e['self_sufficiency']:.2f}. External fuel {e['external_fuel_MJ']:.0f} MJ/day.",
            f"- Water: {json.dumps({k: round(x, 2) for k, x in wtr.items()})} m3/day.",
+           f"- Closure (whole plant, central values): mass {det['checks'][0]['mass_rel']:.1e}, arsenic {det['checks'][0]['As_rel']:.1e} of the arsenic input (limit 1e-6).",
            f"- Arsenic mg/kg: {json.dumps({k: round(x, 1) for k, x in det['arsenic_mgkg'].items()})}. No food or fertilizer limit was verified in the sources opened, so no pass or fail is stated.",
            f"- Drying area for 95 % reliability (heated air, Phase 1 surrogate): {base['area_m2']:.0f} m2 at central X_eq. Share of draws where no area works: {summ['area_infeasible_share']:.2f}.",
            "", "## Dynamic layer over sampled weather years", "", dyn.round(2).to_markdown(index=False), "",
