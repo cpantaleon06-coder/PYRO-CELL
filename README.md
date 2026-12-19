@@ -44,7 +44,7 @@ Pelagic Sargassum is intercepted on the Quintana Roo shoreline and converted int
 | Energy self-sufficiency (400 m²) | route B 21–28 %; route T 35–66 % (the rest is external fuel) | Python model, E |
 | Seasonal buffer | 22.5 t / 112.6 m³ / 49 days (400 m²); 7.8 t (200 m², route B) | **Own design decision** (49 days of the model's bale output) |
 
-Plant layout: [`plano.m`](./plano.m), rendered interactively at `/planta-3d.html`.
+Plant layout: [`plano.m`](./legacy/matlab/plano.m), rendered interactively at `/planta-3d.html`.
 
 ### Stream 02 — River-Limpieza *(new design)*
 
@@ -63,7 +63,7 @@ A river interceptor stops plastic before it reaches the ocean, feeding a shore f
 | Pyrolysis oil yield | 65 % → 11,375 kg/day | **Assumption**, typical literature figure, not measured here |
 | Non-plastic fraction | 30 % → 15,000 kg/day | To external waste management |
 
-**Open item:** plastic pyrolysis needs off-gas treatment, and its regulatory classification in Mexico is still unverified. Model: [`rio-limpieza.m`](./rio-limpieza.m).
+**Open item:** plastic pyrolysis needs off-gas treatment, and its regulatory classification in Mexico is still unverified. Model: [`rio-limpieza.m`](./legacy/matlab/rio-limpieza.m).
 
 ### Stream 03 — Organic waste *(concept)*
 
@@ -75,11 +75,11 @@ Anaerobic digestion and composting for the organic fraction that currently ends 
 
 Frontend is React + Vite + TypeScript + Tailwind v4 + Recharts, deployed to Vercel. All physical and economic constants live in one typed module (`src/lib/constants.ts`), each with a source comment, so the UI can never silently drift from the research behind it.
 
-Independent of the web app, we modeled the original single-tower plant (1,500 kg/day at 82% moisture) in MATLAB. [`sargazo.m`](./sargazo.m) is the mass and energy balance, with its constants in [`constantes.m`](./constantes.m). The original `sargazo.m` and `constantes.mlx` were never published in this repository; the versions here are reconstructions (December 2026) of the first web model. [`plano.m`](./plano.m) is a 3D plant layout covering intake and centrifuging, the solar drying stage, the pyrolysis reactor with a CSP/syngas hybrid heating architecture, and a biochar filter bank for water treatment, including a thermal regeneration loop back into the reactor for spent filter media. [`rio-limpieza.m`](./rio-limpieza.m) models stream 2: a river interceptor feeding an on-shore processing plant. The shared helper [`draw_box.m`](./draw_box.m) lets both layouts run in MATLAB and Octave.
+Independent of the web app, we modeled the original single-tower plant (1,500 kg/day at 82% moisture) in MATLAB. [`sargazo.m`](./legacy/matlab/sargazo.m) is the mass and energy balance, with its constants in [`constantes.m`](./legacy/matlab/constantes.m). The original `sargazo.m` and `constantes.mlx` were never published in this repository; the versions here are reconstructions (December 2026) of the first web model. [`plano.m`](./legacy/matlab/plano.m) is a 3D plant layout covering intake and centrifuging, the solar drying stage, the pyrolysis reactor with a CSP/syngas hybrid heating architecture, and a biochar filter bank for water treatment, including a thermal regeneration loop back into the reactor for spent filter media. [`rio-limpieza.m`](./legacy/matlab/rio-limpieza.m) models stream 2: a river interceptor feeding an on-shore processing plant. The shared helper [`draw_box.m`](./legacy/matlab/draw_box.m) lets both layouts run in MATLAB and Octave.
 
 The current plant is the PyroCell modular line: its process model is the Python package in [`pyrocell/`](./pyrocell/README.md), its FreeCAD layout is in [`cad/`](./cad/), and its design documents are in [`docs/`](./docs/README.md). The MATLAB files describe the earlier design and do not follow it.
 
-`PyroCell_Completo_MATLAB.m` is a standalone MATLAB app (uses `uifigure` and `exportgraphics`, so MATLAB R2020a or later) with 8 tabs: mass balance and moisture stages, arsenic cleanup by stage, Atlantic drift routes, satellite arrival radar, machinery and CAPEX, six economic models, by-products per stage, and a downloads center for figures and code. Run it with `PyroCell_Completo_MATLAB` from the repo root. Its calculations are ported to C++ in [`cpp/`](./cpp/). Its parameters do not match the Python model registry (see `docs/plan-maestro/registro-parametros-conciliacion.md`), so it is not a source of design values.
+`PyroCell_Completo_MATLAB.m` is a standalone MATLAB app (uses `uifigure` and `exportgraphics`, so MATLAB R2020a or later) with 8 tabs: mass balance and moisture stages, arsenic cleanup by stage, Atlantic drift routes, satellite arrival radar, machinery and CAPEX, six economic models, by-products per stage, and a downloads center for figures and code. All MATLAB files, and the C++ port of this app, are in [`legacy/matlab/`](./legacy/matlab/README.md): reference only, not maintained. Its parameters do not match the Python model registry (see `docs/plan-maestro/registro-parametros-conciliacion.md`), so it is not a source of design values.
 
 ## Challenges we ran into
 

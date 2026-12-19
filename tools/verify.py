@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """The single quality gate. Exit 0 means the task may be committed.
-Steps: tests, ledger regeneration, C++ engine build and tests (skipped with a message when there is no
-toolchain), memory caps, banned characters in new text files.
+Steps: tests, ledger regeneration, memory caps, banned characters in new text files.
+No C++ build step until a kernel is ported (PLAN.md M1.5.5, DECISIONS.md 2026-12-19).
 Use --smoke to also run a very small scenario (needs network once for weather cache and phase1 results).
 """
-import os, pathlib, shutil, subprocess, sys
+import os, pathlib, subprocess, sys
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 PKG = ROOT / "pyrocell"
@@ -30,43 +30,6 @@ def check_python():
     return ok
 
 
-def vs_path():
-    """Visual Studio or Build Tools folder that has the C++ compiler (Windows only), or None."""
-    vswhere = pathlib.Path(os.environ.get("ProgramFiles(x86)", "")) / "Microsoft Visual Studio/Installer/vswhere.exe"
-    if os.name != "nt" or not vswhere.is_file():
-        return None
-    out = subprocess.run([str(vswhere), "-latest", "-products", "*", "-requires", "Microsoft.VisualStudio.Component.VC.Tools.x86.x64",
-                          "-property", "installationPath"], capture_output=True, text=True).stdout.strip()
-    return pathlib.Path(out) if out else None
-
-
-def engine_step():
-    """Build engine/ with CMake and run ctest. Returns None (ok or skipped) or the name of what failed."""
-    src, build = ROOT / "engine", ROOT / "engine/build"
-    if not (src / "CMakeLists.txt").is_file():
-        print("ENGINE SKIPPED: engine/CMakeLists.txt does not exist")
-        return None
-    vs = vs_path()
-    cmake = shutil.which("cmake")
-    if not cmake and vs:
-        bundled = vs / "Common7/IDE/CommonExtensions/Microsoft/CMake/CMake/bin/cmake.exe"
-        cmake = str(bundled) if bundled.is_file() else None
-    if not cmake:
-        print("ENGINE SKIPPED: CMake not found. The C++ engine was NOT built or tested on this machine.")
-        return None
-    if not vs and not os.environ.get("CXX") and not any(shutil.which(c) for c in ("c++", "g++", "clang++", "cl")):
-        print("ENGINE SKIPPED: no C++ compiler found. The C++ engine was NOT built or tested on this machine.")
-        return None
-    ctest = str(pathlib.Path(cmake).with_name("ctest" + pathlib.Path(cmake).suffix))
-    if run([cmake, "-S", str(src), "-B", str(build)]):
-        return "engine configure"
-    if run([cmake, "--build", str(build), "--config", "Release"]):
-        return "engine build"
-    if run([ctest, "--test-dir", str(build), "-C", "Release", "--output-on-failure", "--no-tests=error"]):
-        return "engine tests"
-    return None
-
-
 def changed_text_files():
     out = subprocess.run(["git", "status", "--porcelain", "--untracked-files=all"], cwd=ROOT, capture_output=True, text=True).stdout
     for line in out.splitlines():
@@ -85,9 +48,6 @@ def main():
         fails.append("tests")
     if run([PY, "-m", "pyrocell.cli", "ledger"], cwd=PKG):
         fails.append("ledger")
-    engine = engine_step()
-    if engine:
-        fails.append(engine)
     if run([sys.executable, "tools/mem.py", "check"]):
         fails.append("memory caps (compact with the scribe agent)")
     bad = [str(p.relative_to(ROOT)) for p in changed_text_files() if EM_DASH in p.read_text(encoding="utf-8", errors="ignore")]

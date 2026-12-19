@@ -10,3 +10,4 @@ Format: date | decision | reason | source
 2026-12-18 | Parity test runs the Python ODE at rtol 1e-12 | At the current rtol 1e-9 Python itself is off by up to 8.9e-10, so a correct kernel could fail | docs/engine/MATLAB_PORT.md
 2026-12-18 | Sampling (LHS, Sobol, supply) stays in Python; C++ evaluates the sample matrix | Same draws in both engines, no extra random library | docs/engine/MATLAB_PORT.md
 2026-12-18 | The Master Plan file is confidential: local only, in `.gitignore`. Secrets go in `.env` (already ignored) | The GitHub repo is public. Other machines need a copy of the file by hand | Carlo in chat
+2026-12-19 | MATLAB is legacy (`legacy/matlab/`, with the old `cpp/` port), not ported. C++ not needed yet; CMake step removed from verify until a kernel is ported | plant_60 with mc 5000 and Sobol 1024 runs in 5.2 min (< 10 min rule); hot spot is the pyrolysis ODE | Carlo correction 2026-12-18, STATE.md

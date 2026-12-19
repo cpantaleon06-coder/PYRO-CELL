@@ -23,7 +23,8 @@ gate M0: passed. Simulated numbers below come from git a5800df (stamped 712cb2a 
   - plant_60: alginate_price_usd 0.808, dryer_heat_eff 0.050, external_fuel_price 0.036, capex_scale_exponent 0.017, residue_moisture_wb 0.008
 - Tags in the registry: V 56, E 0, S 43, P 32, M 0 (total 131).
 - Heat self-sufficiency 0.24. No drying area reaches the reliability target in 55 % of the draws.
-- Time: Phase 1 about 21 min, the 3 scenarios in parallel about 5 min.
+- Time (Linux, 12 cores, 2026-12-19): Phase 1 861 s (14.4 min). `pyrocell run plant_60 --mc 5000 --sobol-n 1024` 314 s (5.2 min, one core), 1.1 GB peak.
+- Profile of that run (cProfile, 450 s with overhead): Sobol 358 s, Monte Carlo 35 s, drying yard 30 s. 92 % is the pyrolysis ODE (`units/pyrolysis.batch` via scipy `solve_ivp` LSODA, 69,527 solves); `rhs` + `rates` 174 s. Under 10 min, so no C++ (DECISIONS.md).
 
 ## How to read them
 - Every number is simulated. Alginate price and the CAPEX exponent are S (assumed), and they decide the result.
@@ -39,7 +40,7 @@ gate M0: passed. Simulated numbers below come from git a5800df (stamped 712cb2a 
 
 ## Next
 1. M1.2(a) arsenic closure error in every report, then (b), (c), (d)
-2. M1.5.2 pybind11 binding, M1.5.3 drying yard kernel
+2. If runs grow past 10 min: vectorize or port `pyrolysis.rhs` first (the measured hot spot)
 3. M1.3 tag M, M1.4 owners of P parameters
 
 ## Blocked (see NEEDS_CARLO.md)

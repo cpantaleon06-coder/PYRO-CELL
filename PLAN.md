@@ -14,21 +14,19 @@ GATE M0: `python tools/verify.py` exits 0.
 
 ## M1 Align the model to the Master Plan
 - [x] M1.1 | auditor | `docs/engine/GAP.md`: one table, Master Plan item vs code status (done, partial, missing) vs file. Items: 5.1 preprocessing, 5.2 wash alternatives W0-W3, 5.3 water recirculation with salt build-up, 5.6 digestion A-E, 5.7 arsenic closure error, 5.8 energy (CPV and CSP separate, no free hydro), 8.1 lot traceability, 9.4 three scenarios | table has no empty cells
-- [ ] M1.2 | modeler | implement the missing items in this order: (a) arsenic closure error in every report, (b) water balance with salt accumulation, (c) conservative/base/optimized scenarios, (d) lot id in outputs, (e) wash W0-W3, (f) digestion A-E | each item has a test; closure within 1e-6
+- [ ] M1.2 | modeler | implement the missing items in this order: (a) arsenic closure error in every report, (b) water balance with salt accumulation, (c) conservative/base/optimized scenarios, (d) lot id in outputs, (e) wash W0-W3, (f) digestion A-E, (g) energy balance check: thermal, electrical and recovered chemical energy are kept separate, and the heating value of a sold product is never counted as free process energy | each item has a test; closure within 1e-6; (g) has a test that fails if a product's heating value reduces external fuel or electricity
 - [ ] M1.3 | data-curator | add tag M to the registry loader, ledger and tests; add the 7 new parameters of Parameter Register v1 if not present (`docs/plan-maestro/registro-parametros-conciliacion.md`) | `pyrocell ledger` shows V/E/S/P/M counts
 - [ ] M1.4 | data-curator | for each P parameter: owner, test that closes it (PC-01..04, BMP A-E in `docs/plan-maestro/test-plan-PC01-PC04.md`), cheapest source option | column added to ledger
 GATE M1: verify OK; auditor confirms no balance leaks and no tag was raised without a source.
 
-## M1.5 MATLAB to C++ (stack change approved by Carlo, 2026-12-18)
-Inventory, findings and the parity rule: `docs/engine/MATLAB_PORT.md`. Python stays the reference. C++17, CMake, standard library plus pybind11. Order follows measured cost.
-- [x] M1.5.1 | modeler | inventory, `engine/` skeleton with the balance closure kernel, engine step in `tools/verify.py` (skips with a message if there is no toolchain) | `python tools/verify.py` prints `100% tests passed` for ctest
-- [ ] M1.5.2 | modeler | pybind11 module `pyrocell_native`, `PYROCELL_ENGINE=python` (default) or `cpp`, parity test file; add pybind11 to `pyrocell/pyproject.toml` and `requirements.lock` | `python -m pytest -q pyrocell/tests/test_engine_parity.py` passes, and skips with a message when the module is not built
-- [ ] M1.5.3 | modeler | drying yard kernel (`dryer.step_lumped`, `dryer.yard_year`), the slowest part | `python -m pytest -q pyrocell/tests/test_engine_parity.py -k yard` within 1e-9 on the 3 scenarios; Phase 1 time before and after in STATE.md
-- [ ] M1.5.4 | modeler | steady flowsheet units (press, extraction, pyrolysis ODE, digestion) and the loop that evaluates a Monte Carlo or Sobol sample matrix; sampling stays in Python; the parity test runs the Python ODE at rtol 1e-12 | `python -m pytest -q pyrocell/tests/test_engine_parity.py -k "flowsheet or sampling"` within 1e-9 on the 3 scenarios, same `mc.csv` inputs
-- [ ] M1.5.5 | modeler | MATLAB route model (`cadena`, `pirolisis`, `grado`, `planta`, 140-route ranking, six business cases); inputs in a data file marked UNVERIFIED; not used by `pyrocell decide` | golden run made with Octave from the original functions and saved as a fixture; `ctest --test-dir engine/build -C Release -R matlab_route` matches the golden run within 1e-9
-- [ ] M1.5.6 | modeler | `git mv` the 6 MATLAB files together to `legacy/matlab/`, fix links in `README.md` (after M1.5.5, or earlier if Carlo drops the route model) | `git ls-files "*.m" ":!legacy/matlab"` prints nothing
-- [ ] M1.5.7 | auditor | confirm parity numbers, no Python kernel deleted, no untagged MATLAB value in a decision output | PASS
-GATE M1.5: verify OK with the engine step run (not skipped) on this machine; parity test green on `unit_200`, `unit_400`, `plant_60`.
+## M1.5 Speed check, then C++ only where measured (correction by Carlo, 2026-12-18)
+The MATLAB files are legacy and are not ported (`legacy/matlab/`). Python stays the reference. C++ only for kernels that profiling shows are hot.
+- [x] M1.5.1 | modeler | inventory (`docs/engine/MATLAB_PORT.md`, now historical) and `engine/` skeleton | done
+- [x] M1.5.2 | modeler | `git mv` the 6 MATLAB files (and the earlier C++ port `cpp/`) to `legacy/matlab/` with a README: reference only, not maintained | `git ls-files "*.m" ":!legacy/matlab"` prints nothing
+- [x] M1.5.3 | modeler | time `pyrocell run params/scenarios/plant_60.yaml --mc 5000 --sobol-n 1024`, profile it, timings in `memory/STATE.md` | STATE.md has wall time and the top functions
+- [x] M1.5.4 | modeler | (C++ not needed yet, 5.2 min) only if M1.5.3 takes more than 10 minutes: port the hottest profiled kernels to C++17 with pybind11 behind the same Python interface; accept a kernel only if it matches Python within 1e-9 relative error on `unit_200`, `unit_400`, `plant_60`. Otherwise write "C++ not needed yet" in `memory/DECISIONS.md` and continue with M1 | parity test green, or the DECISIONS line
+- [ ] M1.5.5 | modeler | the CMake build step goes into `tools/verify.py` only after M1.5.4 ports a kernel | verify runs ctest only when a kernel exists
+GATE M1.5: timings and profile in STATE.md; the C++ decision is in DECISIONS.md or a kernel passes parity.
 
 ## M2 Lab loop (the core of the product)
 - [ ] M2.1 | modeler | `pyrocell ingest`: reads `data/lab/inbox/*.csv` (schema in `data/lab/schema.csv`), validates units and ids, requires `report_file` that exists in `data/lab/reports/`, writes a proposal to `data/lab/proposals/`, never edits the registry | test with a synthetic fixture under `pyrocell/tests/fixtures/` (lot ids start with `SYN`; ingest rejects `SYN` outside tests)

@@ -17,7 +17,7 @@ Pyro-Cell · 13-dic-2026 · Plan Maestro §13 (días 1 y 5), Anexo A.
 | SRC-09 | Tablero Notion "PyroCell: tablero de etapas" | Ejecución | Notion | Fechas y responsables |
 | SRC-10 | Excel 14 etapas; dossier ejecutivo; auditoría; manual simple; documento maestro (Sharon) | Internos | ZIP del 12-dic (no en project-files) | Ver Plan §3 |
 | SRC-11 | pyrocell_sargassum_sim.m | Modelo MATLAB | **No encontrado** | Pendiente |
-| SRC-12 | PyroCell_Completo_MATLAB.m (app de 8 pestañas) y su port `cpp/` | Modelo MATLAB / C++ | Repo | Parámetros no conciliados: ver registro-parametros-conciliacion.md |
+| SRC-12 | PyroCell_Completo_MATLAB.m (app de 8 pestañas) y su port `legacy/matlab/cpp_port/` (legacy, sin mantenimiento) | Modelo MATLAB / C++ | Repo | Parámetros no conciliados: ver registro-parametros-conciliacion.md |
 
 ## 2. Registro de huecos técnicos (Technical Gap Log)
 

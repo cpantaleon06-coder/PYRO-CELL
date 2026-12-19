@@ -33,7 +33,7 @@ Etiquetas: V verificado en fuente · E estimado · S supuesto · P pendiente.
 
 ## `PyroCell_Completo_MATLAB.m` contra el registro (18-dic-2026)
 
-Valores de `parametros()` del MATLAB (también portado a C++ en `cpp/`). Ninguno coincide con la base del registro; el MATLAB **no** debe usarse como fuente de parámetros hasta conciliarlo.
+Valores de `parametros()` del MATLAB (portado a C++ en `legacy/matlab/cpp_port/`; legacy, sin mantenimiento). Ninguno coincide con la base del registro; el MATLAB **no** debe usarse como fuente de parámetros hasta conciliarlo.
 
 | Parámetro | MATLAB | Registro (base) | Nota |
 |---|---|---|---|

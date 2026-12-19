@@ -1,5 +1,7 @@
 # MATLAB to C++ port: inventory and design (milestone M1.5)
 
+**Historical.** Superseded by Carlo's correction of 2026-12-18: the MATLAB files are legacy (`legacy/matlab/`) and are not ported. C++ only for kernels that profiling of `plant_60` shows are hot (PLAN.md M1.5).
+
 Checked 2026-12-18 at commit f56c54d with `git ls-files | grep -Ei '\.(m|mlx|mat)$'`: 6 files, all `.m`. No `.mlx` or `.mat` in the repo.
 Status words: `pending` (to port), `no port` (no model logic inside), `superseded` (Python already does it better).
 
