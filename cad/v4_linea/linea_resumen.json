@@ -37,5 +37,24 @@
    "residue_to_bale": 259.8
   },
   "clash_problems": 0
+ },
+ "M1000": {
+  "building_m2": 1000,
+  "modules": 5,
+  "carts_S": 47,
+  "carts_R": 26,
+  "cart_bed_m2": 20.0,
+  "drying_area_S_m2": 940.0,
+  "drying_area_R_m2": 520.0,
+  "machinery_t_d": 5.0,
+  "cad_drying_cap_t_d": {
+   "3.0": 6.005,
+   "5.0": 10.008
+  },
+  "cad_water_kg_per_t": {
+   "cake_to_bale": 467.76,
+   "residue_to_bale": 259.8
+  },
+  "clash_problems": 0
  }
 }

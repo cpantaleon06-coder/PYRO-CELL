@@ -64,6 +64,9 @@ T_LINEA = 2.0               # t/d frescas: maquinaria de la linea, igual en las 
 VARIANTES = {   # opcion: numero de modulos de 10 x 10 m
     200: dict(W=10.0, D=10.0, T_dis=T_LINEA, modulos=1, cols=(0.1, 5.0, 9.9)),
     400: dict(W=20.0, D=10.0, T_dis=T_LINEA, modulos=2, cols=(0.1, 5.0, 10.0, 15.0, 19.9)),
+    # Ruta B a 5 t/d (Carlo 2026-12-18, tras docs/plan-maestro/rentabilidad-v0.md): modulo 1 + 4 modulos de secado.
+    # 5 t/d x 727.6 kg/t = 3,638 kg agua/d -> 1,213 m2 de cama a 3 kg/m2/d -> 61 carros; 9 + 16 x 4 = 73 caben (E).
+    1000: dict(W=50.0, D=10.0, T_dis=5.0, modulos=5, cols=(0.1,) + tuple(5.0 * i for i in range(1, 10)) + (49.9,)),
 }
 OUT_V4 = os.path.join(OUT, "v4_linea")
 
@@ -1113,63 +1116,80 @@ class Planta:
     # ================================================================
     #          MODULO 2 (10 x 10 m al este): solo en la opcion de 400 m2
     # ================================================================
-    def fachada_m2(s):
-        """Huecos de la fachada del modulo 2 (x 10-20). La cara este repite la del modulo 1 de 200 m2."""
-        huecos = [("S", 12.0, 14.8, 0, 3.0),                                   # porton de pacas y big bags
-                  ("E", 6.2, 7.2, Z1, Z1 + 2.1),                               # salida de emergencia PA (como en 200 m2)
-                  ("E", 1.85, 2.15, 2.85, 3.25), ("E", 2.4, 2.7, 2.85, 3.25),  # pasos de chimenea
-                  ("E", 7.4, 8.3, 0, 2.1)]                                     # puerta de personal PB
-        ventanas = [("N", 11.0, 13.0, 1.4, 2.2), ("N", 15.0, 17.0, 1.4, 2.2), ("N", 18.6, 19.4, 1.6, 2.2)]
-        rejillas = [("S", 10.5, 19.3, Z1 + 2.75, Z1 + 3.25), ("N", 10.5, 17.5, Z1 + 2.75, Z1 + 3.25), ("E", 3.2, 5.2, 2.4, 3.2)]
-        extractores = [("E", 2.0, Z1 + 2.3), ("E", 4.4, Z1 + 2.3)]
+    def fachada_m2(s, X=10.0, este=True):
+        """Huecos de la fachada de un modulo de secado (x X a X+10). La cara este (solo el ultimo modulo)
+        repite la del modulo 1 de 200 m2."""
+        d = X - 10.0
+        huecos = [("S", 12.0 + d, 14.8 + d, 0, 3.0)]                           # porton de pacas y big bags
+        ventanas = [("N", 11.0 + d, 13.0 + d, 1.4, 2.2), ("N", 15.0 + d, 17.0 + d, 1.4, 2.2), ("N", 18.6 + d, 19.4 + d, 1.6, 2.2)]
+        rejillas = [("S", 10.5 + d, 19.3 + d, Z1 + 2.75, Z1 + 3.25), ("N", 10.5 + d, 17.5 + d, Z1 + 2.75, Z1 + 3.25)]
+        extractores = []
+        if este:
+            huecos += [("E", 6.2, 7.2, Z1, Z1 + 2.1),                               # salida de emergencia PA (como en 200 m2)
+                       ("E", 1.85, 2.15, 2.85, 3.25), ("E", 2.4, 2.7, 2.85, 3.25),  # pasos de chimenea
+                       ("E", 7.4, 8.3, 0, 2.1)]                                     # puerta de personal PB
+            rejillas += [("E", 3.2, 5.2, 2.4, 3.2)]
+            extractores += [("E", 2.0, Z1 + 2.3), ("E", 4.4, Z1 + 2.3)]
         return huecos, ventanas, rejillas, extractores
 
-    def junta(s):
-        """Muro entre modulos en x 9.8-10.0 (donde estaba la fachada este de 200 m2). Cortafuego en la
+    def junta(s, X=10.0):
+        """Muro entre modulos en x X-0.2 a X (en X = 10 donde estaba la fachada este de 200 m2). Cortafuego en la
         sala caliente. Puertas: corredor norte PB y corredor PA a la salida de emergencia."""
-        s.tabique("Junta modulo 1-2 PB (cortafuego en sala caliente)", 9.8, 0.2, 10.0, 9.8, 0,
-                  puertas=[(9.75, 5.97, 10.05, 6.78)], fuego=True)
-        s.tabique("Junta modulo 1-2 PA", 9.8, 0.2, 10.0, 9.8, 1, puertas=[(9.75, 6.2, 10.05, 7.2)])
+        n = int(X // 10)
+        s.tabique("Junta modulo %d-%d PB%s" % (n, n + 1, " (cortafuego en sala caliente)" if n == 1 else ""), X - 0.2, 0.2, X, 9.8, 0,
+                  puertas=[(X - 0.25, 5.97, X + 0.05, 6.78)], fuego=(n == 1))
+        s.tabique("Junta modulo %d-%d PA" % (n, n + 1), X - 0.2, 0.2, X, 9.8, 1, puertas=[(X - 0.25, 6.2, X + 0.05, 7.2)])
+        if n > 1:
+            return
         s.notas_arq += ["Junta entre modulos en el eje x = 10 m: cortafuego de la sala caliente en PB; puertas al corredor norte PB y al corredor PA.",
                         "En 400 m2 la sala caliente pierde la rejilla este de 200 m2 (queda la del sur) y las chimeneas cruzan el modulo 2 a 3.05 m, bajo las vigas: P revisar ventilacion y ruta de chimeneas.",
                         "Modulo 2 PB: almacen de pacas y big bags con porton al sur, segundo sanitario y puerta de personal al este.",
                         "Modulo 2 PA: secadero adicional (S y R), aerotermos de vapor de escape, salida de emergencia al este (escalera exterior)."]
 
-    def modulo_2(s):
-        X = 10.0
+    def modulo_2(s, X=10.0):
+        """Modulo de secado de 10 x 10 m en x X a X+10. En X = 10 es el modulo 2 de 400 m2; los siguientes
+        (solo en 1000 m2) repiten su piso alto y usan la planta baja como almacen, sin sanitario."""
+        d, n = X - 10.0, int(X // 10) + 1
+        m = "" if n == 2 else " M%d" % n
         # ---- PB: almacen de pacas y sanitario 2
-        s.libre("corredor PB modulo 2", 0, X, 5.95, 19.8, 6.8)
-        s.libre("frente del porton de pacas", 0, 12.0, 0.2, 14.8, 5.95)
-        s.libre("acceso PB este", 0, 18.0, 6.8, 19.8, 7.25)
+        s.libre("corredor PB modulo %d" % n, 0, X, 5.95, X + 9.8, 6.8)
+        s.libre("frente del porton de pacas" + m, 0, X + 2.0, 0.2, X + 4.8, 5.95)
+        if X + 10.0 >= s.W:
+            s.libre("acceso PB este", 0, X + 8.0, 6.8, X + 9.8, 7.25)
         for i, (x, y) in enumerate(((10.4, 0.5), (10.4, 1.8), (10.4, 3.1), (15.2, 0.5), (15.2, 1.8), (15.2, 3.1),
                                     (16.7, 0.5), (16.7, 1.8), (16.7, 3.1))):
-            s.tarima_pacas("Pacas secas M2-%d" % (i + 1), x, y)
-        s.bigbag("P Big bag de biochar (almacen)", 11.2, 4.8, 1.0)
-        s.tabique("Muro sanitario 2 O", 15.05, 6.8, 15.2, 9.8, 0)
-        s.tabique("Muro sanitario 2 S", 15.2, 6.8, 16.8, 6.92, 0, puertas=[(15.4, 6.75, 16.2, 6.97)])
-        s.sanitario("Sanitario 2", 15.2, 6.92, 16.8, 9.8)
-        s.rotulo("PACA", "almacen de pacas y biochar", 10.4, 5.3, 2.6)
-        s.rotulo("SERV", "sanitario 2", 15.25, 7.0, 2.4)
-        s.persona("almacenista", 13.4, 3.5, ang=0)
+            s.tarima_pacas("Pacas secas M%d-%d" % (n, i + 1), x + d, y)
+        s.bigbag("P Big bag de biochar (almacen)" + m, 11.2 + d, 4.8, 1.0)
+        if n == 2:
+            s.tabique("Muro sanitario 2 O", 15.05, 6.8, 15.2, 9.8, 0)
+            s.tabique("Muro sanitario 2 S", 15.2, 6.8, 16.8, 6.92, 0, puertas=[(15.4, 6.75, 16.2, 6.97)])
+            s.sanitario("Sanitario 2", 15.2, 6.92, 16.8, 9.8)
+            s.rotulo("SERV", "sanitario 2", 15.25, 7.0, 2.4)
+            s.persona("almacenista", 13.4, 3.5, ang=0)
+        s.rotulo("PACA", "almacen de pacas y biochar", 10.4 + d, 5.3, 2.6)
         # ---- PA: secadero adicional
-        s.libre("pasillo transversal PA modulo 2", 1, X, 0.2, 11.2, 6.1)
-        s.libre("pasillos entre carros 1 modulo 2", 1, X, 1.7, 19.8, 2.9)
-        s.libre("pasillos entre carros 2 modulo 2", 1, X, 4.9, 19.8, 6.1)
-        filas = [(0.7, 11.3, 19.7), (2.9, 11.3, 19.7), (3.9, 11.3, 19.7), (7.35, 10.1, 19.7)]
-        xs = (12.0, 15.0, 18.0)
+        s.libre("pasillo transversal PA modulo %d" % n, 1, X, 0.2, X + 1.2, 6.1)
+        s.libre("pasillos entre carros 1 modulo %d" % n, 1, X, 1.7, X + 9.8, 2.9)
+        s.libre("pasillos entre carros 2 modulo %d" % n, 1, X, 4.9, X + 9.8, 6.1)
+        if n > 2:
+            s.libre("corredor PA modulo %d" % n, 1, X, 6.1, X + 9.8, 7.3)
+        filas = [(0.7, X + 1.3, X + 9.7), (2.9, X + 1.3, X + 9.7), (3.9, X + 1.3, X + 9.7), (7.35, X + 0.1, X + 9.7)]
+        xs = (X + 2.0, X + 5.0, X + 8.0)
         for x in xs:
-            s.aerotermo("V Aerotermo de vapor M2", x, 0.2, Z1 + 1.9)
-        s.persona("operador de secadero 2", 15.0, 2.3, ang=180, piso=1)
-        s.sensor("AT-904", "detector de humo (secadero modulo 2)", 15.0, 3.4, ZT - 0.2, 1)
-        s.rotulo("S", "S/R secadero modulo 2", 11.3, 5.2, Z1 + 2.6, piso=1)
-        s.rotulo("EDIF", "salida de emergencia", 17.0, 6.4, Z1 + 2.4, piso=1)
+            s.aerotermo("V Aerotermo de vapor M%d" % n, x, 0.2, Z1 + 1.9)
+        s.persona("operador de secadero %d" % n, X + 5.0, 2.3, ang=180, piso=1)
+        s.sensor("AT-9%02d" % (n + 2), "detector de humo (secadero modulo %d)" % n, X + 5.0, 3.4, ZT - 0.2, 1)
+        s.rotulo("S", "S/R secadero modulo %d" % n, X + 1.3, 5.2, Z1 + 2.6, piso=1)
+        if X + 10.0 >= s.W:
+            s.rotulo("EDIF", "salida de emergencia", X + 7.0, 6.4, Z1 + 2.4, piso=1)
+        x0 = 7.65 if n == 2 else X - 2.0   # el cabezal sigue desde el ultimo aerotermo del modulo anterior
         # ---- tuberias del modulo 2: el cabezal de escape sigue al este, retorno de condensado al modulo 1
-        s.tubo("Vapor de escape al secadero modulo 2", [(7.65, 0.45, Z1 + 2.65), (xs[-1], 0.45, Z1 + 2.65)], 0.05, "escape", capa="alto")
+        s.tubo("Vapor de escape al secadero modulo %d" % n, [(x0, 0.45, Z1 + 2.65), (xs[-1], 0.45, Z1 + 2.65)], 0.05, "escape", capa="alto")
         for x in xs:
-            s.tubo("Bajante a aerotermo M2", [(x, 0.45, Z1 + 2.65), (x, 0.45, Z1 + 2.5)], 0.03, "escape", capa="alto")
-        s.tubo("Retorno de condensado modulo 2", [(xs[-1], 0.4, Z1 + 1.9), (xs[-1], 0.3, Z1 + 0.12), (7.8, 0.3, Z1 + 0.12)], 0.02, "condensado")
-        s.charola("Charola electrica PA modulo 2", [(9.0, 5.0, ZT - 0.6), (19.4, 5.0, ZT - 0.6)], piso=1)
-        s.charola("Charola electrica PB modulo 2", [(7.98, 6.2, H_PB - 0.6), (19.4, 6.2, H_PB - 0.6)], piso=0)
+            s.tubo("Bajante a aerotermo M%d" % n, [(x, 0.45, Z1 + 2.65), (x, 0.45, Z1 + 2.5)], 0.03, "escape", capa="alto")
+        s.tubo("Retorno de condensado modulo %d" % n, [(xs[-1], 0.4, Z1 + 1.9), (xs[-1], 0.3, Z1 + 0.12), (7.8 if n == 2 else X - 2.0, 0.3, Z1 + 0.12)], 0.02, "condensado")
+        s.charola("Charola electrica PA modulo %d" % n, [(9.0 if n == 2 else X - 0.6, 5.0, ZT - 0.6), (X + 9.4, 5.0, ZT - 0.6)], piso=1)
+        s.charola("Charola electrica PB modulo %d" % n, [(7.98 if n == 2 else X - 0.6, 6.2, H_PB - 0.6), (X + 9.4, 6.2, H_PB - 0.6)], piso=0)
         return filas
 
     # ================================================================
@@ -1186,6 +1206,19 @@ class Planta:
         filas += s.modulo_2()
         s.secadero(filas)
         s.rotulo("S", "S/R secadero (%d+%d carros en 2 modulos)" % (s.n_s, s.n_r), 0.4, 5.2, Z1 + 2.6, piso=1)
+
+    def layout_1000(s):
+        """Ruta B a 5 t/d: modulo 1 + modulos de secado 2..5 al este."""
+        xs = [10.0 * k for k in range(1, s.modulos)]
+        fach = [s.fachada_m2(X, este=(X == xs[-1])) for X in xs]
+        filas = s.modulo_1(tuple(sum((f[i] for f in fach), []) for i in range(4)))
+        for X in xs:
+            s.junta(X)
+            filas += s.modulo_2(X)
+        s.secadero(filas)
+        s.notas_arq += ["1000 m2 (5 t/d, ruta B): la maquinaria del modulo 1 se dibuja con las medidas de 2 t/d (S); a 5 t/d reactores X, filtro prensa, prensa, caldera y horno deben crecer ~2.5x (P: cotizar, RFQ).",
+                        "Las chimeneas cruzan %d m bajo la losa hasta la fachada este (P: mover salida al techo del modulo 1 o al sur)." % int(s.W - 9.8)]
+        s.rotulo("S", "S/R secadero (%d+%d carros en %d modulos)" % (s.n_s, s.n_r, s.modulos), 0.4, 5.2, Z1 + 2.6, piso=1)
 
 
 def main():
