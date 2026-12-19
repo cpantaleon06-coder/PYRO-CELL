@@ -11,11 +11,23 @@ PKG = ROOT / "pyrocell"
 EM_DASH = "\u2014"
 # Use the package venv when it exists, so the gate works from any Python.
 PY = next((str(p) for p in (PKG / ".venv/Scripts/python.exe", PKG / ".venv/bin/python") if p.is_file()), sys.executable)
+# Always import this checkout's package, even if the interpreter has pyrocell installed from another clone.
+ENV = dict(os.environ, PYTHONPATH=os.pathsep.join(filter(None, [str(PKG / "src"), os.environ.get("PYTHONPATH")])))
 
 
 def run(cmd, cwd=ROOT):
     print("$", " ".join(cmd), flush=True)
-    return subprocess.run(cmd, cwd=cwd).returncode
+    return subprocess.run(cmd, cwd=cwd, env=ENV).returncode
+
+
+def check_python():
+    """Fail early with a clear message when the chosen interpreter cannot run the tests."""
+    if PY == sys.executable and not (PKG / ".venv").is_dir():
+        print("WARNING: pyrocell/.venv not found, using " + PY + ". Create it: see pyrocell/README.md (Install).")
+    ok = subprocess.run([PY, "-c", "import pytest, numpy, pyrocell"], cwd=PKG, env=ENV, capture_output=True).returncode == 0
+    if not ok:
+        print("VERIFY FAIL: " + PY + " cannot import pytest, numpy and pyrocell. Create pyrocell/.venv as in pyrocell/README.md.")
+    return ok
 
 
 def vs_path():
@@ -66,6 +78,8 @@ def changed_text_files():
 
 
 def main():
+    if not check_python():
+        return 1
     fails = []
     if run([PY, "-m", "pytest", "-q", "tests"], cwd=PKG):
         fails.append("tests")
