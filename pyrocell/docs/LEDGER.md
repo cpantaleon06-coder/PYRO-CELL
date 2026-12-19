@@ -2,7 +2,7 @@
 
 Generated from params/registry.yaml. Do not edit by hand.
 
-Counts: V 56, E 1, S 52, P 32 (total 141).
+Counts: V 56, E 1, S 54, P 32 (total 143).
 
 Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensitivity run.
 
@@ -79,6 +79,8 @@ Order: by tag (P, S, E, V). Ranking by influence comes after the Phase 5 sensiti
 | digestion_hrt_d | {'type': 'uniform', 'low': 15, 'high': 30} | d | S | none |  |
 | dryer_heat_eff | {'type': 'uniform', 'low': 0.3, 'high': 0.7} | - | S | none | share of supplied heat that evaporates water in heated-air dryer |
 | digester_capex_usd_m3 | 600 | USD/m3 working | S | params/biogas_plant.yaml (250 to 600 for 2000 m3 tanks) | top of the range: small tanks cost more per m3; concrete tank, double-membrane holder, heating, flare. Flores 2025 CAPEX is alginate only (Case I), so the digesters are added apart, NOT VERIFIED |
+| pyro_capex_ref_musd | 2.6 | MUSD at pyro_capex_ref_t_dm_y | S | DESNZ 2025, Biowaste to biochar, Invica (assets.publishing.service.gov.uk ... biowaste-to-biochar-cpl.pdf, p. 46) | GBP 1 M off-the-shelf equipment (rotary kiln, dryer, oxidiser, feed handling) + GBP 1 M installation at 10,000 t DM/yr, x 1.30 USD/GBP; their GBP 2 M groundworks and building left out (the PyroCell building is in the scaled CAPEX). Scaled down with capex_scale_exponent, NOT VERIFIED below about 1,000 t/yr |
+| pyro_capex_ref_t_dm_y | 10000 | t DM feed/yr | S | DESNZ 2025, Biowaste to biochar, Invica | commercial plant design basis |
 | hp_smer | 2.0 | kg water/kWh e | S | seaweed heat pump dryer 2.61 kg/kWh at 46 C, 40 % RH (Seaweed Heat Pump Dryer with Latent Heat and Cooling Energy Recovery); kelp knots 1.63 kg/kWh | closed-loop heat pump dryer in the existing cart chambers; 2.0 central between the two, NOT VERIFIED for sargassum |
 | hp_capex_usd_kw | 1500 | USD/kW e | S | none | heat pump dryer package per kW of compressor, NOT VERIFIED |
 | flue_heat_recovery | 0.6 | - | S | none | share of burner flue loss recovered as hot water by an economizer (flue cooled to about 60 C), NOT VERIFIED |

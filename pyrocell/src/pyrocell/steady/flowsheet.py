@@ -58,7 +58,7 @@ def run(F, v, dryer="heated", route="lowT", film_share=0.0, a_unit="s", plant_ro
             S[k] = B.zero()
         p_feed, kind = S["bale"], "bale"
     pyro, pinfo = py.pyrolyse(p_feed, v, v["pyro_T_C"], v["pyro_tau_min"], a_unit, yield_mode=yield_mode, feed_kind=kind)
-    S.update({"biochar": pyro["char"], "biooil": pyro["oil"], "pyrogas": pyro["gas"], "vap_P": pyro["vapour"]})
+    S.update({"pyro_feed": p_feed, "biochar": pyro["char"], "biooil": pyro["oil"], "pyrogas": pyro["gas"], "vap_P": pyro["vapour"]})
     S["dig_feed"] = B.add(S["liquor"], S["press_liquor"])
     dig, dinfo = dg.digest(S["dig_feed"], v, v["bmp_lowT_liquors"], v["k_hydrolysis_salgado"], v["digestion_hrt_d"])
     S["biogas"], S["digestate"] = dig["biogas"], dig["digestate"]

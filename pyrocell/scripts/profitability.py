@@ -65,7 +65,9 @@ def report(v, p, rows, sweep=()):
            f"biochar {p['biochar'] * 1000:.0f} USD/t; combustible externo {v['external_fuel_price']:.1f} USD/GJ; "
            f"{v['operating_days']:.0f} días/año. CAPEX escalado de Flores 2025 (30.8 MUSD a 20,000 t MS/año, exponente "
            f"{v['capex_scale_exponent']:.2f}; es solo la planta de alginato, Caso I), más digestores aparte a "
-           f"{v['digester_capex_usd_m3']:.0f} USD/m³ (S). La pirólisis tampoco está en Flores 2025 y aún no tiene costo propio (P). OPEX {tea.OPEX_T:.0f} USD/t MS, CRF {tea.CRF}, fijos {tea.OVERHEAD:,.0f} USD/año.", "",
+           f"{v['digester_capex_usd_m3']:.0f} USD/m³ (S) y pirólisis aparte: horno, oxidador y alimentación escalados de un diseño "
+           f"de {v['pyro_capex_ref_t_dm_y']:,.0f} t MS/año a {v['pyro_capex_ref_musd']:.1f} MUSD sin obra civil (DESNZ 2025, S; extrapolado "
+           f"muy abajo de su escala, falta cotización). OPEX {tea.OPEX_T:.0f} USD/t MS, CRF {tea.CRF}, fijos {tea.OVERHEAD:,.0f} USD/año.", "",
            "| Edificio | Ruta | t/d | Rend. char | Biochar t/año | Alginato t/año | As biochar mg/kg | Ingreso kUSD/año | OPEX | Combustible | CAPEX (kUSD) | CAPEX anual | **Utilidad kUSD/año** | Precio mínimo |",
            "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in rows:

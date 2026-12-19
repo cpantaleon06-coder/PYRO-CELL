@@ -54,5 +54,9 @@ def annual_profit(r, v, F, prices, k_capex=1.0):
     chp += CRF * e.get("recovery_kW", 0.0) * v.get("recovery_capex_usd_kw", 0.0)
     # CAPEX_REF (Flores 2025, Case I) is the alginate plant only: digesters are added apart, sized by the HRT
     dig_m3 = B.mass(r["streams"]["dig_feed"]) / 1000 * v["digestion_hrt_d"]
-    capex = k_capex * (CAPEX_REF * (D / D_REF) ** v["capex_scale_exponent"] + dig_m3 * v.get("digester_capex_usd_m3", 0.0))
+    # ... and so is pyrolysis: kiln, oxidiser and feed handling scaled from a 10,000 t DM/yr design (DESNZ 2025)
+    pf = r["streams"].get("pyro_feed")
+    pyro_t = (B.mass(pf) - pf["H2O"]) / 1000 * days if pf is not None else 0.0
+    pyro_capex = v.get("pyro_capex_ref_musd", 0.0) * 1e6 * (pyro_t / v.get("pyro_capex_ref_t_dm_y", 1.0)) ** v["capex_scale_exponent"]
+    capex = k_capex * (CAPEX_REF * (D / D_REF) ** v["capex_scale_exponent"] + dig_m3 * v.get("digester_capex_usd_m3", 0.0) + pyro_capex)
     return rev - opex - fuel - elec - chp - CRF * capex - OVERHEAD, {"revenue": rev, "opex": opex, "fuel": fuel, "elec": elec, "chp": chp, "capex": capex}
