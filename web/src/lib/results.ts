@@ -8,9 +8,6 @@ import type { LineOptionId } from "./constants";
 
 export type Route = "B" | "T";
 export const ROUTES: Route[] = ["B", "T"];
-export const DEFAULT_ROUTE: Route = "B";
-export const RESULTS_GIT = RESULTS.registry_git;
-export const MAIN_INPUTS = RESULTS.main_inputs;
 
 type Case = (typeof RESULTS.cases)["M400_B"];
 export type Run = Case["runs"]["low"];
