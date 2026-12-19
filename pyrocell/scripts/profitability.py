@@ -79,7 +79,7 @@ def report(v, p, rows, sweep=()):
         for F in sorted({x["F"] for x in sweep}):
             b, t = by[("B", F)], by[("T", F)]
             out.append(f"| {F} | {k(b['profit'])} | {k(b['capex'])} | {k(t['profit'])} | {k(t['capex'])} |")
-    out += ["", "No incluye: electricidad (registro `elec_price`, no está en `annual_profit`), costo de recibir el sargazo, "
+    out += ["", "Incluye electricidad (`elec_kwh_per_t_fresh` × `elec_price`, centrales 90 kWh/t y 0.14 USD/kWh). No incluye: costo de recibir el sargazo, "
             "lavado y control de arsénico, impuestos, venta de biogás o bio-oil. El CAPEX es una extrapolación de una planta 150 veces "
             "mayor (S): solo cotizaciones (RFQ) lo cierran."]
     return "\n".join(out) + "\n"

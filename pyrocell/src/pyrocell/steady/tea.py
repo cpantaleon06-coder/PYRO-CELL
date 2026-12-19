@@ -45,5 +45,6 @@ def annual_profit(r, v, F, prices, k_capex=1.0):
     D = r["dm_t_d"] * days
     opex = D * OPEX_T * prices.get("k_opex", 1.0)
     fuel = days * r["energy"]["external_fuel_MJ"] * 1e-3 * v["external_fuel_price"]
+    elec = days * r["energy"]["elec_kWh"] * v["elec_price"]   # S: OPEX_T (old model) may already hold some utilities
     capex = k_capex * CAPEX_REF * (D / D_REF) ** v["capex_scale_exponent"]
-    return rev - opex - fuel - CRF * capex - OVERHEAD, {"revenue": rev, "opex": opex, "fuel": fuel, "capex": capex}
+    return rev - opex - fuel - elec - CRF * capex - OVERHEAD, {"revenue": rev, "opex": opex, "fuel": fuel, "elec": elec, "capex": capex}

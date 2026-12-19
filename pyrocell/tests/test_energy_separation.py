@@ -24,3 +24,13 @@ def test_selling_a_fuel_stream_is_refused():
     tea.annual_profit(r, v, 20, prices)
     with pytest.raises(AssertionError):
         tea.annual_profit(r, v, 20, prices | {"biooil": 0.3})
+
+
+def test_electricity_is_charged():
+    v = values()
+    r = fs.run(20, v)
+    prices = {"alginate": 8.0, "fucoidan": 0.0, "biochar": 0.5}
+    p1, parts = tea.annual_profit(r, v, 20, prices)
+    p0, _ = tea.annual_profit(r, v | {"elec_price": 0.0}, 20, prices)
+    assert parts["elec"] == pytest.approx(v["operating_days"] * v["elec_kwh_per_t_fresh"] * 20 * v["elec_price"])
+    assert p0 - p1 == pytest.approx(parts["elec"])
