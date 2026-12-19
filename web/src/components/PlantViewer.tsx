@@ -8,14 +8,16 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { useI18n } from "../i18n/context";
 
 export type PlantSize = 200 | 400 | 800;
-export const PLANT_SIZES: PlantSize[] = [200, 400, 800];
-export const AREAS = ["recepcion", "secado", "extraccion", "laboratorio", "pirolisis", "digestores", "energia"] as const;
+/** Las tres plantas de la línea y la planta de biogás independiente. */
+export type PlantId = PlantSize | "biogas";
+export const PLANTS: PlantId[] = [200, 400, 800, "biogas"];
+export const AREAS = ["recepcion", "ensilado", "secado", "extraccion", "laboratorio", "pirolisis", "digestores", "energia", "digestato"] as const;
 export type Area = (typeof AREAS)[number];
 
 export interface PlantViewerProps {
   /** Planta mostrada. Si se omite, el visor maneja su propio selector. */
-  size?: PlantSize;
-  onSizeChange?: (size: PlantSize) => void;
+  size?: PlantId;
+  onSizeChange?: (size: PlantId) => void;
   /** Oculta las píldoras de tamaño (cuando la página ya tiene su selector). */
   hideSizePicker?: boolean;
   /** Fondo donde va el visor: cambia el contraste de píldoras y chips. */
@@ -30,8 +32,8 @@ const isArea = (a: string): a is Area => (AREAS as readonly string[]).includes(a
 const extras = (m: THREE.Object3D) => m.userData as Partial<Extras>;
 
 // Un GLB por tamaño, descargado una sola vez por sesión.
-const cache = new Map<PlantSize, Promise<THREE.Group>>();
-function loadPlant(size: PlantSize) {
+const cache = new Map<PlantId, Promise<THREE.Group>>();
+function loadPlant(size: PlantId) {
   if (!cache.has(size)) {
     const p = new GLTFLoader().loadAsync(`/plantas/pyrocell_${size}.glb`).then((g) => g.scene);
     p.catch(() => cache.delete(size));
@@ -58,11 +60,12 @@ interface Stage {
 
 export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePicker, tone = "light", className = "" }: PlantViewerProps) {
   const { t } = useI18n();
-  const [ownSize, setOwnSize] = useState<PlantSize>(400);
+  const [ownSize, setOwnSize] = useState<PlantId>(400);
   const size = sizeProp ?? ownSize;
-  const setSize = (s: PlantSize) => (onSizeChange ? onSizeChange(s) : setOwnSize(s));
+  const setSize = (s: PlantId) => (onSizeChange ? onSizeChange(s) : setOwnSize(s));
 
   const [area, setArea] = useState<Area | null>(null);
+  const [present, setPresent] = useState<Area[]>([]); // áreas de la planta cargada
   const [inside, setInside] = useState(false);
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const hostRef = useRef<HTMLDivElement>(null);
@@ -193,6 +196,8 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
         });
         s.plant = plant;
         s.parts = parts;
+        const here = new Set(parts.map((m) => extras(m).area));
+        setPresent(AREAS.filter((a) => here.has(a)));
         s.scene.add(plant);
         const box = new THREE.Box3().setFromObject(plant);
         const sph = box.getBoundingSphere(new THREE.Sphere());
@@ -294,7 +299,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
     <div className={`flex flex-col gap-4 ${className}`}>
       {!hideSizePicker && (
         <div role="group" aria-label={t.plant.kicker} className="flex flex-wrap gap-2">
-          {PLANT_SIZES.map((s) => (
+          {PLANTS.map((s) => (
             <button
               key={s}
               type="button"
@@ -356,7 +361,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
       </div>
 
       <div role="group" aria-label={t.plant.all} className="flex flex-wrap gap-2">
-        {AREAS.map((a) => (
+        {present.map((a) => (
           <button
             key={a}
             type="button"

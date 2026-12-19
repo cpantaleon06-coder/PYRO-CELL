@@ -97,5 +97,46 @@ def todo(vars=(200, 400, 800)):
         print("   %-12s %7d triangulos" % (a, sum(len(v) for k, v in m.items() if k[0] == a) // 3))
 
 
+# Planta de biogas independiente (cad/biogas): se lee del .FCStd ya guardado, porque planta_biogas.py
+# reconstruye y guarda al importarse. Grupos del modelo -> areas publicas del visor.
+AREA_BIOGAS = {"sitio": "exterior", "acceso": "exterior", "recepcion": "recepcion", "ensilado": "ensilado",
+               "digestion": "digestores", "gas": "energia", "digestato": "digestato"}
+COLOR_BIOGAS = (("cubierta", (0.30, 0.45, 0.30)), ("Nave", (0.92, 0.90, 0.86)), ("Oficinas", (0.92, 0.90, 0.86)),
+                ("Caseta", (0.92, 0.90, 0.86)), ("lona", (0.55, 0.45, 0.15)), ("sargazo", (0.55, 0.45, 0.15)),
+                ("Motor", (0.20, 0.45, 0.30)), ("Antorcha", (0.80, 0.10, 0.10)), ("Camion", (0.80, 0.10, 0.10)),
+                ("Torta", (0.35, 0.28, 0.20)), ("torta", (0.35, 0.28, 0.20)), ("Laguna", (0.35, 0.60, 0.85)),
+                ("agua", (0.35, 0.60, 0.85)), ("Estacionamiento", (0.45, 0.45, 0.45)), ("Bascula", (0.45, 0.45, 0.45)),
+                ("Calle", (0.45, 0.45, 0.45)), ("Patio", (0.45, 0.45, 0.45)), ("Terreno", (0.62, 0.72, 0.50)),
+                ("Cerca", (0.55, 0.57, 0.60)), ("Desulfuracion", (0.55, 0.57, 0.60)), ("Enfriador", (0.55, 0.57, 0.60)),
+                ("Transformador", (0.55, 0.57, 0.60)), ("Prensa", (0.55, 0.57, 0.60)))
+
+
+def biogas():
+    import FreeCAD as App
+    doc = App.openDocument(os.path.join(os.path.dirname(os.path.abspath(__file__)), "biogas", "PyroCell_biogas_100td.FCStd"))
+    out = {}
+    for g in doc.Objects:
+        if g.TypeId != "App::DocumentObjectGroup" or g.Label not in AREA_BIOGAS:
+            continue
+        for o in g.Group:
+            if o.Label.startswith(("Tuberia", "Agua caliente")) or not hasattr(o, "Shape"):
+                continue
+            col = next((c for k, c in COLOR_BIOGAS if k in o.Label), (0.78, 0.78, 0.75))
+            nave = o.Label.startswith("Nave")
+            key = (AREA_BIOGAS[g.Label], col, 35 if nave else 0, nave, 0)
+            me = MeshPart.meshFromShape(Shape=o.Shape, LinearDeflection=TOL, AngularDeflection=ANG, Relative=False)
+            pts, tris = me.Topology
+            P = [(p.x / 1000, p.z / 1000, -p.y / 1000) for p in pts]
+            out.setdefault(key, []).extend(P[i] for t in tris for i in t)
+    os.makedirs(OUT, exist_ok=True)
+    p = os.path.join(OUT, "pyrocell_biogas.glb")
+    glb(out, p)
+    print("GLB biogas: %d mallas, %.0f kB" % (len(out), os.path.getsize(p) / 1024))
+
+
+QUE = os.environ.get("EXPORTAR_WEB", "todo")              # todo | lineas | biogas
 if not os.environ.get("EXPORTAR_WEB_PRUEBA"):
-    todo()
+    if QUE in ("todo", "lineas"):
+        todo()
+    if QUE in ("todo", "biogas"):
+        biogas()

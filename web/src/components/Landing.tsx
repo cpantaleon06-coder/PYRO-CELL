@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useRef, useState, type ReactNode } from "react";
 import { useI18n } from "../i18n/context";
+import AlgaFlame from "./AlgaFlame";
 import { LangSwitch } from "./LangSwitch";
 
 const PlantViewer = lazy(() => import("./PlantViewer"));
@@ -84,14 +85,20 @@ export function Landing() {
       </header>
 
       <main id="top">
-        <section className={`${section} bg-carbon text-paper-ink`}>
-          <div className={wrap}>
+        <section className={`${section} relative overflow-hidden bg-carbon text-paper-ink`}>
+          <div className={`${wrap} grid items-center gap-6 md:grid-cols-[1.05fr_0.95fr]`}>
+            <div className="relative order-first h-72 sm:h-96 md:order-last md:h-[34rem]">
+              <div className="absolute inset-x-[10%] bottom-0 top-1/4 rounded-full bg-[radial-gradient(closest-side,rgba(102,154,227,0.22),transparent)] blur-2xl" />
+              <AlgaFlame className="relative" />
+            </div>
+            <div>
             <p className="lp-rise mb-4 font-display text-sm font-semibold uppercase tracking-widest text-accent-bright">{t.hero.kicker}</p>
             <h1 className="lp-rise max-w-3xl font-display text-4xl font-bold sm:text-6xl">{t.hero.title}</h1>
             <p className="lp-rise mt-6 max-w-2xl text-lg text-paper-ink/80">{t.hero.lead}</p>
             <div className="lp-rise mt-10 flex flex-wrap gap-3">
               <button type="button" onClick={go} className={btnPrimary}>{t.hero.cta}</button>
               <a href="#/simulador" className={btnGhost}>{t.hero.sim}</a>
+            </div>
             </div>
           </div>
         </section>

@@ -128,7 +128,7 @@ export function Simulator() {
               ))}
             </div>
             <Suspense fallback={<div className="grid aspect-[4/3] w-full place-items-center rounded-3xl bg-carbon text-paper-ink/70">{t.plant.loading}</div>}>
-              <PlantViewer size={size} onSizeChange={setSize} hideSizePicker />
+              <PlantViewer size={size} hideSizePicker />
             </Suspense>
           </div>
         </section>

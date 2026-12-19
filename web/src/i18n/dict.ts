@@ -1,7 +1,7 @@
 // Textos del sitio. Reglas: frases cortas, sin cifras del modelo, precios, rendimientos ni
 // nombres internos de equipos; que lo entienda un experto y un niño de primaria.
 // El español es la fuente: el inglés se tipa contra él y el build falla si falta una clave.
-import type { Area, PlantSize } from "../components/PlantViewer";
+import type { Area, PlantId } from "../components/PlantViewer";
 
 type Item = { title: string; body: string };
 
@@ -31,13 +31,14 @@ const es = {
   },
   plant: {
     kicker: "La planta",
-    title: "Una línea, tres tamaños.",
-    body: "Mismo proceso y mismas máquinas. Donde no hay terreno, la planta crece hacia arriba. Toca una zona para ver qué pasa ahí.",
+    title: "Tres tamaños y una planta de biogás.",
+    body: "La línea usa el mismo proceso y las mismas máquinas, y donde no hay terreno crece hacia arriba. La planta de biogás convierte el sargazo solo en energía. Toca una zona para ver qué pasa ahí.",
     sizes: {
       200: ["Compacta", "Un módulo"],
       400: ["Doble", "Dos módulos"],
       800: ["Vertical", "Crece hacia arriba"],
-    } as Record<PlantSize, [string, string]>,
+      biogas: ["Biogás", "Planta independiente"],
+    } as Record<PlantId, [string, string]>,
     inside: "Ver por dentro",
     outside: "Ver por fuera",
     all: "Toda la planta",
@@ -45,13 +46,15 @@ const es = {
     loading: "Cargando la planta…",
     error: "No se pudo cargar el modelo 3D.",
     areas: {
-      recepcion: ["Recepción y prensa", "Llega el sargazo, se lava y una prensa le saca el agua."],
+      recepcion: ["Recepción", "Llega el sargazo, se lava y se prepara para el proceso."],
+      ensilado: ["Almacén", "El sargazo se guarda tapado para tener alimento todo el año."],
       secado: ["Secado", "Carros con charolas secan el alga con el calor que sobra en la planta."],
       extraccion: ["Extracción", "Aquí se separa el alginato, un espesante natural."],
       laboratorio: ["Laboratorio", "Cada lote se revisa antes de salir."],
       pirolisis: ["Pirólisis", "Un horno sin oxígeno convierte el residuo en biochar y gas."],
-      digestores: ["Biodigestores", "Los líquidos del proceso se convierten en biogás."],
-      energia: ["Energía y agua", "El gas y el calor mueven la planta. El agua se recupera."],
+      digestores: ["Biodigestores", "Bacterias sin oxígeno convierten la materia orgánica en biogás."],
+      energia: ["Energía y agua", "El gas se limpia y se vuelve calor y electricidad. El agua se recupera."],
+      digestato: ["Lodos", "Lo que sale de los digestores se separa en sólido y agua."],
     } as Record<Area, [string, string]>,
   },
   products: {
@@ -138,9 +141,9 @@ const en: Dict = {
   },
   plant: {
     kicker: "The plant",
-    title: "One line, three sizes.",
-    body: "Same process, same machines. Where there is no land, the plant grows upward. Tap an area to see what happens there.",
-    sizes: { 200: ["Compact", "One module"], 400: ["Double", "Two modules"], 800: ["Vertical", "Grows upward"] },
+    title: "Three sizes and a biogas plant.",
+    body: "The line uses the same process and the same machines, and where there is no land it grows upward. The biogas plant turns sargassum into energy only. Tap an area to see what happens there.",
+    sizes: { 200: ["Compact", "One module"], 400: ["Double", "Two modules"], 800: ["Vertical", "Grows upward"], biogas: ["Biogas", "Stand-alone plant"] },
     inside: "See inside",
     outside: "See outside",
     all: "Whole plant",
@@ -148,13 +151,15 @@ const en: Dict = {
     loading: "Loading the plant…",
     error: "The 3D model could not be loaded.",
     areas: {
-      recepcion: ["Intake and press", "Sargassum arrives, gets washed, and a press squeezes the water out."],
+      recepcion: ["Intake", "Sargassum arrives, gets washed and is made ready for the process."],
+      ensilado: ["Storage", "Sargassum is kept covered so there is feed all year."],
       secado: ["Drying", "Carts with trays dry the seaweed with the plant's spare heat."],
       extraccion: ["Extraction", "Alginate, a natural thickener, is separated here."],
       laboratorio: ["Laboratory", "Every batch is checked before it leaves."],
       pirolisis: ["Pyrolysis", "An oven without oxygen turns the residue into biochar and gas."],
-      digestores: ["Digesters", "The process liquids become biogas."],
-      energia: ["Energy and water", "Gas and heat run the plant. Water is recovered."],
+      digestores: ["Digesters", "Bacteria without oxygen turn organic matter into biogas."],
+      energia: ["Energy and water", "The gas is cleaned and becomes heat and power. Water is recovered."],
+      digestato: ["Sludge", "What leaves the digesters is split into solids and water."],
     },
   },
   products: {
