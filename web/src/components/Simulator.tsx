@@ -2,7 +2,7 @@ import { lazy, Suspense, useEffect, useMemo, useState } from "react";
 import { useI18n } from "../i18n/context";
 import { LangSwitch } from "./LangSwitch";
 import type { PlantSize } from "./PlantViewer";
-import REGISTRY from "../data/registry.generated.json";
+import { ARRIVE_MAX, MEAN, RESERVE, SHAPE, season } from "../lib/season";
 import RESULTS from "../data/results.generated.json";
 
 // three.js solo baja cuando se muestra el visor.
@@ -12,20 +12,6 @@ const PlantViewer = lazy(() => import("./PlantViewer"));
 const PLANT_SIZES: PlantSize[] = [200, 400, 800];
 
 // ---- Datos: todo sale del registro y de los resultados del modelo, nada propio ----
-const SHAPE = REGISTRY.params.find((p) => p.name === "supply_monthly_shape")!.base as number[];
-const MEAN = SHAPE.reduce((a, b) => a + b, 0) / SHAPE.length;
-const ARRIVE_MAX = Math.max(...SHAPE);
-
-// Pacas guardadas: balance corrido llegada menos proceso (proceso = media anual, la planta
-// trabaja parejo), sin bajar de cero. Tres vueltas al año para que arranque en estado estable.
-const RESERVE = (() => {
-  let r = 0;
-  let out: number[] = [];
-  for (let pass = 0; pass < 3; pass++) out = SHAPE.map((s) => (r = Math.max(0, r + s - MEAN)));
-  const top = Math.max(...out);
-  return out.map((v) => v / top);
-})();
-
 const mean2 = (run: { low: Record<string, unknown>; high: Record<string, unknown> }, f: (r: never) => number) =>
   (f(run.low as never) + f(run.high as never)) / 2;
 const m200 = RESULTS.cases.M200_B;
@@ -93,8 +79,7 @@ export function Simulator() {
     return () => clearInterval(id);
   }, [playing]);
 
-  const ratio = SHAPE[m] / MEAN;
-  const season = ratio > 1.15 ? t.sim.season.high : ratio < 0.85 ? t.sim.season.low : t.sim.season.mid;
+  const caption = t.sim.season[season(m)];
   const bars = useMemo(
     () => PRODUCTS.map((_, p) => PLANT_SIZES.map((s) => amount(p, s) / amount(p, 800))),
     [],
@@ -162,7 +147,7 @@ export function Simulator() {
                 className="h-2 w-full cursor-pointer accent-accent"
               />
             </div>
-            <p className="min-h-[3.5rem] text-lg" aria-live="polite">{season}</p>
+            <p className="min-h-[3.5rem] text-lg" aria-live="polite">{caption}</p>
           </div>
         </section>
 

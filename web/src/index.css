@@ -1,5 +1,7 @@
-/* Tipografía redonda, alojada en el sitio (sin llamar a Google): Nunito variable (el navegador baja solo los subconjuntos que usa la página). */
-@import "@fontsource-variable/nunito/wght.css";
+/* Tipografía alojada en el sitio (sin llamar a Google): Sora para títulos (geométrica, curvas suaves, peso alto)
+   y Plus Jakarta Sans para el texto. El navegador baja solo los subconjuntos que usa la página. */
+@import "@fontsource-variable/sora/wght.css";
+@import "@fontsource-variable/plus-jakarta-sans/wght.css";
 @import "tailwindcss";
 
 /* Paleta Fibonacci (HSB), base #0047AB, H 215°; secuencia 5, 55, 89 (paleta de Carlo).
@@ -7,9 +9,9 @@
    píldoras para acciones, transiciones suaves. Modo claro en la página; modo oscuro en las
    secciones "carbón" (encabezado, hero, visor). Cambiar la paleta es cambiar solo este bloque. */
 @theme {
-  --font-display: "Nunito Variable", "Nunito", Arial, sans-serif;
-  --font-body: "Nunito Variable", "Nunito", Arial, sans-serif;
-  --font-data: "Nunito Variable", "Nunito", Arial, sans-serif;
+  --font-display: "Sora Variable", "Sora", Arial, sans-serif;
+  --font-body: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", Arial, sans-serif;
+  --font-data: "Plus Jakarta Sans Variable", "Plus Jakarta Sans", Arial, sans-serif;
 
   /* modo claro */
   --color-bg-deep: #f2f8ff; /* fondo: 215°, 5%, 100% */
@@ -35,7 +37,8 @@
   /* identidad de productos */
   --color-energy: #e0a030;
   --color-energy-dim: #f6e3bd;
-  --color-ember: #f07a2a; /* brasa de la llama del hero */
+  --color-aqua: #34d1bf; /* verde aqua: punta del alga-llama y sargazo en el mapa */
+  --color-aqua-pale: #c8f7ef;
   --color-water: #3fa7d6;
   --color-water-dim: #cfe9f5;
   --color-surplus: #2e9e6b;
@@ -55,9 +58,26 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* Los titulos necesitan un interlineado mas cerrado que el cuerpo */
+/* Los titulos necesitan un interlineado mas cerrado que el cuerpo y un tracking negativo a tamanos grandes */
 h1, h2, h3 {
-  line-height: 1.15;
+  line-height: 1.08;
+  letter-spacing: -0.02em;
+}
+
+/* Texturas de relleno (referencia EcoDelta): solo en zonas sin datos, nunca detras de texto largo.
+   Retícula de puntos tipo semitono que se desvanece hacia el centro, para secciones oscuras. */
+.tex-dots {
+  background-image: radial-gradient(rgba(102, 154, 227, 0.22) 1.1px, transparent 1.6px);
+  background-size: 16px 16px;
+  -webkit-mask-image: radial-gradient(ellipse at 70% 40%, transparent 25%, black 80%);
+  mask-image: radial-gradient(ellipse at 70% 40%, transparent 25%, black 80%);
+}
+/* Ondas finas para secciones claras: corrientes del mar en el azul de la marca, muy tenues. */
+.tex-waves {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='48'%3E%3Cpath d='M0 24c30-14 60-14 90 0s60 14 90 0 45-10 60-6' fill='none' stroke='%230047ab' stroke-opacity='0.09' stroke-width='1.2'/%3E%3C/svg%3E");
+  background-size: 240px 48px;
+  -webkit-mask-image: linear-gradient(to bottom, black, transparent 85%);
+  mask-image: linear-gradient(to bottom, black, transparent 85%);
 }
 
 /* Foco visible de teclado. Va como regla global en vez de clase por elemento para que
@@ -66,7 +86,7 @@ h1, h2, h3 {
 :focus-visible {
   /* Color literal a proposito: dentro del shorthand, var() se resolvia a currentColor
      y el anillo salia del color del texto en vez de cobalto. Coincide con --color-accent-bright. */
-  outline: 2px solid #3f6dff;
+  outline: 2px solid #669ae3;
   outline-offset: 3px;
   border-radius: 1px;
 }

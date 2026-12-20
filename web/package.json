@@ -12,7 +12,8 @@
   },
   "dependencies": {
     "@ai-sdk/openai-compatible": "^3.0.53",
-    "@fontsource-variable/nunito": "^5.3.1",
+    "@fontsource-variable/plus-jakarta-sans": "^5.3.1",
+    "@fontsource-variable/sora": "^5.3.1",
     "ai": "^7.0.107",
     "react": "^19.2.8",
     "react-dom": "^19.2.8",

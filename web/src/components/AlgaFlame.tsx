@@ -5,7 +5,7 @@ const FRAME_MS = 1000 / 24;
 const IGNITE_S = 1.4; // al abrir la página la llama crece desde la base
 const FONT = "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace";
 
-/** Alga de sargazo en ASCII que arde como una llama. Decorativa: aria-hidden, sin datos. */
+/** Alga de sargazo en ASCII que se mueve como una llama, en degradado azul a verde aqua. Decorativa: aria-hidden, sin datos. */
 export default function AlgaFlame({ className = "" }: { className?: string }) {
   const ref = useRef<HTMLCanvasElement>(null);
 
@@ -15,10 +15,15 @@ export default function AlgaFlame({ className = "" }: { className?: string }) {
     if (!ctx) return;
     const css = getComputedStyle(canvas);
     const token = (n: string) => css.getPropertyValue(n).trim();
-    // capas: base azul, azul claro, alga en claro, dorado, brasa
-    const colors = ["--color-accent", "--color-accent-bright", "--color-paper", "--color-energy", "--color-ember"].map(token);
-    const alpha = [0.9, 1, 1, 0.95, 0.85];
-    const glow = [0, 4, 8, 6, 4];
+    // degradado por altura: azul primario en la base, azul claro, verde aqua y aqua pálido en la punta
+    const stops: [number, string][] = [
+      [0, token("--color-accent")],
+      [0.3, token("--color-accent-bright")],
+      [0.72, token("--color-aqua")],
+      [1, token("--color-aqua-pale")],
+    ];
+    const alpha = [0.5, 0.85, 1]; // halo, cuerpo, nervadura y vesículas
+    const glow = [0, 6, 10];
     const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     let cols = 0, rows = 0, cw = 0, ch = 0, ox = 0, dpr = 1;
@@ -30,11 +35,13 @@ export default function AlgaFlame({ className = "" }: { className?: string }) {
       flameFrame(cols, rows, t, 1 - (1 - grow) ** 3, codes);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
       ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const grad = ctx.createLinearGradient(0, rows * ch, 0, rows * ch * (1 - 0.95));
+      stops.forEach(([o, c]) => grad.addColorStop(o, c));
+      ctx.fillStyle = grad;
+      ctx.shadowColor = token("--color-aqua");
       const G = GLYPHS.length;
       for (let l = 0; l < LAYERS; l++) {
-        ctx.fillStyle = colors[l];
         ctx.globalAlpha = alpha[l];
-        ctx.shadowColor = colors[l];
         ctx.shadowBlur = glow[l];
         for (let r = 0; r < rows; r++) {
           let line = "";
@@ -54,7 +61,7 @@ export default function AlgaFlame({ className = "" }: { className?: string }) {
       dpr = Math.min(2, window.devicePixelRatio || 1);
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
-      const fs = Math.max(9, Math.min(14, h / 40));
+      const fs = Math.max(8, Math.min(12, h / 50));
       ctx.font = `700 ${fs}px ${FONT}`;
       ctx.textBaseline = "middle";
       cw = ctx.measureText("M").width;

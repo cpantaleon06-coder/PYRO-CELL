@@ -296,9 +296,9 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
       : "bg-black/5 text-text-secondary hover:bg-black/10 hover:text-text-primary";
 
   return (
-    <div className={`flex flex-col gap-4 ${className}`}>
+    <div className={`flex flex-col gap-6 ${className}`}>
       {!hideSizePicker && (
-        <div role="group" aria-label={t.plant.kicker} className="flex flex-wrap gap-2">
+        <div role="group" aria-label={t.plant.kicker} className="flex flex-wrap justify-center gap-3">
           {PLANTS.map((s) => (
             <button
               key={s}
@@ -360,14 +360,14 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
         )}
       </div>
 
-      <div role="group" aria-label={t.plant.all} className="flex flex-wrap gap-2">
+      <div role="group" aria-label={t.plant.all} className="flex flex-wrap justify-center gap-x-3 gap-y-3 pt-2">
         {present.map((a) => (
           <button
             key={a}
             type="button"
             aria-pressed={a === area}
             onClick={() => setArea(a === area ? null : a)}
-            className={`rounded-full px-3.5 py-1.5 text-sm transition-colors duration-200 ${
+            className={`rounded-full px-4 py-2 text-sm font-medium transition-colors duration-200 ${
               a === area ? "bg-accent text-on-accent" : idle
             }`}
           >

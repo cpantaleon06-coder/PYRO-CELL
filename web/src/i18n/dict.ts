@@ -6,28 +6,30 @@ import type { Area, PlantId } from "../components/PlantViewer";
 type Item = { title: string; body: string };
 
 const es = {
-  meta: { title: "PYRO-CELL · Del sargazo a productos" },
+  meta: { title: "PyroCell · Del sargazo a productos" },
   switcher: { label: "Idioma", names: { es: "Español", en: "English" } },
-  nav: { plant: "La planta", business: "Modelo", progress: "Avance", sim: "Simulador" },
+  nav: { map: "El sargazo", plant: "La planta", impact: "Impacto", about: "Nosotros", sim: "Simulador" },
   hero: {
     kicker: "Startup de economía circular · Caribe mexicano",
     title: "Convertimos el sargazo en productos.",
-    lead: "PYRO-CELL es una planta modular que recibe el sargazo que llega a la costa y lo transforma en alginato, biochar y la energía que la propia planta necesita. Cabe donde hay poco espacio, cerca de donde llega el alga.",
+    lead: "Plantas modulares que reciben el sargazo cerca de la costa y lo transforman en alginato, biochar y la energía que ellas mismas usan.",
     cta: "Explora la planta",
     sim: "Abre el simulador",
   },
-  problem: {
-    kicker: "El problema",
-    title: "El sargazo llega cada año y hoy se entierra.",
-    body: "Cuando se pudre en la playa ensucia el agua y el aire de la costa. Recogerlo cuesta y casi todo termina en un relleno. Nosotros lo vemos al revés: es materia prima que llega sola.",
-  },
-  what: {
-    title: "Qué hacemos",
-    items: [
-      { title: "Lo recibimos fresco", body: "Antes de que se pudra, para que no contamine." },
-      { title: "Lo separamos en productos", body: "Cada parte del alga tiene un uso y un comprador." },
-      { title: "Usamos lo que sobra", body: "Los residuos dan calor y gas a la propia planta. Nada se tira." },
-    ] as Item[],
+  map: {
+    kicker: "El sargazo",
+    title: "Cada año cruza el Atlántico y llega a nuestras costas.",
+    problem: ["El problema", "En la playa se pudre en pocos días. Suelta gases de mal olor, enturbia el agua, ahoga pastos marinos y arrecifes, y aleja al turismo y a la pesca. Además trae sal y metales, así que no sirve usarlo tal cual. Hoy casi todo se recoge y se entierra: se paga por tirarlo."],
+    potential: ["El potencial", "Es biomasa que llega sola, cada año, sin sembrarla ni regarla. Dentro tiene compuestos que la industria ya compra y energía para mover su propia transformación. El reto es aprovecharlo bien, cerca de la costa y todo el año."],
+    label: "Mapa del Atlántico tropical con el sargazo moviéndose hacia el Caribe",
+    marker: "Caribe mexicano",
+    pick: "Elige una estación",
+    seasons: [
+      ["Invierno", "Llega poco. La planta trabaja con las pacas que guardó en verano."],
+      ["Primavera", "Empiezan los arribazones. Lo que llega ya alcanza para la planta."],
+      ["Verano", "Temporada alta. Llega mucho más de lo que se procesa: el excedente se seca y se guarda en pacas."],
+      ["Otoño", "La llegada baja. Las pacas guardadas aseguran el resto del año."],
+    ] as [string, string][],
   },
   plant: {
     kicker: "La planta",
@@ -58,40 +60,43 @@ const es = {
     } as Record<Area, [string, string]>,
   },
   products: {
-    title: "Lo que sale del sargazo",
+    kicker: "Lo que producimos",
+    title: "Una tonelada de sargazo, varios productos.",
+    body: "Vendemos lo que sale del alga, no el servicio de limpiarla. La energía se queda en la planta para que funcione con sus propios residuos.",
     items: [
       { title: "Alginato", body: "Espesante natural para alimentos, cosmética e industria." },
-      { title: "Biochar", body: "Carbón vegetal estable para suelos y filtros." },
-      { title: "Energía", body: "Biogás y gas del horno que hacen funcionar la planta." },
-      { title: "Agua", body: "Agua que se recupera del proceso y se vuelve a usar." },
+      { title: "Biochar", body: "Carbón vegetal estable para mejorar suelos y filtrar agua." },
+      { title: "Energía", body: "Biogás y gas del horno que mueven la planta." },
+      { title: "Agua", body: "Agua que se recupera del alga y se vuelve a usar." },
     ] as Item[],
   },
-  business: {
-    kicker: "Modelo de negocio",
-    title: "Vendemos productos, no limpieza.",
-    items: [
-      { title: "Varios ingresos", body: "La misma tonelada de sargazo deja más de un producto para vender." },
-      { title: "Modular", body: "Se elige el tamaño según el lugar y crece por módulos o por pisos." },
-      { title: "Junto a la costa", body: "Se instala cerca de donde llega el alga: menos transporte, alga más fresca." },
-      { title: "Energía propia", body: "Aprovecha sus residuos para producir su calor y su gas." },
-    ] as Item[],
+  impact: {
+    kicker: "Impacto",
+    title: "Lo que puede dejar en la región.",
+    body: "Un escenario con nuestro modelo de proceso: una operación que recibe 20 toneladas de sargazo fresco al día.",
+    stats: [
+      ["sargazo", "toneladas de sargazo al año que dejan de pudrirse en la playa"],
+      ["ventas", "dólares al año en ventas de alginato y biochar"],
+      ["derrama", "dólares al año en sueldos, insumos y servicios de operación"],
+      ["empleos", "empleos directos, más trabajo en recolección y transporte"],
+    ] as [string, string][],
+    note: "Escenario ilustrativo, no una proyección financiera. Precios de referencia aún sin cotizar. Los empleos son un supuesto: planta que opera las 24 horas en tres turnos.",
   },
-  progress: {
-    kicker: "Dónde estamos",
-    title: "De hackathon a empresa.",
-    body: "PYRO-CELL nació en el OneAquaHealth IEEE Global Hackathon 2026. Hoy es una startup con un diseño industrial completo y un plan para su primera planta.",
-    done: "Hecho",
-    next: "Sigue",
-    doneItems: [
-      "Modelo digital de toda la planta, probado de punta a punta",
-      "Ingeniería en 3D de tres tamaños de planta",
-      "Análisis de costos, energía y temporadas",
-      "Fichas de producto y plan de pruebas",
-    ],
-    nextItems: ["Pruebas de laboratorio con sargazo real", "Cotizaciones con fabricantes", "Primera planta piloto en el Caribe mexicano"],
+  about: {
+    kicker: "Nosotros",
+    title: "De un hackathon a una propuesta industrial.",
+    mission: ["Misión", "Convertir el sargazo que llega al Caribe en productos útiles, con plantas modulares instaladas cerca de donde llega."],
+    vision: ["Visión", "Que el sargazo deje de enterrarse y se vuelva una industria local en cada costa a la que llega."],
+    history: "Historia",
+    steps: [
+      ["2026", "Nace en el OneAquaHealth IEEE Global Hackathon como simulación digital del proceso."],
+      ["Rediseño", "La planta se vuelve modular: tres tamaños y una planta de biogás independiente."],
+      ["Hoy", "Modelo de proceso completo, diseño 3D de cada planta y análisis de energía, costos y temporadas."],
+      ["Sigue", "Pruebas con sargazo real, cotizaciones con fabricantes y la primera planta piloto en el Caribe mexicano."],
+    ] as [string, string][],
   },
   cta: { title: "Mira cómo trabaja durante el año.", body: "Elige una planta y mueve los meses.", button: "Abrir el simulador" },
-  footer: "PYRO-CELL · Caribe mexicano",
+  footer: "PyroCell · Caribe mexicano",
   sim: {
     back: "Inicio",
     title: "Simulador",
@@ -116,27 +121,29 @@ const es = {
 export type Dict = typeof es;
 
 const en: Dict = {
-  meta: { title: "PYRO-CELL · From sargassum to products" },
+  meta: { title: "PyroCell · From sargassum to products" },
   switcher: { label: "Language", names: { es: "Español", en: "English" } },
-  nav: { plant: "The plant", business: "Model", progress: "Progress", sim: "Simulator" },
+  nav: { map: "Sargassum", plant: "The plant", impact: "Impact", about: "About", sim: "Simulator" },
   hero: {
     kicker: "Circular economy startup · Mexican Caribbean",
     title: "We turn sargassum into products.",
-    lead: "PYRO-CELL is a modular plant that takes the sargassum landing on the coast and turns it into alginate, biochar and the energy the plant itself runs on. It fits where space is tight, close to where the seaweed arrives.",
+    lead: "Modular plants that take in sargassum near the coast and turn it into alginate, biochar and the energy they run on.",
     cta: "Explore the plant",
     sim: "Open the simulator",
   },
-  problem: {
-    kicker: "The problem",
-    title: "Sargassum arrives every year, and today it gets buried.",
-    body: "As it rots on the beach it fouls the coast's water and air. Collecting it costs money and most of it ends up in a landfill. We see it the other way around: raw material that delivers itself.",
-  },
-  what: {
-    title: "What we do",
-    items: [
-      { title: "We take it fresh", body: "Before it rots, so it does not pollute." },
-      { title: "We split it into products", body: "Every part of the seaweed has a use and a buyer." },
-      { title: "We use what is left", body: "Residues give heat and gas to the plant itself. Nothing is thrown away." },
+  map: {
+    kicker: "Sargassum",
+    title: "Every year it crosses the Atlantic and reaches our coasts.",
+    problem: ["The problem", "On the beach it rots within days. It gives off foul-smelling gases, clouds the water, smothers seagrass and reefs, and drives away tourism and fishing. It also carries salt and metals, so it cannot be used as it is. Today almost all of it is collected and buried: people pay to throw it away."],
+    potential: ["The potential", "It is biomass that arrives on its own, every year, without planting or watering. Inside it are compounds industry already buys and enough energy to power its own transformation. The challenge is to use it well, close to the coast and all year round."],
+    label: "Map of the tropical Atlantic with sargassum drifting toward the Caribbean",
+    marker: "Mexican Caribbean",
+    pick: "Pick a season",
+    seasons: [
+      ["Winter", "Little arrives. The plant runs on the bales it stored in summer."],
+      ["Spring", "Landings begin. What arrives is already enough for the plant."],
+      ["Summer", "High season. Far more arrives than is processed: the surplus is dried and stored as bales."],
+      ["Autumn", "Arrivals drop. The stored bales cover the rest of the year."],
     ],
   },
   plant: {
@@ -163,40 +170,43 @@ const en: Dict = {
     },
   },
   products: {
-    title: "What comes out of sargassum",
+    kicker: "What we make",
+    title: "One tonne of sargassum, several products.",
+    body: "We sell what comes out of the seaweed, not the service of cleaning it up. The energy stays in the plant so it runs on its own residues.",
     items: [
       { title: "Alginate", body: "A natural thickener for food, cosmetics and industry." },
-      { title: "Biochar", body: "Stable plant charcoal for soils and filters." },
+      { title: "Biochar", body: "Stable plant charcoal that improves soils and filters water." },
       { title: "Energy", body: "Biogas and oven gas that run the plant." },
-      { title: "Water", body: "Water recovered from the process and used again." },
+      { title: "Water", body: "Water recovered from the seaweed and used again." },
     ],
   },
-  business: {
-    kicker: "Business model",
-    title: "We sell products, not cleanup.",
-    items: [
-      { title: "Several revenues", body: "The same tonne of sargassum yields more than one product to sell." },
-      { title: "Modular", body: "Pick the size for the site; it grows by modules or by floors." },
-      { title: "On the coast", body: "Installed near where the seaweed lands: less hauling, fresher seaweed." },
-      { title: "Own energy", body: "It uses its residues to make its own heat and gas." },
+  impact: {
+    kicker: "Impact",
+    title: "What it can leave in the region.",
+    body: "A scenario from our process model: an operation that takes in 20 tonnes of fresh sargassum a day.",
+    stats: [
+      ["sargassum", "tonnes of sargassum a year that no longer rot on the beach"],
+      ["sales", "dollars a year in alginate and biochar sales"],
+      ["spend", "dollars a year in wages, supplies and operating services"],
+      ["jobs", "direct jobs, plus work in collection and transport"],
     ],
+    note: "Illustrative scenario, not a financial projection. Reference prices not yet quoted. Jobs are an assumption: a plant running 24 hours in three shifts.",
   },
-  progress: {
-    kicker: "Where we are",
-    title: "From hackathon to company.",
-    body: "PYRO-CELL was born at the OneAquaHealth IEEE Global Hackathon 2026. Today it is a startup with a complete industrial design and a plan for its first plant.",
-    done: "Done",
-    next: "Next",
-    doneItems: [
-      "Digital model of the whole plant, tested end to end",
-      "3D engineering of three plant sizes",
-      "Cost, energy and seasonal analysis",
-      "Product sheets and test plan",
+  about: {
+    kicker: "About",
+    title: "From a hackathon to an industrial proposal.",
+    mission: ["Mission", "Turn the sargassum that reaches the Caribbean into useful products, with modular plants installed close to where it lands."],
+    vision: ["Vision", "Sargassum stops being buried and becomes a local industry on every coast it reaches."],
+    history: "History",
+    steps: [
+      ["2026", "Born at the OneAquaHealth IEEE Global Hackathon as a digital simulation of the process."],
+      ["Redesign", "The plant becomes modular: three sizes and a stand-alone biogas plant."],
+      ["Today", "A complete process model, 3D design of every plant, and energy, cost and season analysis."],
+      ["Next", "Tests with real sargassum, quotes from manufacturers and the first pilot plant in the Mexican Caribbean."],
     ],
-    nextItems: ["Lab tests with real sargassum", "Quotes from equipment makers", "First pilot plant in the Mexican Caribbean"],
   },
   cta: { title: "See how it works through the year.", body: "Pick a plant and move the months.", button: "Open the simulator" },
-  footer: "PYRO-CELL · Mexican Caribbean",
+  footer: "PyroCell · Mexican Caribbean",
   sim: {
     back: "Home",
     title: "Simulator",
