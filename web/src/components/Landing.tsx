@@ -23,6 +23,20 @@ const PRODUCT_ICONS: ReactNode[] = [
   <svg key="d" {...icon}><path d="M12 3c3 4 5 7 5 10a5 5 0 0 1-10 0c0-3 2-6 5-10Z" /><path d="M3 20c3-2 6-2 9 0s6 2 9 0" /></svg>,
 ];
 
+// Borde de sección: degradado en OKLCH desde el color del borde hasta el color propio de la sección.
+// Cubre solo el relleno vertical, así nunca queda texto encima; sobresale 1 px para tapar la junta.
+const C = { carbon: "var(--color-carbon)", soft: "var(--color-carbon-soft)", deep: "var(--color-bg-deep)", panel: "var(--color-bg-panel)" };
+const mid = (a: string, b: string) => `color-mix(in oklch, ${a}, ${b})`;
+function Edge({ at, from, to }: { at: "top" | "bottom"; from: string; to: string }) {
+  return (
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none absolute inset-x-0 h-24 sm:h-32 ${at === "top" ? "-top-px" : "-bottom-px"}`}
+      style={{ backgroundImage: `linear-gradient(to ${at === "top" ? "bottom" : "top"} in oklch, ${from}, ${to})` }}
+    />
+  );
+}
+
 function Head({ kicker, title, body, dark }: { kicker: string; title: string; body?: string; dark?: boolean }) {
   return (
     <div className="lp-reveal mx-auto mb-14 max-w-3xl text-center sm:mb-16">
@@ -153,6 +167,8 @@ export function Landing() {
         </section>
 
         <section id="map" className={`${section} relative scroll-mt-16 bg-carbon-soft text-paper-ink`}>
+          <Edge at="top" from={C.carbon} to={C.soft} />
+          <Edge at="bottom" from={mid(C.soft, C.deep)} to={C.soft} />
           <div className={wrap}>
             <Head dark kicker={t.map.kicker} title={t.map.title} />
             <div className="lp-reveal mb-16 grid gap-10 md:grid-cols-2 md:gap-16">
@@ -168,6 +184,7 @@ export function Landing() {
         </section>
 
         <section id="plant" ref={plantRef} className={`${section} relative scroll-mt-16`}>
+          <Edge at="top" from={mid(C.soft, C.deep)} to={C.deep} />
           <div className="tex-waves pointer-events-none absolute inset-x-0 top-0 h-64" aria-hidden="true" />
           <div className={`${wrap} relative`}>
             <Head kicker={t.plant.kicker} title={t.plant.title} body={t.plant.body} />
@@ -181,7 +198,8 @@ export function Landing() {
           </div>
         </section>
 
-        <section className={`${section} bg-bg-panel`}>
+        <section className={`${section} relative bg-bg-panel`}>
+          <Edge at="top" from={C.deep} to={C.panel} />
           <div className={wrap}>
             <Head kicker={t.products.kicker} title={t.products.title} body={t.products.body} />
             <ul className="lp-reveal grid gap-y-12 sm:grid-cols-2 lg:grid-cols-4 lg:divide-x lg:divide-border">
@@ -196,7 +214,9 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="impact" className={`${section} relative scroll-mt-16 overflow-hidden`}>
+        <section id="impact" className={`${section} relative scroll-mt-16`}>
+          <Edge at="top" from={C.panel} to={C.deep} />
+          <Edge at="bottom" from={mid(C.deep, C.carbon)} to={C.deep} />
           <div className="tex-waves pointer-events-none absolute inset-x-0 top-0 h-64" aria-hidden="true" />
           <div className={`${wrap} relative`}>
             <Head kicker={t.impact.kicker} title={t.impact.title} body={t.impact.body} />
@@ -204,7 +224,9 @@ export function Landing() {
           </div>
         </section>
 
-        <section id="about" className={`${section} relative scroll-mt-16 overflow-hidden bg-carbon text-paper-ink`}>
+        <section id="about" className={`${section} relative scroll-mt-16 bg-carbon text-paper-ink`}>
+          <Edge at="top" from={mid(C.deep, C.carbon)} to={C.carbon} />
+          <Edge at="bottom" from={mid(C.carbon, C.deep)} to={C.carbon} />
           <div className="tex-dots pointer-events-none absolute inset-0 opacity-70" aria-hidden="true" />
           <div className={`${wrap} relative`}>
             <Head dark kicker={t.about.kicker} title={t.about.title} />
@@ -231,7 +253,9 @@ export function Landing() {
           </div>
         </section>
 
-        <section className={`${section} relative overflow-hidden text-center`}>
+        <section className={`${section} relative text-center`}>
+          <Edge at="top" from={mid(C.carbon, C.deep)} to={C.deep} />
+          <Edge at="bottom" from={C.carbon} to={C.deep} />
           <div className="tex-waves pointer-events-none absolute inset-x-0 top-0 h-64" aria-hidden="true" />
           <div className={`${wrap} lp-reveal relative max-w-2xl`}>
             <h2 className="font-display text-4xl font-extrabold sm:text-5xl">{t.cta.title}</h2>
