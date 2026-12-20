@@ -90,15 +90,18 @@ COLOR = {
     "V": (0.55, 0.55, 0.60), "EDIF": (0.92, 0.90, 0.86), "PACA": (0.70, 0.55, 0.35),
     "AUT": (0.95, 0.45, 0.05), "TUB": (0.5, 0.5, 0.5), "SERV": (0.85, 0.85, 0.88),
     "PERS": (0.15, 0.35, 0.70), "EXT": (0.6, 0.6, 0.6),
+    "LAV": (0.25, 0.60, 0.85), "PV": (0.10, 0.17, 0.32), "VERDE": (0.36, 0.56, 0.26),
 }
 C = dict(
     acero=(0.55, 0.57, 0.60), inox=(0.80, 0.82, 0.84), motor=(0.15, 0.30, 0.55),
-    negro=(0.15, 0.15, 0.15), concreto=(0.78, 0.78, 0.75), muro=(0.93, 0.91, 0.86),
+    negro=(0.15, 0.15, 0.15), concreto=(0.78, 0.78, 0.75), muro=(0.95, 0.95, 0.93),
     fuego=(0.88, 0.80, 0.78), vidrio=(0.60, 0.80, 0.95), piel=(0.85, 0.68, 0.52),
     casco=(1.0, 0.85, 0.10), blanco=(0.96, 0.96, 0.96), tablero=(0.85, 0.86, 0.80),
     banda=(0.20, 0.20, 0.22), mesa=(0.75, 0.75, 0.72), sargazo=(0.55, 0.45, 0.15),
     bolsa=(0.92, 0.92, 0.85), camion=(0.85, 0.20, 0.15), asfalto=(0.45, 0.45, 0.45),
     membrana=(0.30, 0.45, 0.30), rojo=(0.80, 0.10, 0.10),
+    marco=(0.17, 0.18, 0.20), panel=(0.10, 0.17, 0.32), pasto=(0.36, 0.56, 0.26),
+    arbusto=(0.20, 0.42, 0.20), tierra=(0.35, 0.27, 0.20),
 )
 # Colores de tuberia segun NOM-026-STPS (S, verificar): verde = agua y licores,
 # amarillo/naranja = vapor, biogas y gas de pirolisis.
@@ -116,6 +119,7 @@ NOMBRE = {
     "PACA": "Almacen de pacas", "AUT": "Automatizacion e instrumentos", "TUB": "Tuberias y charolas",
     "SERV": "Servicios: sanitarios, oficina, control", "PERS": "Puestos de trabajo (personas)",
     "EXT": "Exterior: patio, camion, escalera de emergencia",
+    "LAV": "Zona de lavado", "PV": "Techo solar", "VERDE": "Techo verde y balcones jardin",
 }
 
 M = 1000.0  # el script trabaja en metros; FreeCAD guarda en mm
@@ -309,8 +313,10 @@ class Planta:
             pan[h[0]] = pan[h[0]].cut(hueco(*h[:5]))
         for cara, a, z in extractores:
             pan[cara] = pan[cara].cut(disco(cara, a, z, 0.36))
+        s.aberturas = huecos + ventanas + rejillas
+        s.muros = {}
         for cara, sh in pan.items():
-            s.arqadd("Muro exterior " + cara, sh, capa="muros")
+            s.muros[cara] = (s.arqadd("Muro exterior " + cara, sh, capa="muros"), len(s.arq) - 1, len(s.web) - 1)
         for cara, a0, a1, z0, z1 in ventanas:
             if cara in "SN":
                 y = 0.08 if cara == "S" else D - 0.12
@@ -374,10 +380,153 @@ class Planta:
                     vg = vg.cut(cajab(s.mc[0] - 0.05, s.mc[1] - 0.05, s.mc[2] + 0.05, s.mc[3] + 0.05, 0, 99))
                     s.arqadd("Viga IPR", vg, C["acero"], capa=capa, pisos=pis)
         for i in range(int(s.W // 5)):
-            x, y = 2.5 + 5 * i, s.D * 0.35
+            x, y = 2.5 + 5 * i, s.D * 0.5
             zr = s.ZTOP + LOSA
             s.add("V", "Ventilador eolico", comp([cil(x, y, zr, 0.18, 0.4), cil(x, y, zr + 0.4, 0.3, 0.25),
                                                   esfera(x, y, zr + 0.65, 0.3)]), C["inox"], cat="visual", capa="techo")
+
+    # ---------------- Fachada moderna, techo solar y verde, lavado ----------------
+    def zona_lavado(s):
+        """Lavado exterior frente a la fachada sur: desarenador y tanque de agua de lavado recirculada.
+        El agua de lluvia del techo baja al tanque (kaizen: agua dulce sin pozo para quitar la sal)."""
+        it = "Zona de lavado exterior"
+        s.add("LAV", "Losa de lavado con bordillo", comp([cajab(4.4, -4.6, 9.4, -0.05, -0.01, 0.06),
+                                                         cajab(4.4, -4.6, 9.4, -4.45, 0.06, 0.2),
+                                                         cajab(4.4, -4.6, 4.55, -0.05, 0.06, 0.2)]),
+              C["concreto"], ext=True, cat="visual")
+        ds = cajab(4.7, -4.3, 8.7, -3.3, 0, 0.9).cut(cajab(4.8, -4.2, 8.6, -3.4, 0.15, 1.0))
+        rej = [cajab(4.8 + 0.2 * i, -4.2, 4.84 + 0.2 * i, -3.4, 0.86, 0.9) for i in range(19)]
+        s.add("LAV", "Desarenador de agua de lavado", comp([ds] + rej), C["concreto"], ext=True, item=it)
+        s.add("LAV", "Tanque de agua de lavado recirculada", comp([cil(5.5, -1.6, 0.06, 0.85, 2.4), casquete(5.5, -1.6, 2.46, 0.85)]),
+              C["inox"], ext=True, item=it)
+        s.add("LAV", "Filtro de agua de lavado", comp([cil(6.85, -1.6, 0.06, 0.28, 1.3), cil(6.85, -2.2, 0.06, 0.28, 1.3)]),
+              C["inox"], ext=True, item=it)
+        zr = s.ZTOP + LOSA + PRETIL
+        s.add("LAV", "Bajante de agua de lluvia al tanque", comp([barra((5.5, -0.12, zr - 0.3), (5.5, -0.12, 2.9), 0.06),
+                                                                barra((5.5, -0.12, 2.9), (5.5, -1.0, 2.6), 0.06)]),
+              C["marco"], ext=True, cat="visual")
+        s.notas_arq.append("LAVADO: tina y tambor de lavado dentro (linea A) + desarenador y tanque de agua recirculada afuera, "
+                           "con el agua de lluvia del techo (P: dimensionar tanque y purga de sal).")
+
+    def techo(s):
+        """Azotea: paneles solares al sur (inclinados 20 grados hacia el sur), pasillo central con ventiladores,
+        techo verde extensivo al norte alrededor del cuarto del montacargas."""
+        z = s.ZTOP + LOSA
+        x0, x1 = 0.5, s.W - 0.5
+        for j, y0 in enumerate((0.45, 1.9, 3.35)):
+            mods = []
+            n = int((x1 - x0) // 1.02)
+            for i in range(n):
+                xm = x0 + i * 1.02
+                m = cajab(xm, y0, xm + 1.0, y0 + 1.1, z + 0.45, z + 0.49)
+                m.rotate(V(xm, y0, z + 0.45), App.Vector(1, 0, 0), 20)
+                mods.append(m)
+            pies = [cajab(x0 + i * 2.04, y, x0 + i * 2.04 + 0.06, y + 0.06, z, z + 0.47 + (0.36 if y > y0 + 0.5 else 0))
+                    for i in range(n // 2 + 1) for y in (y0 + 0.05, y0 + 0.95)]
+            s.add("PV", "Paneles solares fila %d" % (j + 1), comp(mods), C["panel"], cat="visual", capa="techo")
+            s.add("PV", "Soportes de paneles fila %d" % (j + 1), comp(pies), C["acero"], cat="visual", capa="techo")
+        mc = cajab(s.mc[0] - 0.3, s.mc[1] - 0.3, s.mc[2] + 0.3, s.mc[3] + 0.3, z - 1, z + 1)
+        sus = cajab(0.4, 5.6, s.W - 0.4, s.D - 0.4, z, z + 0.14).cut(mc)
+        s.add("VERDE", "Techo verde: sustrato y pasto", sus, C["pasto"], cat="visual", capa="techo")
+        arb = []
+        for i in range(int((s.W - 1.2) // 1.6) + 1):
+            for j, y in enumerate((6.3, 7.7, 9.0)):
+                x = 0.9 + i * 1.6 + (0.5 if j % 2 else 0)
+                if x > s.W - 0.7 or (s.mc[0] - 0.6 < x < s.mc[2] + 0.6 and y > s.mc[1] - 0.6):
+                    continue
+                arb.append(esfera(x, y, z + 0.14, 0.32 + 0.08 * ((i + j) % 3)))
+        s.add("VERDE", "Techo verde: arbustos nativos", comp(arb), C["arbusto"], cat="visual", capa="techo")
+        s.notas_arq.append("TECHO: paneles solares al sur y techo verde al norte (P: calculo estructural por la carga, acceso al techo y "
+                           "aporte de los paneles al balance de energia; hoy no entran en el modelo).")
+
+    def balcones(s):
+        """Balcones jardin al sur en los pisos de secado (opcion vertical): jardinera al borde, barandal de vidrio,
+        puerta de vidrio en el pasillo transversal. Dan sombra a la fachada de abajo."""
+        for k in range(2, s.pisos + 1):
+            z = zp(k)
+            ca = capa_piso(k)
+            s.add("VERDE", "Balcon piso %d: losa" % k, cajab(0.6, -1.5, s.W - 0.6, 0, z - 0.2, z), C["concreto"], cat="visual", capa=ca)
+            jard = cajab(0.6, -1.5, s.W - 0.6, -1.05, z, z + 0.6).cut(cajab(0.7, -1.42, s.W - 0.7, -1.13, z + 0.1, z + 0.7))
+            s.add("VERDE", "Balcon piso %d: jardinera" % k, jard, C["concreto"], cat="visual", capa=ca)
+            s.add("VERDE", "Balcon piso %d: tierra" % k, cajab(0.7, -1.42, s.W - 0.7, -1.13, z + 0.1, z + 0.52), C["tierra"], cat="visual", capa=ca)
+            pl = [esfera(1.0 + 0.9 * i, -1.27, z + 0.62, 0.26 + 0.06 * (i % 3)) for i in range(int((s.W - 1.6) // 0.9) + 1)]
+            s.add("VERDE", "Balcon piso %d: plantas" % k, comp(pl), C["arbusto"], cat="visual", capa=ca)
+            vid = comp([cajab(0.6, -1.52, s.W - 0.6, -1.5, z + 0.6, z + 1.1),
+                        cajab(0.58, -1.5, 0.6, 0, z, z + 1.1), cajab(s.W - 0.6, -1.5, s.W - 0.58, 0, z, z + 1.1)])
+            s.add("VERDE", "Balcon piso %d: barandal de vidrio" % k, vid, C["vidrio"], cat="visual", capa=ca, transp=55)
+        s.notas_arq.append("BALCONES JARDIN: pisos 2 a %d al sur, volado de 1.5 m con jardinera (P: estructura del volado y riego)." % s.pisos)
+
+    def ventanas_corridas(s):
+        """Fachada moderna: franja de ventana corrida en cada nivel y cara, partida donde el muro ya tiene
+        huecos, rejillas o extractores, o donde por dentro hay columna, muro, escalera, montacargas o equipo
+        pegado al muro. Vidrio con parteluces de aluminio; parasoles verticales al sur donde no hay balcon."""
+        e = E_MURO
+        largo = {"S": s.W, "N": s.W, "W": s.D, "E": s.D}
+        estorbos = [sh for n, ps, sh in s.arq if not n.startswith("Muro exterior")]
+        estorbos += [w[2] for w in s.web if w[6] in ("equipo", "mueble", "pared") and w[5] != "exterior"
+                     and not w[1].startswith(("S Carro", "R Carro", "Pacas"))]   # carros y pacas se mueven: no tapan ventana
+        cortes = {c: [] for c in "SNWE"}
+        for k in range(s.pisos + 1):
+            z0, z1 = zp(k) + (1.1 if k == 0 else 0.9), zp(k) + 2.4
+            for cara in "SNWE":
+                libres = [(0.45, largo[cara] - 0.45)]
+
+                def quita(a0, a1):
+                    libres[:] = [t for l0, l1 in libres for t in ((l0, min(l1, a0)), (max(l0, a1), l1)) if t[1] - t[0] > 1e-6]
+                for h in s.aberturas:
+                    if h[0] == cara and h[3] < z1 + 0.25 and h[4] > z0 - 0.25:
+                        quita(h[1] - 0.3, h[2] + 0.3)
+                if cara in "SN":
+                    y = 0 if cara == "S" else s.D - e - 0.3
+                    banda = cajab(0, y, s.W, y + e + 0.3, z0, z1).BoundBox
+                else:
+                    x = 0 if cara == "W" else s.W - e - 0.3
+                    banda = cajab(x, 0, x + e + 0.3, s.D, z0, z1).BoundBox
+                for sh in estorbos:
+                    bb = sh.BoundBox
+                    if bb.intersect(banda):
+                        a0, a1 = (bb.XMin, bb.XMax) if cara in "SN" else (bb.YMin, bb.YMax)
+                        quita(a0 / M - 0.1, a1 / M + 0.1)
+                cortes[cara] += [(a0, a1, z0, z1, k) for a0, a1 in libres if a1 - a0 >= 1.0]
+        n = 0
+        for cara, lista in cortes.items():
+            if not lista:
+                continue
+            o, ia, iw = s.muros[cara]
+            sh = o.Shape
+            vid, mar, par = [], [], []
+            for a0, a1, z0, z1, k in lista:
+                if cara in "SN":
+                    y = 0 if cara == "S" else s.D - e
+                    sh = sh.cut(cajab(a0, y - 0.05, a1, y + e + 0.05, z0, z1))
+                    yg = 0.08 if cara == "S" else s.D - 0.12
+                    vid.append(cajab(a0, yg, a1, yg + 0.04, z0, z1))
+                    m = max(1, round((a1 - a0) / 1.4))
+                    mar += [cajab(a0 + (a1 - a0) * i / m - 0.025, yg - 0.03, a0 + (a1 - a0) * i / m + 0.025, yg + 0.07, z0, z1) for i in range(m + 1)]
+                    mar.append(cajab(a0, yg - 0.03, a1, yg + 0.07, z0 - 0.05, z0))
+                    if cara == "S" and not (s.pisos > 1 and k >= 2):
+                        par += [cajab(a0 + 0.3 + 0.6 * i, -0.45, a0 + 0.35 + 0.6 * i, 0, z0 - 0.1, z1 + 0.1) for i in range(int((a1 - a0 - 0.3) // 0.6) + 1)]
+                else:
+                    x = 0 if cara == "W" else s.W - e
+                    sh = sh.cut(cajab(x - 0.05, a0, x + e + 0.05, a1, z0, z1))
+                    xg = 0.08 if cara == "W" else s.W - 0.12
+                    vid.append(cajab(xg, a0, xg + 0.04, a1, z0, z1))
+                    m = max(1, round((a1 - a0) / 1.4))
+                    mar += [cajab(xg - 0.03, a0 + (a1 - a0) * i / m - 0.025, xg + 0.07, a0 + (a1 - a0) * i / m + 0.025, z0, z1) for i in range(m + 1)]
+                    mar.append(cajab(xg - 0.03, a0, xg + 0.07, a1, z0 - 0.05, z0))
+                n += 1
+            o.Shape = sh
+            s.arq[ia] = s.arq[ia][:2] + (sh,)
+            s.web[iw] = s.web[iw][:2] + (sh,) + s.web[iw][3:]
+            s.arqadd("Ventana corrida " + cara, comp(vid), C["vidrio"], capa="muros", transp=55, revisar=False)
+            s.arqadd("Ventana corrida: parteluces " + cara, comp(mar), C["marco"], capa="muros", revisar=False)
+            if par:
+                s.arqadd("Ventana corrida: parasoles", comp(par), C["marco"], capa="muros", revisar=False)
+        H = s.ZTOP + LOSA + PRETIL
+        rem = comp([cajab(-0.03, -0.03, s.W + 0.03, 0.03, H - 0.3, H + 0.04), cajab(-0.03, s.D - 0.03, s.W + 0.03, s.D + 0.03, H - 0.3, H + 0.04),
+                    cajab(-0.03, 0, 0.03, s.D, H - 0.3, H + 0.04), cajab(s.W - 0.03, 0, s.W + 0.03, s.D, H - 0.3, H + 0.04)])
+        s.arqadd("Pretil: remate de aluminio", rem, C["marco"], capa="muros", revisar=False)
+        s.notas_arq.append("FACHADA: %d tramos de ventana corrida con parteluces de aluminio y parasoles al sur (S: vidrio y ventilacion, verificar)." % n)
 
     def tabique(s, nombre, x0, y0, x1, y1, piso, puertas=(), fuego=False):
         z0, z1 = (0.0, H_PB) if piso == 0 else (zp(piso), zp(piso) + H_PA)
@@ -567,8 +716,8 @@ class Planta:
                                                     caja(cx - 0.2, cy - 0.15, patas - 0.45, 0.4, 0.3, 0.3)]),
               C["acero"], piso=piso, item=it)
         tn = cajab(x, ty0, x + nl, ty0 + nw, 0, 1.0).cut(cajab(x + 0.06, ty0 + 0.06, x + nl - 0.06, ty0 + nw - 0.06, 0.08, 1.1))
-        s.add("A", "A Tina de lavado", tn, C["inox"], piso=piso, item=it)
-        s.add("A", "A Tambor de lavado", comp([cil(x + 0.15, ty0 + nw / 2, 0.55, 0.32, nl - 0.3, (1, 0, 0)),
+        s.add("LAV", "Tina de lavado", tn, C["inox"], piso=piso, item=it)
+        s.add("LAV", "Tambor de lavado", comp([cil(x + 0.15, ty0 + nw / 2, 0.55, 0.32, nl - 0.3, (1, 0, 0)),
                                               barra((x + 0.1, ty0 + 0.15, 1.2), (x + nl - 0.1, ty0 + 0.15, 1.2), 0.03)]),
               C["acero"], piso=piso, item=it, transp=20)
         s.sensor("FT-101", "flujo de agua de lavado", x + nl - 0.3, ty0 + 0.15, 1.25, piso)
@@ -1048,6 +1197,10 @@ class Planta:
 
     def construir(s):
         getattr(s, "layout_%d" % s.v)()
+        s.techo()
+        if s.pisos > 1:
+            s.balcones()
+        s.ventanas_corridas()
         s.doc.recompute()
         s.verificar()
         txt = s.supuestos()
@@ -1179,6 +1332,7 @@ class Planta:
 
         # ---- Exterior
         s.exterior_comun(0.9)
+        s.zona_lavado()
         s.digestores()
         xe = s.W + 0.3   # las chimeneas salen por la fachada este (en 400 m2 cruzan el modulo 2 bajo la losa)
         if s.pisos == 1:
@@ -1338,7 +1492,7 @@ class Planta:
             z = zp(k)
             h.append(("E", 6.2, 7.2, z, z + 2.1))
             r += [("S", 0.6, 19.4, z + 2.75, z + 3.25), ("N", 0.6, 4.0, z + 2.75, z + 3.25), ("N", 8.5, 18.6, z + 2.75, z + 3.25)]
-            v += [("N", 10.5, 12.5, z + 1.4, z + 2.2), ("N", 14.5, 16.5, z + 1.4, z + 2.2)]
+            v += [("N", 10.5, 12.5, z + 1.4, z + 2.2), ("N", 14.5, 16.5, z + 1.4, z + 2.2), ("S", 9.5, 10.5, z, z + 2.2)]
             e += [("E", 2.4, z + 2.3), ("E", 4.6, z + 2.3)]
         return h, v, r, e
 

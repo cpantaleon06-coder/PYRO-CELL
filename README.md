@@ -26,9 +26,9 @@ Con el modelo de proceso, una operación que recibe 20 toneladas de sargazo fres
 | Sargazo que deja de pudrirse en la playa | ~6,600 t |
 | Ventas de alginato y biochar | ~3.1 M USD |
 | Gasto de operación en la región (sueldos, insumos, servicios) | ~1.1 M USD |
-| Empleos directos (supuesto: 24 h en tres turnos) | ~25 |
+| Empleos directos (plantilla prevista: 24 h en tres turnos) | ~25 |
 
-Es un escenario ilustrativo, no una proyección financiera: los precios son de referencia y aún no están cotizados, y la plantilla es un supuesto. Las plantas de un solo módulo (2 t/d) no son rentables por sí solas en el modelo; la escala manda. El cálculo está en [`web/src/data/impact.ts`](web/src/data/impact.ts) y en [`docs/plan-maestro/rentabilidad-v0.md`](docs/plan-maestro/rentabilidad-v0.md).
+Es un escenario ilustrativo, no una proyección financiera: los precios son de referencia y aún no están cotizados, y la plantilla es la que prevé el equipo (tres turnos de 6 personas y 7 de día). Las plantas de un solo módulo (2 t/d) no son rentables por sí solas en el modelo; la escala manda. El cálculo está en [`web/src/data/impact.ts`](web/src/data/impact.ts) y en [`docs/plan-maestro/rentabilidad-v0.md`](docs/plan-maestro/rentabilidad-v0.md).
 
 ## Dónde estamos
 

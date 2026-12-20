@@ -48,7 +48,8 @@ const es = {
     loading: "Cargando la planta…",
     error: "No se pudo cargar el modelo 3D.",
     areas: {
-      recepcion: ["Recepción", "Llega el sargazo, se lava y se prepara para el proceso."],
+      recepcion: ["Recepción", "Llega el sargazo y se prepara para el proceso."],
+      lavado: ["Lavado", "Se le quitan la arena y la sal. El agua se limpia y se vuelve a usar, junto con la lluvia del techo."],
       ensilado: ["Almacén", "El sargazo se guarda tapado para tener alimento todo el año."],
       secado: ["Secado", "Carros con charolas secan el alga con el calor que sobra en la planta."],
       extraccion: ["Extracción", "Aquí se separa el alginato, un espesante natural."],
@@ -57,6 +58,8 @@ const es = {
       digestores: ["Biodigestores", "Bacterias sin oxígeno convierten la materia orgánica en biogás."],
       energia: ["Energía y agua", "El gas se limpia y se vuelve calor y electricidad. El agua se recupera."],
       digestato: ["Lodos", "Lo que sale de los digestores se separa en sólido y agua."],
+      solar: ["Techo solar", "Paneles en el techo que miran al sol del sur."],
+      jardin: ["Jardines", "Techo verde y balcones con plantas: dan sombra y bajan el calor."],
     } as Record<Area, [string, string]>,
   },
   products: {
@@ -80,7 +83,7 @@ const es = {
       ["derrama", "dólares al año en sueldos, insumos y servicios de operación"],
       ["empleos", "empleos directos, más trabajo en recolección y transporte"],
     ] as [string, string][],
-    note: "Escenario ilustrativo, no una proyección financiera. Precios de referencia aún sin cotizar. Los empleos son un supuesto: planta que opera las 24 horas en tres turnos.",
+    note: "Escenario ilustrativo, no una proyección financiera. Precios de referencia aún sin cotizar. Los empleos son la plantilla prevista por el equipo: planta que opera las 24 horas en tres turnos.",
   },
   about: {
     kicker: "Nosotros",
@@ -158,7 +161,8 @@ const en: Dict = {
     loading: "Loading the plant…",
     error: "The 3D model could not be loaded.",
     areas: {
-      recepcion: ["Intake", "Sargassum arrives, gets washed and is made ready for the process."],
+      recepcion: ["Intake", "Sargassum arrives and is made ready for the process."],
+      lavado: ["Washing", "Sand and salt come off. The water is cleaned and used again, along with rain from the roof."],
       ensilado: ["Storage", "Sargassum is kept covered so there is feed all year."],
       secado: ["Drying", "Carts with trays dry the seaweed with the plant's spare heat."],
       extraccion: ["Extraction", "Alginate, a natural thickener, is separated here."],
@@ -167,6 +171,8 @@ const en: Dict = {
       digestores: ["Digesters", "Bacteria without oxygen turn organic matter into biogas."],
       energia: ["Energy and water", "The gas is cleaned and becomes heat and power. Water is recovered."],
       digestato: ["Sludge", "What leaves the digesters is split into solids and water."],
+      solar: ["Solar roof", "Panels on the roof facing the southern sun."],
+      jardin: ["Gardens", "A green roof and planted balconies give shade and keep the heat down."],
     },
   },
   products: {
@@ -190,7 +196,7 @@ const en: Dict = {
       ["spend", "dollars a year in wages, supplies and operating services"],
       ["jobs", "direct jobs, plus work in collection and transport"],
     ],
-    note: "Illustrative scenario, not a financial projection. Reference prices not yet quoted. Jobs are an assumption: a plant running 24 hours in three shifts.",
+    note: "Illustrative scenario, not a financial projection. Reference prices not yet quoted. Jobs are the staffing planned by the team: a plant running 24 hours in three shifts.",
   },
   about: {
     kicker: "About",

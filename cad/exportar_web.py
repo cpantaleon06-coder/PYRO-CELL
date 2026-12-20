@@ -13,7 +13,8 @@ import MeshPart
 
 AREA = {"A": "recepcion", "S": "secado", "R": "secado", "PACA": "secado", "X": "extraccion", "F": "extraccion",
         "L": "laboratorio", "P": "pirolisis", "D": "digestores", "V": "energia", "W": "energia",
-        "EDIF": "edificio", "SERV": "edificio", "EXT": "exterior"}
+        "EDIF": "edificio", "SERV": "edificio", "EXT": "exterior",
+        "LAV": "lavado", "PV": "solar", "VERDE": "jardin"}
 FUERA = ("TUB", "AUT", "PERS")                           # no se publican (personas: solo peso)
 CASCARA = ("Muro exterior", "Ventana", "Rejilla", "Losa de azotea", "Pretil", "Parapeto")
 TOL, ANG = 120.0, 0.7                                    # mm y rad: teselado grueso a proposito
@@ -37,7 +38,7 @@ def mallas(pl):
         if k in FUERA or cat in ("instr", "tuberia", "ducto"):
             continue
         area = AREA.get(k, "edificio")
-        cas = area == "edificio" and (nombre.startswith(CASCARA) or capa == "techo")
+        cas = capa == "techo" or (area == "edificio" and nombre.startswith(CASCARA))   # techo solar y verde se ocultan con la cascara
         key = (area, tuple(round(c, 3) for c in col[:3]), int(transp), cas, nivel(capa))
         me = MeshPart.meshFromShape(Shape=sh, LinearDeflection=TOL, AngularDeflection=ANG, Relative=False)
         pts, tris = me.Topology

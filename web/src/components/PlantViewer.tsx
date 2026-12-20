@@ -35,7 +35,7 @@ export type PlantSize = 200 | 400 | 800;
 /** Las tres plantas de la línea y la planta de biogás independiente. */
 export type PlantId = PlantSize | "biogas";
 export const PLANTS: PlantId[] = [200, 400, 800, "biogas"];
-export const AREAS = ["recepcion", "ensilado", "secado", "extraccion", "laboratorio", "pirolisis", "digestores", "energia", "digestato"] as const;
+export const AREAS = ["recepcion", "lavado", "ensilado", "secado", "extraccion", "laboratorio", "pirolisis", "digestores", "energia", "digestato", "solar", "jardin"] as const;
 export type Area = (typeof AREAS)[number];
 
 export interface PlantViewerProps {
@@ -252,7 +252,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
     for (const m of s.parts) {
       const e = extras(m);
       const base = m.userData.base as Base;
-      m.visible = !(e.shell && (inside || area));
+      m.visible = !(e.shell && (inside || area) && e.area !== area);
       const mine = !!focus && e.area === focus;
       const dim = !!area && !mine && e.area !== "exterior";
       m.material.color.copy(base.color);
