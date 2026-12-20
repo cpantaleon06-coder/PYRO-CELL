@@ -2,7 +2,31 @@
 // Cada nodo del GLB trae extras {area, shell, level}: el visor resalta un área, oculta la cáscara
 // ("ver por dentro") y encuadra la cámara. No muestra medidas, nombres de equipos ni cifras.
 import { useCallback, useEffect, useRef, useState } from "react";
-import * as THREE from "three";
+import {
+  ACESFilmicToneMapping,
+  Box3,
+  BufferGeometry,
+  CircleGeometry,
+  Color,
+  DirectionalLight,
+  Group,
+  HemisphereLight,
+  Material,
+  MathUtils,
+  Mesh,
+  MeshStandardMaterial,
+  Object3D,
+  PCFSoftShadowMap,
+  PerspectiveCamera,
+  Raycaster,
+  SRGBColorSpace,
+  Scene,
+  ShadowMaterial,
+  Sphere,
+  Vector2,
+  Vector3,
+  WebGLRenderer,
+} from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { useI18n } from "../i18n/context";
@@ -25,14 +49,14 @@ export interface PlantViewerProps {
   className?: string;
 }
 
-type Part = THREE.Mesh<THREE.BufferGeometry, THREE.MeshStandardMaterial>;
+type Part = Mesh<BufferGeometry, MeshStandardMaterial>;
 interface Extras { area: string; shell: boolean; level: number }
-interface Base { color: THREE.Color; opacity: number; transparent: boolean }
+interface Base { color: Color; opacity: number; transparent: boolean }
 const isArea = (a: string): a is Area => (AREAS as readonly string[]).includes(a);
-const extras = (m: THREE.Object3D) => m.userData as Partial<Extras>;
+const extras = (m: Object3D) => m.userData as Partial<Extras>;
 
 // Un GLB por tamaño, descargado una sola vez por sesión.
-const cache = new Map<PlantId, Promise<THREE.Group>>();
+const cache = new Map<PlantId, Promise<Group>>();
 function loadPlant(size: PlantId) {
   if (!cache.has(size)) {
     const p = new GLTFLoader().loadAsync(`/plantas/pyrocell_${size}.glb`).then((g) => g.scene);
@@ -46,15 +70,15 @@ const reducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)"
 const ease = (x: number) => 1 - (1 - x) ** 3;
 
 interface Stage {
-  renderer: THREE.WebGLRenderer;
-  scene: THREE.Scene;
-  camera: THREE.PerspectiveCamera;
+  renderer: WebGLRenderer;
+  scene: Scene;
+  camera: PerspectiveCamera;
   controls: OrbitControls;
-  sun: THREE.DirectionalLight;
-  ground: THREE.Mesh;
-  plant: THREE.Group | null;
+  sun: DirectionalLight;
+  ground: Mesh;
+  plant: Group | null;
   parts: Part[];
-  tween: { t0: number; fromPos: THREE.Vector3; toPos: THREE.Vector3; fromTgt: THREE.Vector3; toTgt: THREE.Vector3 } | null;
+  tween: { t0: number; fromPos: Vector3; toPos: Vector3; fromTgt: Vector3; toTgt: Vector3 } | null;
   visible: boolean;
 }
 
@@ -75,28 +99,28 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
   // Escena, cámara, luces y bucle de render: una vez por montaje.
   useEffect(() => {
     const host = hostRef.current!;
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    const renderer = new WebGLRenderer({ antialias: true, alpha: true });
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.outputColorSpace = THREE.SRGBColorSpace;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.outputColorSpace = SRGBColorSpace;
+    renderer.toneMapping = ACESFilmicToneMapping;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = PCFSoftShadowMap;
     renderer.domElement.className = "block h-full w-full touch-none";
     host.appendChild(renderer.domElement);
 
-    const scene = new THREE.Scene();
-    scene.add(new THREE.HemisphereLight(0xf4f1e9, 0x3a3f4a, 1.6));
-    const sun = new THREE.DirectionalLight(0xffffff, 2.2);
+    const scene = new Scene();
+    scene.add(new HemisphereLight(0xf4f1e9, 0x3a3f4a, 1.6));
+    const sun = new DirectionalLight(0xffffff, 2.2);
     sun.castShadow = true;
     sun.shadow.mapSize.set(2048, 2048);
     sun.shadow.bias = -0.0005;
     scene.add(sun, sun.target);
-    const ground = new THREE.Mesh(new THREE.CircleGeometry(1, 64), new THREE.ShadowMaterial({ opacity: 0.22 }));
+    const ground = new Mesh(new CircleGeometry(1, 64), new ShadowMaterial({ opacity: 0.22 }));
     ground.rotation.x = -Math.PI / 2;
     ground.receiveShadow = true;
     scene.add(ground);
 
-    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 500);
+    const camera = new PerspectiveCamera(32, 1, 0.1, 500);
     camera.position.set(30, 22, 34);
     const controls = new OrbitControls(camera, renderer.domElement);
     controls.enableDamping = true;
@@ -145,19 +169,19 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
       controls.dispose();
       renderer.dispose();
       ground.geometry.dispose();
-      (ground.material as THREE.Material).dispose();
+      (ground.material as Material).dispose();
       host.removeChild(renderer.domElement);
       stageRef.current = null;
     };
   }, []);
 
   /** Mueve la cámara para encuadrar una caja. Sin animación si el usuario pidió menos movimiento. */
-  const frame = useCallback((box: THREE.Box3, closeness = 1) => {
+  const frame = useCallback((box: Box3, closeness = 1) => {
     const s = stageRef.current;
     if (!s || box.isEmpty()) return;
-    const sphere = box.getBoundingSphere(new THREE.Sphere());
+    const sphere = box.getBoundingSphere(new Sphere());
     const fit = Math.min(s.camera.fov, s.camera.fov * s.camera.aspect) / 2; // el eje más estrecho manda
-    const dist = (sphere.radius / Math.sin(THREE.MathUtils.degToRad(fit))) * closeness;
+    const dist = (sphere.radius / Math.sin(MathUtils.degToRad(fit))) * closeness;
     const dir = s.camera.position.clone().sub(s.controls.target).normalize();
     dir.y = Math.max(dir.y, 0.4);
     dir.normalize();
@@ -185,7 +209,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
         const plant = src.clone(true);
         const parts: Part[] = [];
         plant.traverse((o) => {
-          if (!(o as THREE.Mesh).isMesh) return;
+          if (!(o as Mesh).isMesh) return;
           const m = o as Part;
           // Si el mesh es hijo del nodo que trae los extras, los hereda.
           if (!extras(m).area && o.parent) Object.assign(m.userData, o.parent.userData);
@@ -199,8 +223,8 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
         const here = new Set(parts.map((m) => extras(m).area));
         setPresent(AREAS.filter((a) => here.has(a)));
         s.scene.add(plant);
-        const box = new THREE.Box3().setFromObject(plant);
-        const sph = box.getBoundingSphere(new THREE.Sphere());
+        const box = new Box3().setFromObject(plant);
+        const sph = box.getBoundingSphere(new Sphere());
         s.ground.scale.setScalar(sph.radius * 3);
         s.ground.position.set(sph.center.x, box.min.y + 0.01, sph.center.z);
         s.sun.position.set(sph.center.x + sph.radius, sph.center.y + sph.radius * 2, sph.center.z + sph.radius * 0.8);
@@ -224,7 +248,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
     if (!s) return;
     const focus = area ?? hoverRef.current;
     const css = getComputedStyle(document.documentElement).getPropertyValue("--color-accent-bright").trim();
-    const accent = new THREE.Color(css || "#3f6dff");
+    const accent = new Color(css || "#3f6dff");
     for (const m of s.parts) {
       const e = extras(m);
       const base = m.userData.base as Base;
@@ -245,7 +269,7 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
   useEffect(() => {
     const s = stageRef.current;
     if (!s || status !== "ready") return;
-    const box = new THREE.Box3();
+    const box = new Box3();
     for (const m of s.parts) if (!area || extras(m).area === area) box.expandByObject(m);
     frame(box, area ? 1.6 : 0.72);
   }, [area, status, frame]);
@@ -255,10 +279,10 @@ export default function PlantViewer({ size: sizeProp, onSizeChange, hideSizePick
     const s = stageRef.current;
     if (!s) return;
     const el = s.renderer.domElement;
-    const ray = new THREE.Raycaster();
+    const ray = new Raycaster();
     const pick = (ev: PointerEvent): Area | null => {
       const r = el.getBoundingClientRect();
-      ray.setFromCamera(new THREE.Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), s.camera);
+      ray.setFromCamera(new Vector2(((ev.clientX - r.left) / r.width) * 2 - 1, -((ev.clientY - r.top) / r.height) * 2 + 1), s.camera);
       const targets = s.parts.filter((m) => m.visible && isArea(extras(m).area ?? "") && m.material.opacity > 0.5);
       const hit = ray.intersectObjects(targets, false)[0];
       return hit ? (extras(hit.object).area as Area) : null;
